@@ -1,0 +1,33 @@
+# deps / build
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+# hardhat
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+# secrets
+.env
+.env.*
+!.env.example
+!.env.cosigner.example
+*.pem
+*.key
+# runtime data (MPC shares, guardian db, snapshots)
+data/
+.data/
+spikes/mpc/.data/
+# local deployments (localhost/hardhat only; testnet/mainnet json are tracked)
+contracts/deployments/localhost.json
+contracts/deployments/hardhat.json
+# misc
+.DS_Store
+.playwright-mcp/
+*.log
+
+# Phase 4 — generated web artifacts (the testnet snapshot under apps/web/public/data/testnet is regenerable: npm run ledger:cron)
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/public/data/rehearsal/
