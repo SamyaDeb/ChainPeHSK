@@ -1,0 +1,86 @@
+{
+  "capturedAt": "2026-11-24T10:37:17.311Z",
+  "sources": {
+    "upbit": "https://api.upbit.com/v1/ticker (public, no key)",
+    "bithumb": "https://api.bithumb.com/v1/ticker (public, no key)",
+    "usdKrw": "ECB reference rate via https://api.frankfurter.dev (daily)"
+  },
+  "upbit": [
+    {
+      "market": "KRW-BTC",
+      "tradePriceKrw": 81427000,
+      "changeRate": -0.027458615,
+      "accTradePrice24hKrw": 182605511487.76395,
+      "tradeTimestamp": 1795516636708
+    },
+    {
+      "market": "KRW-ETH",
+      "tradePriceKrw": 2293000,
+      "changeRate": -0.0184075342,
+      "accTradePrice24hKrw": 107802114123.10468,
+      "tradeTimestamp": 1795516631797
+    },
+    {
+      "market": "KRW-USDT",
+      "tradePriceKrw": 1361,
+      "changeRate": -0.0029304029,
+      "accTradePrice24hKrw": 124122823894.05853,
+      "tradeTimestamp": 1795516637074
+    },
+    {
+      "market": "KRW-XRP",
+      "tradePriceKrw": 1267,
+      "changeRate": -0.0140077821,
+      "accTradePrice24hKrw": 226390579241.38934,
+      "tradeTimestamp": 1795516636909
+    },
+    {
+      "market": "KRW-SOL",
+      "tradePriceKrw": 96050,
+      "changeRate": -0.0238821138,
+      "accTradePrice24hKrw": 47599280833.86161,
+      "tradeTimestamp": 1795516635524
+    }
+  ],
+  "bithumb": [
+    {
+      "market": "KRW-BTC",
+      "tradePriceKrw": 81384000,
+      "changeRate": -0.0482,
+      "accTradePrice24hKrw": 91608490388.41017,
+      "tradeTimestamp": 1795516629062
+    },
+    {
+      "market": "KRW-ETH",
+      "tradePriceKrw": 2292000,
+      "changeRate": -0.0529,
+      "accTradePrice24hKrw": 45533892565.72355,
+      "tradeTimestamp": 1795516630329
+    },
+    {
+      "market": "KRW-USDT",
+      "tradePriceKrw": 1361,
+      "changeRate": 0.0007,
+      "accTradePrice24hKrw": 88358226257.82841,
+      "tradeTimestamp": 1795516603408
+    },
+    {
+      "market": "KRW-XRP",
+      "tradePriceKrw": 1267,
+      "changeRate": -0.0601,
+      "accTradePrice24hKrw": 104387337447.98209,
+      "tradeTimestamp": 1795516629862
+    },
+    {
+      "market": "KRW-SOL",
+      "tradePriceKrw": 96050,
+      "changeRate": -0.0764,
+      "accTradePrice24hKrw": 18373870358.569687,
+      "tradeTimestamp": 1795516630400
+    }
+  ],
+  "usdKrw": {
+    "rate": 1348.85,
+    "date": "2026-11-23"
+  }
+}
