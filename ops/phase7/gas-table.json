@@ -1,0 +1,79 @@
+{
+  "source": "measured by evidence:batch on rehearsal (2026-11-24) + ADR-017 fork (deploy, sellers)",
+  "perUnit": {
+    "hsp": {
+      "guardianHskWriter": 936820
+    },
+    "direct": {
+      "guardianHskWriter": 999767
+    },
+    "direct+review": {
+      "guardianHskWriter": 950921,
+      "agent": 173943
+    },
+    "script:refusals": {
+      "principal": 287870,
+      "guardianHskWriter": 1084861
+    },
+    "script:a1": {
+      "principal": 287882
+    },
+    "script:a2": {
+      "principal": 287882,
+      "guardianHskWriter": 1025447
+    },
+    "script:a3": {
+      "principal": 287882
+    },
+    "script:a4": {},
+    "script:a5": {
+      "agent": 219738
+    },
+    "script:rogue": {},
+    "direct+approval": {
+      "guardianHskWriter": 970884
+    },
+    "direct+dispute": {
+      "guardianHskWriter": 948076,
+      "agent": 70967
+    },
+    "hsp+approval": {
+      "guardianHskWriter": 966569
+    },
+    "hsp+cancel": {
+      "guardianHskWriter": 1380425
+    },
+    "script:try": {
+      "guardianHskWriter": 935237
+    }
+  },
+  "setup": {
+    "deploy": {
+      "deployer": 12247686
+    },
+    "sellers": {
+      "deployer": 2838387
+    },
+    "outsideSeller": {
+      "deployer": 466237
+    },
+    "sandboxMandate": {
+      "principal": 334055
+    },
+    "mandate:m-direct": {
+      "principal": 334031
+    },
+    "mandate:m-base": {
+      "principal": 334055
+    },
+    "mandate:m-sepolia": {
+      "principal": 334055
+    },
+    "mandate:m-approval": {
+      "principal": 334055
+    },
+    "mandate:m-direct-approval": {
+      "principal": 334031
+    }
+  }
+}
