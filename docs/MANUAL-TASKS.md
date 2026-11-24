@@ -1,0 +1,375 @@
+# Manual tasks (owner only) — ONE list, ordered by deadline
+
+Rewritten by the Phase 6 session on 2026-11-25 (ADR-016 A3). The previous file, with every note and tick of yours, is
+kept **verbatim** under "History" at the bottom. Claude never commits, tags, posts, signs up, spends money, funds from a
+faucet, or touches HSK mainnet or the real HSP server outside the gates below.
+
+**Gate lines** (Claude acts on these exact lines anywhere in this file, nothing else):
+- `MAINNET_SMOKE: APPROVED`
+- `VPS_DEPLOY: APPROVED`
+- `ALLOWLIST: CONFIRMED <every egress IP>; merchant_name=<name>`
+
+Each item says: what · why · how (command / link) · deadline · what it unblocks.
+
+## Now (Nov 25–26)
+- [ ] **Commit everything** (nothing has been committed in six phases).
+  - How: `git add -A && git status`. No `.env*` (except the two `.example`), `.data/`, `packages/*/.data/`,
+    `apps/web/dist/`, `.playwright-mcp/`, `*.bak-*`, `*.key`. Then `git commit`.
+  - Deadline: today. Unblocks: the freeze tag and every review.
+- [ ] **Top up the testnet funder** `0xC58D4bd2505fCeA07419ccde1E2C9d83BD607b45` with **0.1 HSK** (it holds 0.036 HSK).
+  - How: https://faucet.hsk.xyz. Base Sepolia is fine (0.085 ETH, 16 USDC).
+  - Deadline: Nov 26. Unblocks: the remaining testnet e2e runs (each full Phase 4–6 testnet run costs about 0.015 HSK
+    across the roles; `fund:roles --auto` tops them up).
+- [ ] **Review ADR-016 … ADR-020 — above all ADR-018 (the freeze) and `ops/phase7/mainnet-unlock.patch`.**
+  - ADR-020 has the D1–D8 decisions. Two judge refinements are overridden, with reasons.
+  - ADR-019 has the review fixes. ADR-017 has the fork rehearsal and its six surprises.
+  - Deadline: Nov 29. Unblocks: the tag and Dec 1.
+
+## Nov 28
+- [ ] **Mainnet smoke test:** add the line `MAINNET_SMOKE: APPROVED` here.
+  - Send **0.2 HSK** on HSK mainnet to the smoke key `0x272f1E7d8D0e65062C72a1D61CaA2bd0B6eAf5C4`, then
+    `npm run mainnet:smoke`.
+  - Unblocks: proof that deploy + verify work on 177 before Dec 1.
+
+## Nov 29
+- [ ] **Real Turnstile keys for `/try`** (optional; without them the sandbox runs Cloudflare's TEST keys, labelled, and
+  they are **refused on mainnet**).
+  - How: Cloudflare dashboard → Turnstile → add a site for the `/try` host. Put `TURNSTILE_SITE_KEY`,
+    `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAME=<host>` and `SANDBOX_WEB_ORIGIN=https://<host>` in `.env`.
+  - Unblocks: a public `/try`.
+- [ ] **OKX (optional, P1):** OKX has **no API-key signing endpoint**; signing needs the `onchainos` CLI after a browser
+  login (docs/reference/okx/README.md). Without it everything shows "okx (mock — no API key)", detection only.
+  - How: `npx -y @okxweb3/onchainos-installer install` → `onchainos wallet login` on THIS Mac → send 1 Sepolia USDC to the
+    OKX wallet → put `OKX_MODE=cli` and `OKX_WALLET_ADDRESS=<addr>` in `.env` → `npx tsx e2e/okx.ts --network testnet`
+    (one real Eth Sepolia payment).
+- [ ] **Recruit ≥ 2 outside sellers** with `docs/runbooks/outside-seller.md` (a one-pager to send to builders). Claude does
+  not contact anyone.
+  - A hosted registrar URL needs the VPS: `npm run register:external -- --serve` behind Caddy. Until then sellers send
+    you `register-request.json` and you run `--request` / `--bind` within 5 minutes.
+  - Today: **0 outside sellers** (1 self-test seller, never counted).
+- [ ] **Ask the organisers (A9):** may outside sellers' HSP orders run under our `merchant_name` ("ChainPe")? Until they
+  answer, outside sellers settle through the HSP mock (labelled).
+
+## Nov 30
+- [ ] **Commit + tag the freeze:** `git tag contracts-frozen-2026-11-30` (after the commit). First run
+  `npm run freeze:check -- --onchain` and expect "OK — 8 contracts" and 7/7 testnet deployments.
+- [ ] **≥ 5 Bridged USDC on HSK mainnet** (`0x054ed45810DbBAb8B27668922D110669c9D88D0a`) on the direct-rail payer.
+  - **Critical path:** the fork rehearsal found no holder in 60 000 blocks, so the token is thinly traded. Buy or bridge
+    early.
+  - Unblocks: the direct rail on mainnet (else HSP rail only).
+- [ ] **Hosting for `/proof` + `/try`:** add `VPS_DEPLOY: APPROVED` here (a later session deploys the Guardian, sellers,
+  sandbox and the static site per `ops/vps/README.md`; inventory first, nothing existing touched), or deploy yourself:
+  - `npm run web:build -- --network testnet` (secret-scanned) → upload `apps/web/dist/`;
+  - set `VITE_SANDBOX_API_URL=https://<sandbox host>` at build time for a live `/try`.
+  - Unblocks: the submission's live URLs.
+- [ ] **Co-signer host + production keygen for mainnet** (ADR-007 D7: the Guardian refuses a loopback co-signer on 177).
+  - How: `ops/cosigner/README.md` §2–§5 (separate host, mTLS, keygen ceremony, backups of share B + journal, never with
+    share A).
+  - Without it: mainnet runs `SIGNER_BACKEND=local`, i.e. **detection only**, labelled.
+- [ ] **A second HSK mainnet RPC** (optional): the public `mainnet.hsk.xyz` answered HTTP 429 to about 40 % of a burst
+  (ADR-017). Put any keyed 177 RPC in `.env` as `HSK_MAINNET_RPC_FALLBACK_URL`.
+
+## Dec 1 (morning, before mainnet-day.md 08:00)
+- [ ] **Mainnet HSK, from the fork rehearsal (≥ 2× headroom; docs/evidence/mainnet-fork-rehearsal.md):**
+  - **deployer 17.5 HSK** (deploy 6.12 · 3 sellers 1.42 · ≤ 5 outside sellers 1.17);
+  - **Guardian HSK writer 29 HSK** (26 HSP-rail payments × 0.479 + 4 direct-rail × 0.500);
+  - **principal 1.4 HSK** (4 mandates × 0.167);
+  - **agent 0.1 HSK**.
+  - The earlier "≥ 20 + ≥ 5" estimate is replaced. The unlock patch caps 177 at 50 HSK per session.
+- [ ] **Run `docs/runbooks/mainnet-day.md`:** apply `ops/phase7/mainnet-unlock.patch` (reviewed; it is NOT applied today),
+  then the same scripts with `CHAINPE_NETWORK=mainnet`.
+- [ ] **The HSP allowlist → `docs/runbooks/go-live-merge.md`.** Zero code changes. Absolute cut-off Dec 1 morning.
+  - Until then every HSP row is "HSP mock" and is never counted.
+  - Still 403 on every IP (Notes in History). Chase daily: form, Telegram @w3frances, dingyunpeng@hashkey.com.
+
+## Ongoing / any time
+- [ ] **DKLs licence** (ADR-001): the Silence Laboratories *Non-Commercial* licence. Decide or ask
+  info@silencelaboratories.com. If "no": `SIGNER_BACKEND=local` (detection-only claims).
+- [ ] **DoraHacks BUIDL registration + the X account / domain** (judging Q13/Q17). The drafts are in `docs/submission/`;
+  fill the ⟨…⟩ after Dec 1.
+- [ ] **In-person presenter decision** for Dec 5 (Seoul).
+- [ ] **Clean-ups:** `rm -rf .playwright-mcp`, the old `.env.bak-*` files once you trust `.env`, and the spike files
+  listed in History.
+- [ ] **MetaMask for the demo:** HSK testnet (133, `https://testnet.hsk.xyz`) / mainnet (177).
+
+## Notes / results (fill in)
+- See History → "Notes / results" for the values recorded so far (HSP `/health` codes, testnet MPC payer address).
+- Self-test outside seller on testnet: agentId 3, wallet `0xe3FA3eCF2F06E0ddfb847cC6f5bEeA8635F0158B` (labelled self-test).
+
+---
+
+# History (verbatim, the file as it stood before the Phase 6 rewrite)
+
+# Manual tasks (owner only) — ordered by deadline
+
+Written by the autonomous Phase 0+1 session on 2026-11-24 and extended by the Phase 2 session (same day; new items are marked
+**(Phase 2)**). Claude never contacts anyone, signs up, spends money, touches a public chain or the real HSP server. Tick items
+off and add notes inline; the next session reads this file.
+
+## ⚡ Phase 5 — top priority (added by the Phase 5 session, 2026-11-24; deadline order)
+
+- [ ] **(today) Commit.** Nothing has been committed in five phases, and Claude never commits.
+  - Run `git add -A && git status`. Check that no `.env*` appears (except `.env.example` / `.env.cosigner.example`), and
+    no `.data/`, `apps/web/dist/`, `.playwright-mcp/` or `*.bak-*`.
+  - Then commit. The new `.gitattributes` keeps the export golden files LF (they are byte-compared).
+  - The tracked `apps/web/public/data/<network>/` snapshot files are build inputs. Commit them or not as you prefer; the
+    cron rewrites them.
+- [ ] **(before Phase 6, Nov 29) Top up the testnet funder** `0xC58D4bd2505fCeA07419ccde1E2C9d83BD607b45` with
+  **≥ 0.05 HSK** from https://faucet.hsk.xyz.
+  - Measured: one full Phase 4 + Phase 5 testnet run costs ≈ 0.011 HSK across the roles (ADR-013 A2). The funder had
+    0.0358 HSK, about 3 top-ups.
+  - Every testnet e2e now tops the roles up automatically (`fund:roles --auto`). It stops with one message naming the
+    funder and the exact amount when the funder is short.
+  - Base Sepolia: the funder still holds ≈ 0.085 ETH and 16 USDC (enough).
+- [ ] **(by Nov 28) Mainnet smoke: `MAINNET_SMOKE: APPROVED` + 0.2 HSK to the smoke key** (unchanged; see the Phase 4 item
+  below) → `npm run mainnet:smoke`.
+- [ ] **(by Nov 29) Review ADR-013 (Phase 4 close-out) and ADR-014 (Phase 5 decisions)** before the Nov 30 contract
+  freeze. Phase 5 made **no contract change**.
+  - ADR-014 D1 adds a public `GET /v1/approvals` route to the **co-signer**. It is read-only, has allowlisted fields and
+    no session ids or signatures.
+  - The judge's gate: it goes on the mainnet co-signer host only if you are happy with it by Nov 29. Otherwise remove
+    the route; Cards then show "rules passed: unknown".
+- [ ] **(by Nov 29) Phase 6 inputs:** captcha keys for `/try` (`TURNSTILE_SECRET`) and the OKX Developer Portal API key
+  (`OKX_API_KEY`, `OKX_SECRET_KEY`, `OKX_PASSPHRASE`). Unchanged; see "Nov 29" below.
+- [ ] **(by Nov 30) Deploy the static `/proof`**, or add `VPS_DEPLOY: APPROVED`.
+  - It now includes the Card pages (`#/proof/card/<receiptHash>`), the statements (`#/mandate/<mandateId>`) and the
+    full profiles (`#/agents/<id>`).
+  - Command: `npm run web:build -- --network testnet` → upload `apps/web/dist/`.
+  - On a VPS without the hsp-mock relayer key, set `HSP_MOCK_RELAYER_ADDRESS=0x9BA8242E209f7B9F500dbAbD24255E6Ad1486acE`
+    in the cron's `.env` (ADR-013 L1).
+- [ ] **(by Dec 1) Mainnet HSK ≥ 25** on the deployer + Guardian writer, and **≥ 5 Bridged USDC on 177** by Nov 30.
+  Unchanged; see below.
+- [ ] **The allowlist → `docs/runbooks/go-live-merge.md`** (unchanged). The Card, export and dispute code is the same for
+  live HSP. Live rows get the "HSP" label only if the 5 steps pass and the HSP snapshot is `live`.
+
+## ⚡ Phase 4 — top priority (added by the Phase 4 session, 2026-11-24; deadline order)
+
+- [ ] **(by Nov 28) Mainnet smoke test — approve + fund.** Unblocks: proof that deploy, gas and verification work on HSK 177
+  before the Dec 1 deploy (ROADMAP Phase 4).
+  - Fund the **dedicated smoke key `0x272f1E7d8D0e65062C72a1D61CaA2bd0B6eAf5C4`** (generated into your `.env` as
+    `MAINNET_SMOKE_KEY`; not any other role) with **0.2 HSK on HSK mainnet (177)**. Measured worst case 0.15 HSK; the code
+    refuses anything over 0.5 HSK.
+  - Add this exact line anywhere in this file: `MAINNET_SMOKE: APPROVED`
+  - Run: `npm run mainnet:smoke` → one `SmokeTest` contract (a constant + an event, nothing of value), verified on
+    hsk.blockscout.com, evidence in `docs/evidence/mainnet-smoke.md`. Read-only re-measure any time: `npm run mainnet:smoke -- --measure-only`.
+- [ ] **The moment HSP confirms the allowlist: add the gate line, then follow `docs/runbooks/go-live-merge.md`.** Zero code
+  changes: `npm run preflight` (gate OPEN) → `npm run go-live` → `npm run testnet:up` → `npm run e2e:phase4 -- --network testnet --hsp live`.
+  The gate now checks BOTH IPv4 and IPv6 egress (ADR-010 B18): list every address HashKey confirms, e.g.
+  `ALLOWLIST: CONFIRMED 189.72.154.215, 2a02:4780:63:daeb::1, 223.185.33.100; merchant_name=ChainPe` — or, if only one family is
+  allowlisted, put `HSP_IP_FAMILY=4` in `.env`. Absolute cut-off Dec 1 morning.
+- [ ] **VPS HSP check:** run the 3 `curl` lines of `ops/vps/README.md` §2 once ON THE VPS and paste the codes into "Notes"
+  below (the Mac already got 403; the VPS result is still unknown).
+- [ ] **Deploy `/proof` as a static site** (any static host works; it verifies from public RPCs with no VPS):
+  `npm run web:build -- --network testnet` (fails if any secret would ship) → upload `apps/web/dist/`. On the VPS:
+  `ops/vps/README.md` §7 (Caddy `proof.<domain>`, `chainpe-ledger-cron` + `chainpe-ledger-alarm`, `GUARDIAN_WEB_ORIGIN=https://proof.<domain>`).
+  Or add `VPS_DEPLOY: APPROVED` here and a later session does it (inventory first; nothing existing is touched).
+- [ ] **MetaMask for the demo:** add HSK testnet (chain 133, RPC `https://testnet.hsk.xyz`, symbol HSK) — the mandate page
+  offers to add it; for the local rehearsal: chain 133, RPC `http://127.0.0.1:8645` + a Hardhat test account (never a real key).
+- [ ] **Top up the testnet funder** `0xC58D4bd2505fCeA07419ccde1E2C9d83BD607b45` with ~0.1 HSK from https://faucet.hsk.xyz
+  (≈ 0.035 HSK left after Phase 4 drained the Guardian writer / principal twice). Then `npm run fund:roles -- --send` before
+  each `npm run e2e:phase4 -- --network testnet`.
+- [ ] **Commit** (Claude never commits): new Phase 4 files + the **tracked** `contracts/deployments/hsk-testnet.json` (the
+  real testnet deployment) + `docs/evidence/phase3.md`. Before `git add -A`, check `git status` shows no `.env*`
+  (except the two `.example`), no `.data/`, no `apps/web/dist/`, no `.playwright-mcp/`.
+- [ ] **Mainnet HSK budget (updated from measurement):** deployer ≥ 20 HSK, Guardian writer ≥ 5 HSK, smoke key 0.2 HSK.
+  HSK mainnet base fee is 500 gwei (measured 2026-11-24): one anchored HSP payment ≈ 0.48 HSK (docs/runbooks/deploy.md §0).
+- [ ] **Review the Phase 4 ADRs:** ADR-010 (testnet fixes + deferred items + Part A review), ADR-011 (web/ledger design
+  debate, one override), ADR-012 (end-of-phase review fixes).
+
+## ⚡ Phase 3 — top priority (added by the Phase 3 session, 2026-11-24)
+
+- [ ] **🔴 The moment HSP confirms the allowlist: add the gate line, then run `npm run go-live`.**
+  - Why: the only remaining Phase 3 item that needs HSP (first live payment, golden-hash test T14, M1–M24 re-check).
+    Absolute cut-off Dec 1 morning.
+  - Do: write this exact line anywhere in this file (with the IPs HashKey confirmed and the exact registered name):
+    `ALLOWLIST: CONFIRMED 189.72.154.215, 223.185.33.100; merchant_name=ChainPe` — then, from a machine whose egress IP is
+    on that line: `npm run preflight` (gate must say OPEN) → `npm run go-live`.
+  - It refuses unless the gate is open, makes **one** live purchase (≤ 1 req/s, ≤ 10 live payments/session, stops on the
+    first 403/challenge), writes fixtures to `docs/reference/hsp-mcp-live-fixtures/live-<date>/`, runs the golden-hash check
+    (fails closed) and prints the M1–M24 diff. If anything says **corrected** or the golden hash fails: send the fixture
+    folder's `assumptions.md` / `golden.json` to HashKey (Telegram @w3frances) and ask — a new session fixes the mock/adapter.
+  - Optional (budget permitting): one more live payment on **Ethereum Sepolia** (fund the MPC payer with 1 Sepolia USDC).
+  - If a Cloudflare 403 happens: `.data/hsp-cloudflare-latch.json` appears and everything stops; fix the allowlist, then
+    delete that file.
+
+- [x] **Fund the Phase 3 testnet addresses** — done 2026-11-24 (see below); deployed + all testnet e2e ran (Phase 4 session) (generated by `npm run preflight -- --init`; keys are in your git-ignored `.env`,
+  backed up to `.env.bak-*` before every edit; the MPC payer is a **testnet-only** 2-of-2 key — shares in
+  `packages/guardian/.data/testnet/share/` and `packages/cosigner/.data/testnet/share/`). Re-check any time with
+  `npm run preflight` (read-only). Unblocks: testnet deploy, seller registration, all of `npm run e2e:testnet`.
+
+  | Role | Address | Needs | Faucet |
+  |---|---|---|---|
+  | deployer | `0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9` | 0.5 HSK (testnet 133) | https://faucet.hsk.xyz |
+  | Guardian HSK writer | `0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF` | 0.3 HSK (133) | https://faucet.hsk.xyz |
+  | principal (testnet demo) | `0x476410BeD24520F0649530204E9B6f6B9c34bee0` | 0.05 HSK (133) | https://faucet.hsk.xyz |
+  | buyer agent key | `0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1` | 0.05 HSK (133) | https://faucet.hsk.xyz |
+  | MPC payer (testnet key) | `0x23c1c6544b8544859fb8615301c1A9b5F55e590B` | 3–10 test USDC on **Base Sepolia** (+ optional 1 on Eth Sepolia) | https://faucet.circle.com |
+  | local single-key payer (rogue demo) | `0xE870Ee80a9F04232A2e0c343cd14aF409c6ed02d` | 1 test USDC on Base Sepolia | https://faucet.circle.com |
+  | Guardian payment writer | `0x5E242a2c57C176648E77eC6013488B2d9453ff54` | 0.002 Base Sepolia ETH | https://docs.base.org/base-chain/tools/network-faucets |
+  | hsp-mock relayer | `0x9BA8242E209f7B9F500dbAbD24255E6Ad1486acE` | 0.002 Base Sepolia ETH | same |
+
+  The three seller agentWallets need **no** gas. Session caps (enforced in code): ≤ 5 testnet HSK, ≤ 25 test-USDC in total,
+  ≤ 1 USDC per payment. Then run, in order (each step is idempotent and prints the chain id + sender):
+  `npm run deploy:testnet && npm run verify:testnet && npm run register:testnet && npm run testnet:up && npm run e2e:testnet`
+  (docs/runbooks/deploy.md has the expected output of each step).
+
+
+- [ ] **(Phase 3) Review ADR-007 D1 (S1 release hardening) and ADR-008 (audit fixes) before the Nov 30 freeze.** The contract
+  `release` stays as is (judge verdict); the S1 control is co-signer rule 10 + the Guardian's sentinel rule + the journal
+  guard. If you want the on-chain `arm()` variant instead, it must land and be tested by Nov 28 (ADR-007 "How to reverse").
+- [ ] **(Phase 3) Mainnet HSK budget is higher than planned: ≥ 20 HSK on the deployer + ≥ 5 on the Guardian writer.**
+  Measured: HSK mainnet base fee is **500 gwei** and the full deploy is ≈ 19.3 M gas ≈ **9.7 HSK**; seller registration
+  ≈ 0.4–1.2 HSK; each anchored HSP payment on HSK ≈ 0.5–0.7 HSK (docs/runbooks/deploy.md §0). The earlier "≈ 15 HSK" is not enough
+  for the deploy + the Dec 1 evidence batch. Deadline: Nov 27 (exchange withdrawals can be slow).
+- [ ] **(Phase 3) Deploy the Guardian + sellers to the VPS** (prepared, not run): `VPS=root@189.72.154.215 ./ops/deploy-testnet.sh`
+  (dry run) → `APPLY=yes` → env files by scp (ops/vps/README.md §5) → Caddy with your DNS names → then switch the agents to
+  https: `SELLER_BASE_URL=https://sellers.<domain> npm run register:testnet` (one `setAgentURI` each). Unblocks public seller
+  endpoints and the VPS as the HSP-allowlisted egress.
+- [ ] **(Phase 3) Co-signer host + production keygen + backups** (unchanged from Phase 2, now also: set
+  `COSIGNER_ALLOWED_PRINCIPALS` to your principal address, and back up the co-signer **journal** (`signed.jsonl`,
+  `cosigned.jsonl`, `journal.json`) together with share B — the co-signer refuses to start without it). Until then testnet
+  runs the co-signer locally (labelled "not 2-of-2 security"); **mainnet MPC is blocked without the separate host**.
+- [ ] **(Phase 3) Delete the throwaway `.env.bak-*` backups** once you have checked `.env` (they contain the same keys; git-ignored).
+
+## Today — Nov 24
+
+- [x] **Testnet funding done (2026-11-24)** — funder received 0.09 Base Sepolia ETH; `fund:roles --send` funded guardianPaymentWriter + hspMockRelayer (0.0024 ETH each, txs 0xdf50f865…, 0x4c33c721…), localPayer 1 USDC (0x212f652f…), mpcPayer 3 USDC (0xea9c793e…). Preflight: every role ✓; remaining NO-GOs are only 'not deployed yet' / 'co-signer not running' (the Phase 4 session handles both).
+  Done already: HSK testnet (deployer 0.1; Guardian writer / principal / agent topped up from the funder: txs 0x2a6de498…, 0xab34952d…, 0x72a6b148…),
+  20 test USDC on the funder. Without Base Sepolia ETH the funder cannot pay gas to forward USDC/ETH, so the payment writer, mock relayer
+  and both payers stay unfunded (blocks e2e testnet-hsp / rogue / restart). Faucets: https://docs.base.org/base-chain/tools/network-faucets
+  (Coinbase CDP, Alchemy, QuickNode…). Then: `npm run fund:roles -- --send` (or let the Phase 4 session do it). Optional: 1 USDC on
+  **Ethereum Sepolia** straight to the MPC payer `0x23c1c6544b8544859fb8615301c1A9b5F55e590B`.
+
+- [ ] **HSP QA allowlist — chase on every channel, daily until confirmed.**
+  - Why: PRD A1; live HSP is needed from Nov 27 (absolute cut-off Dec 1 morning). Unblocks Phase 3 golden-hash test and all live payments.
+  - Send IPs `189.72.154.215`, `2a02:4780:63:daeb::1` (VPS) and `223.185.33.100` (home, dynamic); team label + ask them to
+    confirm the exact registered `merchant_name` (we use `ChainPe`, PRD A4).
+  - Channels: India-edition allowlist form https://docs.google.com/forms/d/e/1FAIpQLScPgTst1_F8mBFrIo1M3tuXkkVODpVyrfc3i-KsXovHFt7Vcg/viewform
+    (note "Seoul hackathon") · Telegram @w3frances · dingyunpeng@hashkey.com · Seoul group https://t.me/+o8jNDBE_cf44NWFl.
+  - **Ask swiftbotlabs (hsk-meter) how they got access** (they have 14 live payments).
+  - After confirmation: run ops/vps/README.md step 2 once and record the codes here.
+- [ ] **Telegram questions** (Seoul group): (1) is a remote pitch allowed, and can a recorded video be played? (2) may outside
+  builders' sellers run HSP orders under our `merchant_name`? (PRD A9) (3) does Q25 (QA payments + mainnet contracts) still hold?
+  Unblocks: pitch plan, P1-2 open registry design.
+- [ ] **Register the BUIDL on DoraHacks** (registration closes with submission): https://dorahacks.io/hackathon/hskchainseoul/detail
+- [ ] **Decide the MPC library licence question (new, from ADR-001).** `@silencelaboratories/dkls-wasm-ll-node` is under the
+  *Silence Laboratories Non-Commercial Use License*. Decide whether a prize-bearing hackathon entry counts as non-commercial
+  for you; if unsure or if ChainPe continues as a product, email info@silencelaboratories.com for permission / a commercial
+  licence. Until then Phase 2 adds `THIRD_PARTY_NOTICES.md` with the licence's NOTICE text. If the answer is "no": choose the
+  Lit PKP fallback or detection-only claims (ADR-001 "How to reverse"). Deadline: before Phase 2 integrates it (Nov 26).
+  - **(Phase 2 note)** The item was still unanswered, so Phase 2 proceeded with DKLs23 as the prompt instructs and added
+    `THIRD_PARTY_NOTICES.md` (NOTICE text verbatim) + a full licence copy in `third_party/`. If your answer is "no": set
+    `SIGNER_BACKEND=local` (detection-only claims, ADR-001 "How to reverse") — the `mpc` backend stays behind the same interface.
+- [ ] **Delete `.playwright-mcp/`** at the repo root. Claude copied `dh_api_clean.json` to `docs/reference/dorahacks/` and
+  updated REFERENCES.md, but the auto-mode permission classifier blocked `rm -rf`. It is git-ignored, so it cannot be committed
+  by accident. Command: `rm -rf /Users/samya/Downloads/chainpeHSK/.playwright-mcp`.
+- [ ] **Delete the pre-review spike data**: `spikes/mpc/.data/*.passphrase` and `spikes/mpc/.data/*.share.enc.json` (top level,
+  from the first spike runs, which stored passphrases next to shares). They are throwaway local test keys (never funded on any
+  public chain) and git-ignored; newer runs live in `.data/run-<ts>/<party>/` without passphrase files. Command:
+  `rm -f spikes/mpc/.data/*.passphrase spikes/mpc/.data/*.share.enc.json spikes/mpc/.data/cosigner.signed.jsonl`.
+- [ ] **Review the ADRs** in `docs/decisions/` (ADR-001 signer GO + licence, ADR-002 error model + rail rules, ADR-003 toolchain).
+- [ ] **First commit** (Claude does not commit). Suggested: `git add -A && git status` — check that no `.env`, `.data/` or
+  `spikes/mpc/.data/` appears — then commit.
+
+## Nov 24–25
+
+- [ ] **(Phase 2) Review the Phase 2 work before committing.** ADR-005 (batched design debate + judge) and ADR-006 (review fixes);
+  `npm install && npm run build && npm run typecheck && npm test && npm run e2e:all` should all pass locally (≈ 10 min).
+  Before `git add -A`, check `git status` shows **no** `.data/`, `packages/*/.data/`, `.env`, `.env.cosigner`, `*.key`, `*.pem`.
+- [ ] **(Phase 2) Node ≥ 22.15 everywhere** (ADR-005 D9: better-sqlite3 13, ai 7). Your Mac runs v24 (fine). On the VPS:
+  `ops/vps/setup.sh` now installs Node 22; if you already ran the Phase 1 version (Node 20), upgrade:
+  `curl -fsSL https://deb.nodesource.com/setup_22.x | sudo bash - && sudo apt-get install -y nodejs`, then `node -v`.
+  Run `npm ci` on the VPS early to confirm the better-sqlite3 prebuilt binary loads (judge risk in ADR-005 D2).
+
+- [ ] **Create the X account and the landing domain** (P0-17; judging Q13/Q17). Daily progress posts tagging @HashKeyHSK.
+- [ ] **Run `ops/vps/README.md` on the VPS** (inventory → one-time `/health` check → `setup.sh`). Paste results below.
+  Unblocks Phase 3 deployment of Guardian/sellers.
+
+## Nov 26
+
+- [ ] **In-person presenter decision for Dec 5 (Seoul)** and travel booking if possible (in-person teams get demo priority).
+- [ ] **Testnet HSK** from https://faucet.hsk.xyz to the deployer address (and a little to the Guardian writer). Unblocks the
+  Nov 27 testnet deploy (`CONFIRM_PUBLIC_DEPLOY=yes npx hardhat run scripts/deploy.ts --network hskTestnet`).
+- [ ] **Circle test USDC** (https://faucet.circle.com) on **Base Sepolia** and **Ethereum Sepolia** for the payer addresses
+  (the MPC address from Phase 2 keygen and the `local` fallback payer), plus a little **Base Sepolia ETH** (for
+  `cancelAuthorization`). Unblocks the first live HSP payment.
+- [ ] **A second host or an isolated user for the co-signer** (MPC share B must not share a process, env file or backup with
+  share A). Unblocks Phase 2/3 co-signer deployment. Simplest: a separate Linux user `cosigner` on another small VPS.
+  - **(Phase 2)** Prepared: `ops/cosigner/setup.sh` (user, dirs, Node 22, disabled systemd unit, ufw: 8548 only from the
+    Guardian IP, 8549 public read-only) and `ops/cosigner/README.md` (§2 bootstrap, §3 code + mTLS certs, §4 keygen, §5 backups).
+    Command: `scp ops/cosigner/setup.sh <host>:/tmp/ && ssh <host> 'sudo GUARDIAN_IP=189.72.154.215 bash /tmp/setup.sh'`.
+- [ ] **(Phase 2) Production certificates + MPC keygen ceremony on the real hosts** (never on the laptop; the `dev:up` keys are
+  throwaway local test keys). Follow `ops/cosigner/README.md` §3 (offline CA → co-signer server cert with SAN = its IP, Guardian
+  client cert; record both SHA-256 fingerprints) and §4 (`chainpe-cosigner keygen` on the co-signer host, `chainpe-guardian keygen
+  --cosigner wss://<ip>:8550` on the VPS, temporarily open 8550 from the Guardian IP only). Record the **MPC payer address** below.
+  Deadline Nov 26 evening. Unblocks: every Prevention-mode payment in Phase 3 (Nov 27).
+- [ ] **(Phase 2) Back up both MPC shares encrypted, in different places (T23)** — right after the ceremony, per
+  `ops/cosigner/README.md` §5: share B file → one location, its passphrase → another; share A file → a third, its passphrase → a
+  fourth. Never both shares (or a share and its passphrase) in one vault/folder. Do the restore test in §5.
+- [ ] **(Phase 2) Generate the Phase 2/3 env values** (one key per role; `cast wallet new` or
+  `node -e "console.log('0x'+require('crypto').randomBytes(32).toString('hex'))"`; secrets with `openssl rand`):
+  - VPS `.env` (Guardian; template `.env.example`): `GUARDIAN_API_TOKEN` (`openssl rand -hex 32`), `GUARDIAN_HSK_WRITER_KEY`,
+    `GUARDIAN_PAYMENT_WRITER_KEY` (new key; needs ~0.01 Base Sepolia ETH for `cancelAuthorization` txs), `PAYER_PRIVATE_KEY`
+    (local fallback payer), `MPC_SHARE_A_PATH` + `MPC_SHARE_A_PASSPHRASE` (`openssl rand -base64 32`), `COSIGNER_URL`,
+    `GUARDIAN_TLS_CERT/KEY/CA`, `COSIGNER_CERT_SHA256`, `PAYMENT_RPC_URLS=84532=https://sepolia.base.org`, `HSK_CHAIN_ID=133`
+    (testnet), `GUARDIAN_ALLOW_PUBLIC=yes` **only from Phase 3**, `SELLER_KEY` per seller, `AGENT_KEY`.
+  - Co-signer host `.env.cosigner` (template `.env.cosigner.example`): `COSIGNER_MPC_SHARE_B_PASSPHRASE`
+    (`openssl rand -base64 32`), `COSIGNER_HSK_RPC_URL` (its own provider — not the Guardian's), optional `COSIGNER_HSK_RPC_URL_2`,
+    `COSIGNER_HSK_CHAIN_ID`, `COSIGNER_PAYMENT_RPC_URLS=84532=<an RPC of its own>` (rule 10, ADR-006),
+    `COSIGNER_MANDATE_REGISTRY`, TLS paths, `COSIGNER_GUARDIAN_CERT_SHA256`.
+  - VPS `.env` also: `REPUTATION_REGISTRY` (from the deployment file; needed for mandates with `minReputation > 0`).
+  - Nothing is needed for local Phase 2: `npm run dev:up` generates throwaway values into git-ignored `packages/*/.data/dev/env/`.
+
+
+## Nov 27
+
+- [ ] **(Phase 2 → 3) Fund the MPC payer address** (from the ceremony) with Circle test USDC on Base Sepolia (and Ethereum
+  Sepolia for P1), and `GUARDIAN_PAYMENT_WRITER_KEY` with a little Base Sepolia ETH. The MPC address itself never needs gas.
+
+- [ ] **≈ 15 mainnet HSK → now ≥ 25 HSK, see the Phase 3 item above** (exchange withdrawal on the HSK Chain network, or https://bridge.hashkeychain.net) to the deployer.
+  Get it early; withdrawals can be slow. Unblocks the Nov 28 smoke deploy and the Dec 1 mainnet deploy.
+
+## Nov 29
+
+- [ ] **Captcha keys** (Cloudflare Turnstile or hCaptcha) for `/try` → `TURNSTILE_SECRET`.
+- [ ] **OKX Developer Portal API key** (P1 OKX signer) → `OKX_API_KEY`, `OKX_SECRET_KEY`, `OKX_PASSPHRASE`.
+
+## Nov 30
+
+- [ ] **≥ 5 Bridged USDC on HSK mainnet** (`0x054ed45810DbBAb8B27668922D110669c9D88D0a`) for the direct rail + sandbox (PRD A10).
+
+## Optional
+
+- [ ] **(Phase 2) `ANTHROPIC_API_KEY`** in `.env` only if you want the LLM planner smoke run: `npm run smoke:llm` (one small paid
+  call; model `claude-opus-5-5`, override with `BUYER_LLM_MODEL`). Tests and e2e always use the deterministic offline planner.
+
+## Fill `.env` from `.env.example` (do when each phase needs it)
+
+Copy: `cp .env.example .env` (git-ignored). Phase 1 needs **nothing** — tests and e2e use Hardhat's public test accounts.
+Generate fresh keys with Foundry `cast wallet new`, or `node -e "console.log('0x'+require('crypto').randomBytes(32).toString('hex'))"`
+(then derive the address with `cast wallet address <key>`). One key per role, never reused:
+
+| Variable | Needed from | How |
+|---|---|---|
+| `DEPLOYER_PRIVATE_KEY` | Phase 3 (Nov 27) | new key; fund with testnet HSK, later ~15 mainnet HSK. Keep on your machine only |
+| `GUARDIAN_HSK_WRITER_KEY` | Phase 2/3 | new key (≠ deployer); ~3 HSK |
+| `PAYER_PRIVATE_KEY` | Phase 3 | new key; `local` fallback / single-key rogue demo; small test USDC |
+| `AGENT_KEY`, `SANDBOX_AGENT_KEY` | Phase 2 | new keys; small HSK for feedback/dispute txs |
+| `SELLER_KR_DATA_KEY`, `SELLER_TRANSLATE_KEY`, `SELLER_SANCTIONS_KEY` | Phase 3 | three new keys (= ERC-8004 agentWallets) |
+| `GUARDIAN_API_TOKEN` | Phase 2/3 | `openssl rand -hex 32` (the co-signer channel uses mTLS instead of a token — ADR-005 D3) |
+| `GUARDIAN_PAYMENT_WRITER_KEY` | Phase 3 | new key; tiny Base Sepolia ETH (gas for `cancelAuthorization`) |
+| `MPC_SHARE_A_PASSPHRASE` / `COSIGNER_MPC_SHARE_B_PASSPHRASE` | Phase 2 | `openssl rand -base64 32` each; store in **different** places; back up both shares encrypted (T23) |
+| `SELLER_BASE_URL` | Phase 3 | the public URL Caddy serves the sellers on |
+| `TURNSTILE_SECRET` | Nov 29 | captcha dashboard |
+| `OKX_*` | Nov 29 | OKX Developer Portal |
+| `ANTHROPIC_API_KEY` | Phase 2 | console.anthropic.com |
+
+## Notes / results (fill in)
+
+- HSP `/health` codes, checked 2026-11-24: VPS 189.72.154.215 / 2a02:4780:63:daeb::1 → ipv4 403, ipv6 403 (Cloudflare HTML) · Mac 223.185.33.100 → 403. **Not allowlisted yet.** Do not re-probe; wait for HashKey to confirm. (This Mac's key `samya@local` was added to the VPS root via the Hostinger API on 2026-11-24.)
+- VPS inventory summary: …
+- HSP-confirmed `merchant_name`: …
+- MPC payer address (production ceremony): …
+- MPC payer address (Phase 3 **testnet-only** key, generated on the laptop): `0x23c1c6544b8544859fb8615301c1A9b5F55e590B`
+- Co-signer host IP / Guardian client-cert fingerprint / co-signer server-cert fingerprint: …
+- Telegram answers: …
