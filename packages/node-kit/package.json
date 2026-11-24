@@ -1,0 +1,27 @@
+{
+  "name": "@chainpe/node-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Node-only service helpers: redacting structured logger, fail-closed config loader, durable files / JSON-lines, small HTTP helpers.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --root ../.. packages/node-kit"
+  },
+  "dependencies": {
+    "zod": "4.6.7",
+    "viem": "2.58.4",
+    "@chainpe/core": "0.1.0"
+  }
+}
