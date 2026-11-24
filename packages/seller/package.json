@@ -1,0 +1,19 @@
+{
+  "name": "@chainpe/seller",
+  "version": "0.1.0",
+  "private": true,
+  "description": "chainpe CLI for sellers: init / register (ERC-8004) / start --settlement hsp|direct-hsk (402 + signed checkout → own HSP query + own RPC check → deliver + signed deliveryHash).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": { "chainpe": "./dist/cli.js" },
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": { "build": "tsc -b", "test": "vitest run --root ../.. packages/seller" },
+  "dependencies": {
+    "@chainpe/core": "0.1.0",
+    "@chainpe/hsp": "0.1.0",
+    "@chainpe/node-kit": "0.1.0",
+    "viem": "2.58.4"
+  }
+}
