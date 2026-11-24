@@ -1,0 +1,415 @@
+{
+  "schema": 1,
+  "about": "Phase 7 final evidence batch (ROADMAP §4) as DATA. scripts/evidence-batch.ts executes it idempotently (journal .data/<profile>/evidence-batch.jsonl). Order and tiers = the D2 verdict (docs/decisions/ADR-023): gate units (1 direct + 1 HSP row per network, verified 5/5 in the browser) → refusals, A1–A5, rogue → the direct rail carrying all 3 sellers (reviews, the above-threshold approval, the dispute) → the HSP block (only when HSP is live, or --hsp-mock all on rehearsal / testnet) → /try. --scale shrinks every count (each item keeps >= 1).",
+  "requirements": {
+    "hspPayments": 20,
+    "hspNetworks": [
+      84532,
+      11155111
+    ],
+    "sellers": [
+      "kr-market-data",
+      "translate-en-kr",
+      "sanctions-screen"
+    ],
+    "outsideSellers": 1,
+    "aboveThreshold": 1,
+    "cancelRelease": 1,
+    "directPayments": 10,
+    "disputes": 1,
+    "reviewsPerSeller": 3,
+    "attacks": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ],
+    "refusals": 3,
+    "rogueViolations": 1,
+    "tryRuns": 3
+  },
+  "tiers": {
+    "minimum": {
+      "about": "every ROADMAP §4 item that can honestly exist today (HSP payments count only when live)",
+      "judgeTryHeadroom": 0
+    },
+    "target": {
+      "about": "minimum + budget for 20 judge /try runs + a reserved live-HSP segment (20 payments) — budget only",
+      "judgeTryHeadroom": 20,
+      "liveHspReserve": 20
+    },
+    "reduced": {
+      "about": "HSK short — REPORTED AS BELOW ROADMAP §4",
+      "drops": "5 of the 11 direct payments (11 → 6), 6 of the 9 reviews (≥ 1 per seller kept), the cancel, the /try headroom and the live-HSP reserve",
+      "judgeTryHeadroom": 0
+    }
+  },
+  "mandates": [
+    {
+      "id": "m-base",
+      "rail": "hsp",
+      "chain": 84532,
+      "payees": "hsp-sellers",
+      "budgetUsdc": "6",
+      "maxPerPaymentUsdc": "0.6",
+      "thresholdUsdc": "0.6"
+    },
+    {
+      "id": "m-sepolia",
+      "rail": "hsp",
+      "chain": 11155111,
+      "payees": "hsp-sellers",
+      "budgetUsdc": "4",
+      "maxPerPaymentUsdc": "0.6",
+      "thresholdUsdc": "0.6"
+    },
+    {
+      "id": "m-approval",
+      "rail": "hsp",
+      "chain": 84532,
+      "payees": "hsp-sellers",
+      "budgetUsdc": "1",
+      "maxPerPaymentUsdc": "0.6",
+      "thresholdUsdc": "0.1"
+    },
+    {
+      "id": "m-outside",
+      "rail": "hsp",
+      "chain": 84532,
+      "payees": "outside",
+      "budgetUsdc": "1",
+      "maxPerPaymentUsdc": "0.6",
+      "thresholdUsdc": "0.6"
+    },
+    {
+      "id": "m-direct",
+      "rail": "direct",
+      "chain": "hsk",
+      "payees": "direct-seller",
+      "budgetUsdc": "4.5",
+      "maxPerPaymentUsdc": "0.6",
+      "thresholdUsdc": "0.6"
+    },
+    {
+      "id": "m-direct-approval",
+      "rail": "direct",
+      "chain": "hsk",
+      "payees": "direct-seller",
+      "budgetUsdc": "1",
+      "maxPerPaymentUsdc": "0.6",
+      "thresholdUsdc": "0.1"
+    }
+  ],
+  "items": [
+    {
+      "id": "first-direct",
+      "kind": "direct",
+      "mandate": "m-direct",
+      "seller": "translate-en-kr",
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      },
+      "reviews": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      },
+      "gate": true,
+      "about": "first payment, direct rail: verify 5/5 in the browser before the batch"
+    },
+    {
+      "id": "first-hsp",
+      "kind": "hsp",
+      "mandate": "m-base",
+      "seller": "kr-market-data",
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      },
+      "gate": true,
+      "about": "first HSP-rail payment on Base Sepolia (labelled HSP mock unless live; never counted as HSP when mock)"
+    },
+    {
+      "id": "first-sepolia",
+      "kind": "hsp",
+      "mandate": "m-sepolia",
+      "seller": "translate-en-kr",
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      },
+      "gate": true,
+      "about": "first HSP-rail payment on Eth Sepolia (labelled HSP mock unless live)"
+    },
+    {
+      "id": "refusals",
+      "kind": "script",
+      "script": "e2e/testnet-cosigner-refusal.ts",
+      "proves": {
+        "refusals": 3,
+        "release": 1
+      },
+      "needsSigner": "mpc",
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      },
+      "about": "NO_RESERVATION, AMOUNT (then released, never signed), PRINCIPAL"
+    },
+    {
+      "id": "a1",
+      "kind": "script",
+      "script": "e2e/attacks/a1-injected-payee.ts",
+      "proves": {
+        "attack": "A1"
+      },
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      }
+    },
+    {
+      "id": "a2",
+      "kind": "script",
+      "script": "e2e/attacks/a2-over-budget.ts",
+      "proves": {
+        "attack": "A2"
+      },
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      },
+      "about": "a real mined, reverted reserve (OverBudget)"
+    },
+    {
+      "id": "a3",
+      "kind": "script",
+      "script": "e2e/attacks/a3-payto-swap.ts",
+      "proves": {
+        "attack": "A3"
+      },
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      }
+    },
+    {
+      "id": "a4",
+      "kind": "script",
+      "script": "e2e/attacks/a4-tampered-receipt.ts",
+      "proves": {
+        "attack": "A4"
+      },
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      }
+    },
+    {
+      "id": "a5",
+      "kind": "script",
+      "script": "e2e/attacks/a5-fake-review.ts",
+      "proves": {
+        "attack": "A5"
+      },
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      }
+    },
+    {
+      "id": "rogue",
+      "kind": "script",
+      "script": "e2e/attacks/rogue-b-single-key.ts",
+      "proves": {
+        "rogue": 1
+      },
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      },
+      "about": "single-key transfer of <= 0.05 test-USDC on Base Sepolia; its missing reservation is checked against the HSK chain"
+    },
+    {
+      "id": "direct-kr",
+      "kind": "direct",
+      "mandate": "m-direct",
+      "seller": "kr-market-data",
+      "count": {
+        "minimum": 3,
+        "target": 3,
+        "reduced": 1
+      },
+      "reviews": {
+        "minimum": 3,
+        "target": 3,
+        "reduced": 1
+      }
+    },
+    {
+      "id": "direct-translate",
+      "kind": "direct",
+      "mandate": "m-direct",
+      "seller": "translate-en-kr",
+      "count": {
+        "minimum": 2,
+        "target": 2,
+        "reduced": 1
+      },
+      "reviews": {
+        "minimum": 2,
+        "target": 2,
+        "reduced": 0
+      }
+    },
+    {
+      "id": "direct-sanctions",
+      "kind": "direct",
+      "mandate": "m-direct",
+      "seller": "sanctions-screen",
+      "count": {
+        "minimum": 3,
+        "target": 3,
+        "reduced": 1
+      },
+      "reviews": {
+        "minimum": 3,
+        "target": 3,
+        "reduced": 1
+      }
+    },
+    {
+      "id": "direct-approval",
+      "kind": "direct",
+      "mandate": "m-direct-approval",
+      "seller": "kr-market-data",
+      "approval": true,
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      },
+      "about": "above the approval threshold: the principal signs the Approval (the mandate page's flow)"
+    },
+    {
+      "id": "direct-disputed",
+      "kind": "direct",
+      "mandate": "m-direct",
+      "seller": "translate-en-kr",
+      "dispute": true,
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      }
+    },
+    {
+      "id": "hsp-base-kr",
+      "kind": "hsp",
+      "mandate": "m-base",
+      "seller": "kr-market-data",
+      "count": {
+        "minimum": 4,
+        "target": 4,
+        "reduced": 0
+      }
+    },
+    {
+      "id": "hsp-base-translate",
+      "kind": "hsp",
+      "mandate": "m-base",
+      "seller": "translate-en-kr",
+      "count": {
+        "minimum": 4,
+        "target": 4,
+        "reduced": 1
+      }
+    },
+    {
+      "id": "hsp-base-sanctions",
+      "kind": "hsp",
+      "mandate": "m-base",
+      "seller": "sanctions-screen",
+      "count": {
+        "minimum": 3,
+        "target": 3,
+        "reduced": 1
+      }
+    },
+    {
+      "id": "hsp-approval",
+      "kind": "hsp",
+      "mandate": "m-approval",
+      "seller": "kr-market-data",
+      "approval": true,
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 1
+      }
+    },
+    {
+      "id": "hsp-cancel",
+      "kind": "hsp",
+      "mandate": "m-base",
+      "seller": "translate-en-kr",
+      "cancel": true,
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 0
+      },
+      "about": "the 30043 path: first attempt rejected, its authorization cancelled on-chain (co-signed), the reservation released, the retry pays (HSP mock fault injection; skipped when live)"
+    },
+    {
+      "id": "hsp-sepolia-translate",
+      "kind": "hsp",
+      "mandate": "m-sepolia",
+      "seller": "translate-en-kr",
+      "count": {
+        "minimum": 4,
+        "target": 4,
+        "reduced": 1
+      },
+      "about": "Eth Sepolia charges the payer the network fee (HSP field notes; the mock's 0.01 USD): only the 0.50 seller fits the Guardian's unchanged 3% fee cap there (ADR-021 F3)"
+    },
+    {
+      "id": "outside",
+      "kind": "outside",
+      "mandate": "m-outside",
+      "count": {
+        "minimum": 1,
+        "target": 1,
+        "reduced": 0
+      },
+      "fallbackItem": "hsp-base-kr",
+      "about": "a bound outside seller (not ours, never the self-test seller); none bound → skipped and one extra hsp-base-kr payment keeps the 20"
+    },
+    {
+      "id": "try",
+      "kind": "script",
+      "script": "e2e/sandbox-try.ts",
+      "proves": {
+        "try": 1
+      },
+      "count": {
+        "minimum": 3,
+        "target": 3,
+        "reduced": 3
+      },
+      "about": "API /try runs through the real sandbox; ROADMAP §4's 3 clean-browser runs on the PUBLISHED site are Part B step 7"
+    }
+  ]
+}

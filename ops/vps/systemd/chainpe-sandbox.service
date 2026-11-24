@@ -1,0 +1,25 @@
+# ChainPe /try sandbox (Phase 6/7, ADR-020 D1) — holds ONLY the sandbox agent key + the Guardian bearer token. Installed
+# DISABLED; enable by hand after the sandbox mandate is registered. Secrets live ONLY in /etc/chainpe/sandbox.env (0600).
+# Mainnet (ADR-023 D5): real Turnstile keys, TURNSTILE_HOSTNAME=<try host>, SANDBOX_WEB_ORIGIN=https://<proof host>,
+# SANDBOX_TRUST_PROXY=yes (Caddy is the only hop), SANDBOX_NETWORK=mainnet — the config refuses test keys there.
+[Unit]
+Description=ChainPe /try sandbox (sandbox agent key only)
+After=network-online.target chainpe-guardian.service
+Wants=network-online.target
+
+[Service]
+User=chainpe
+Group=chainpe
+WorkingDirectory=/opt/chainpe
+ExecStart=/usr/bin/node /opt/chainpe/packages/sandbox/dist/cli.js serve --env /etc/chainpe/sandbox.env
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/chainpe
+PrivateTmp=true
+StandardOutput=append:/var/log/chainpe/sandbox.log
+StandardError=append:/var/log/chainpe/sandbox.log
+
+[Install]
+WantedBy=multi-user.target

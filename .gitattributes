@@ -1,0 +1,3 @@
+# ADR-014 D2: export golden files and snapshots are byte-compared — never convert line endings
+packages/ledger/test/golden/* -text eol=lf
+*.snap eol=lf

@@ -1,0 +1,393 @@
+{
+  "schema": 1,
+  "frozenAt": "2026-11-24T21:24:42.873Z",
+  "tag": "contracts-frozen-2026-11-30",
+  "compiler": {
+    "solcVersion": "0.8.28",
+    "optimizer": {
+      "enabled": true,
+      "runs": 1000
+    },
+    "viaIR": true,
+    "evmVersion": "cancun"
+  },
+  "contracts": {
+    "contracts/MandateRegistry.sol:MandateRegistry": {
+      "sourceName": "contracts/MandateRegistry.sol",
+      "contractName": "MandateRegistry",
+      "sources": {
+        "@openzeppelin/contracts/interfaces/IERC1271.sol": "2d17bba201aa2f9c55e317315b872272a60361848dfceb6b1e77081265c79a27",
+        "@openzeppelin/contracts/interfaces/IERC5267.sol": "f89772d2d4fafcbef8b73bb10ee9a3373edec2eedb2f1b302320915b351dc3d1",
+        "@openzeppelin/contracts/interfaces/IERC7913.sol": "f66aad4249885b0f11369bfa825dded60aa4baa0d76d9becdac9daa48c350350",
+        "@openzeppelin/contracts/utils/Bytes.sol": "b8ecad25855c07fe0c65cffaf19c1517751b2837640f8a144ab26d5bf4e6f741",
+        "@openzeppelin/contracts/utils/Panic.sol": "270fc8401c1a13fae6a7a4a2dd6e381b95d658896701e51f0d3e2688acab3dec",
+        "@openzeppelin/contracts/utils/ShortStrings.sol": "542d5dfe5e4375d83f2e3b5246b2d0d7507406a4b582844dbc73bd31ed2faa83",
+        "@openzeppelin/contracts/utils/StorageSlot.sol": "75704538dcb223239280c6726d9a31cf769a7816718517c997fc7d63bdb70778",
+        "@openzeppelin/contracts/utils/Strings.sol": "2db7d21151644c57f75ed3ab55e87f3cf7fbf587a65345650fd740e2cfd50be3",
+        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol": "0964ddd02f4a7a8cf9ba130e3aeead588ca3d425d5bc13cc4221358c69108ed0",
+        "@openzeppelin/contracts/utils/cryptography/EIP712.sol": "c20e0789a53610b2551058e0bd556dcd2caa20a7457348c3c73df037fba88861",
+        "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol": "936a89f512d5da84b0896b66d2398f2bea9eefdf2afa788af5265fcd74302693",
+        "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol": "df1954739f18679bae60450ccf2437a29a32a33e65756c1ec08e0f358c806246",
+        "@openzeppelin/contracts/utils/math/Math.sol": "92fee281fd46a1b058b190cf21d6b1a528f0433a907850ae1c9bcf36c5c0cd98",
+        "@openzeppelin/contracts/utils/math/SafeCast.sol": "9769274bf53f26a7c7896c526ea1980dc9bea5bf5c2a5fd04870008c4afc1de9",
+        "@openzeppelin/contracts/utils/math/SignedMath.sol": "1ed50b1056af886752f0fb48a0165d381e69bb4a4b18b893b066dc144a7e08d7",
+        "contracts/ChainPeTypes.sol": "8ab32cefefff27510ea776fea1847466cd92aa81b7c1ecb6a24b522a7a642375",
+        "contracts/MandateRegistry.sol": "dadca1999d8ef3be6dbe675841ed4f8527314666d1586d6b90c1fa3ab50846fd"
+      },
+      "creationKeccak": "0xf4202e5183cbc9f8c9d90674e278c31ea4dfeb938f4633ee1bc6d7daf4b116b0",
+      "runtimeKeccakZeroed": "0x6ac79540b15a43e0d54f49f9795e950ceb9807a11c67ebe686506361b21af2da",
+      "immutableRanges": [
+        [
+          4961,
+          32
+        ],
+        [
+          5386,
+          32
+        ],
+        [
+          5427,
+          32
+        ],
+        [
+          6068,
+          32
+        ],
+        [
+          10411,
+          32
+        ],
+        [
+          10458,
+          32
+        ],
+        [
+          10537,
+          32
+        ],
+        [
+          10575,
+          32
+        ],
+        [
+          10641,
+          32
+        ]
+      ]
+    },
+    "contracts/ReceiptRegistry.sol:ReceiptRegistry": {
+      "sourceName": "contracts/ReceiptRegistry.sol",
+      "contractName": "ReceiptRegistry",
+      "sources": {
+        "@openzeppelin/contracts/interfaces/IERC5267.sol": "f89772d2d4fafcbef8b73bb10ee9a3373edec2eedb2f1b302320915b351dc3d1",
+        "@openzeppelin/contracts/utils/Panic.sol": "270fc8401c1a13fae6a7a4a2dd6e381b95d658896701e51f0d3e2688acab3dec",
+        "@openzeppelin/contracts/utils/ShortStrings.sol": "542d5dfe5e4375d83f2e3b5246b2d0d7507406a4b582844dbc73bd31ed2faa83",
+        "@openzeppelin/contracts/utils/StorageSlot.sol": "75704538dcb223239280c6726d9a31cf769a7816718517c997fc7d63bdb70778",
+        "@openzeppelin/contracts/utils/Strings.sol": "2db7d21151644c57f75ed3ab55e87f3cf7fbf587a65345650fd740e2cfd50be3",
+        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol": "0964ddd02f4a7a8cf9ba130e3aeead588ca3d425d5bc13cc4221358c69108ed0",
+        "@openzeppelin/contracts/utils/cryptography/EIP712.sol": "c20e0789a53610b2551058e0bd556dcd2caa20a7457348c3c73df037fba88861",
+        "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol": "936a89f512d5da84b0896b66d2398f2bea9eefdf2afa788af5265fcd74302693",
+        "@openzeppelin/contracts/utils/math/Math.sol": "92fee281fd46a1b058b190cf21d6b1a528f0433a907850ae1c9bcf36c5c0cd98",
+        "@openzeppelin/contracts/utils/math/SafeCast.sol": "9769274bf53f26a7c7896c526ea1980dc9bea5bf5c2a5fd04870008c4afc1de9",
+        "@openzeppelin/contracts/utils/math/SignedMath.sol": "1ed50b1056af886752f0fb48a0165d381e69bb4a4b18b893b066dc144a7e08d7",
+        "contracts/ChainPeTypes.sol": "8ab32cefefff27510ea776fea1847466cd92aa81b7c1ecb6a24b522a7a642375",
+        "contracts/ReceiptRegistry.sol": "fd5c0f55c599dae18fbc95b2375380976105834a0c845c8b89ab381976e20a8e"
+      },
+      "creationKeccak": "0x52426935e7491e794717d9d6ff0d1e895f111f36b4366331c55c315e47b4a24a",
+      "runtimeKeccakZeroed": "0x677becf823cc6112c0c12541c648f260d334934d769d05523719eb9552a7ef6d",
+      "immutableRanges": [
+        [
+          1102,
+          32
+        ],
+        [
+          1607,
+          32
+        ],
+        [
+          1725,
+          32
+        ],
+        [
+          1766,
+          32
+        ],
+        [
+          2241,
+          32
+        ],
+        [
+          5460,
+          32
+        ],
+        [
+          5507,
+          32
+        ],
+        [
+          5586,
+          32
+        ],
+        [
+          5624,
+          32
+        ],
+        [
+          5696,
+          32
+        ]
+      ]
+    },
+    "contracts/erc8004/IdentityRegistryUpgradeable.sol:IdentityRegistryUpgradeable": {
+      "sourceName": "contracts/erc8004/IdentityRegistryUpgradeable.sol",
+      "contractName": "IdentityRegistryUpgradeable",
+      "sources": {
+        "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol": "9247b9ad7939d23990dbdc9274917c3762ffb37e5137ef7bbfcc2e2fba1b8dd2",
+        "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol": "f527a063813c2bf60c153fb08e38539578935402894fcc36fac42324ca325d3b",
+        "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol": "2d07bcf9728190a5c807cf68defc3f3c52aa098d04770d44af37f30abade38d5",
+        "@openzeppelin/contracts-upgradeable/token/ERC721/ERC721Upgradeable.sol": "2589016aed958e644f7235481c1639a8657640a746c33cbd9f42a5cc28519604",
+        "@openzeppelin/contracts-upgradeable/token/ERC721/extensions/ERC721URIStorageUpgradeable.sol": "205704dcb4f17cb667aecbb8a0a66bdd175012d342e1c3abd469b67449b8e7f3",
+        "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol": "a08e16324da33a9d666dc07a22ae58031c242a3869f6808e55b4b82fc70cb209",
+        "@openzeppelin/contracts-upgradeable/utils/cryptography/EIP712Upgradeable.sol": "91c98a39169b1ad2a4babb09e7a7c89d895956739d3f960701911cbc8b542050",
+        "@openzeppelin/contracts-upgradeable/utils/introspection/ERC165Upgradeable.sol": "d2105a1e3ba533399fb408105267329c2c134fcb18043a9c024d1b6e81982fc9",
+        "@openzeppelin/contracts/interfaces/IERC1271.sol": "2d17bba201aa2f9c55e317315b872272a60361848dfceb6b1e77081265c79a27",
+        "@openzeppelin/contracts/interfaces/IERC165.sol": "dfb3f56fa928a7c6cae41a7ce2c86b9210fa18d33fa26389099d66a0fa790368",
+        "@openzeppelin/contracts/interfaces/IERC1967.sol": "c4e901318ab6d4963582c62c62ce988a34c68dbae71846b67decacde79e9a317",
+        "@openzeppelin/contracts/interfaces/IERC4906.sol": "2b14563481c355e6a84127f0ee528d3e3b80fcdd76ff840660784c2445fcc0ae",
+        "@openzeppelin/contracts/interfaces/IERC5267.sol": "f89772d2d4fafcbef8b73bb10ee9a3373edec2eedb2f1b302320915b351dc3d1",
+        "@openzeppelin/contracts/interfaces/IERC721.sol": "4e4412e3eb28d5d2055e7b0e8153a2ab4d143f94e125a03a1b3d655ea7ed0002",
+        "@openzeppelin/contracts/interfaces/draft-IERC1822.sol": "73653312bc2eda0ec231553a5295242eaef2d4f46a023532d45fe76cbd0f565f",
+        "@openzeppelin/contracts/interfaces/draft-IERC6093.sol": "df936240c9a5d342582cbda70dd773b1c1d0e0dda3042b1c17b902ef0c36827b",
+        "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol": "58c5b19893bf3d7f9e1aa0edc5b908b915eb7af4381800deb425a6e5331f4432",
+        "@openzeppelin/contracts/proxy/beacon/IBeacon.sol": "c1c9726bbb0ec4c540c7c98059dcded69a8586b46c168036672381033ee76239",
+        "@openzeppelin/contracts/token/ERC721/IERC721.sol": "ff0eb9902bf0ac099205615fac90eacf34fae637571b05aab3ea35dea53d5f17",
+        "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol": "eafee3ffdc7cb2fba4bf6bd16fb28f8e5b4679742e81c2ad42a1b1df5c179feb",
+        "@openzeppelin/contracts/token/ERC721/extensions/IERC721Metadata.sol": "33223782ea652dca413702ce92f9f59d91d758a035065b24bbedb7dc60c63a78",
+        "@openzeppelin/contracts/token/ERC721/utils/ERC721Utils.sol": "f2041b1685dcf0cf6b968d9b8454e5a46068b1df5ab0e82ba0b269fa2f3099a8",
+        "@openzeppelin/contracts/utils/Address.sol": "f1a9255dbc40cf9ae7c786abed3b022691a9d24bca0c7f05dc60e63421d405ab",
+        "@openzeppelin/contracts/utils/Errors.sol": "0704b9d6c032cca8512a3bc3f30f49f86f1f03102d2896a3d23e794b82efea66",
+        "@openzeppelin/contracts/utils/Panic.sol": "270fc8401c1a13fae6a7a4a2dd6e381b95d658896701e51f0d3e2688acab3dec",
+        "@openzeppelin/contracts/utils/StorageSlot.sol": "75704538dcb223239280c6726d9a31cf769a7816718517c997fc7d63bdb70778",
+        "@openzeppelin/contracts/utils/Strings.sol": "2db7d21151644c57f75ed3ab55e87f3cf7fbf587a65345650fd740e2cfd50be3",
+        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol": "0964ddd02f4a7a8cf9ba130e3aeead588ca3d425d5bc13cc4221358c69108ed0",
+        "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol": "936a89f512d5da84b0896b66d2398f2bea9eefdf2afa788af5265fcd74302693",
+        "@openzeppelin/contracts/utils/introspection/IERC165.sol": "9055c2994b37dea1a41b7b7926dcb510f05dbe2540b0aafc5fbee9558fffd0ca",
+        "@openzeppelin/contracts/utils/math/Math.sol": "92fee281fd46a1b058b190cf21d6b1a528f0433a907850ae1c9bcf36c5c0cd98",
+        "@openzeppelin/contracts/utils/math/SafeCast.sol": "9769274bf53f26a7c7896c526ea1980dc9bea5bf5c2a5fd04870008c4afc1de9",
+        "@openzeppelin/contracts/utils/math/SignedMath.sol": "1ed50b1056af886752f0fb48a0165d381e69bb4a4b18b893b066dc144a7e08d7",
+        "contracts/erc8004/IdentityRegistryUpgradeable.sol": "18c8ca8c88493b46e54d000c96eaf7470d1f9dbfe55493fd7fa923bae543ff75"
+      },
+      "creationKeccak": "0x26f7f166e8560dda5b01dfde8b64d1eeff7a633865c9a799f7642ab5e4938071",
+      "runtimeKeccakZeroed": "0x54905d9c675459cad72f037acf095b1284efa51744f6bc480883203517a5b1df",
+      "immutableRanges": [
+        [
+          6812,
+          32
+        ],
+        [
+          6994,
+          32
+        ]
+      ]
+    },
+    "contracts/erc8004/ReputationRegistryUpgradeable.sol:ReputationRegistryUpgradeable": {
+      "sourceName": "contracts/erc8004/ReputationRegistryUpgradeable.sol",
+      "contractName": "ReputationRegistryUpgradeable",
+      "sources": {
+        "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol": "9247b9ad7939d23990dbdc9274917c3762ffb37e5137ef7bbfcc2e2fba1b8dd2",
+        "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol": "f527a063813c2bf60c153fb08e38539578935402894fcc36fac42324ca325d3b",
+        "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol": "2d07bcf9728190a5c807cf68defc3f3c52aa098d04770d44af37f30abade38d5",
+        "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol": "a08e16324da33a9d666dc07a22ae58031c242a3869f6808e55b4b82fc70cb209",
+        "@openzeppelin/contracts/interfaces/IERC1967.sol": "c4e901318ab6d4963582c62c62ce988a34c68dbae71846b67decacde79e9a317",
+        "@openzeppelin/contracts/interfaces/draft-IERC1822.sol": "73653312bc2eda0ec231553a5295242eaef2d4f46a023532d45fe76cbd0f565f",
+        "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol": "58c5b19893bf3d7f9e1aa0edc5b908b915eb7af4381800deb425a6e5331f4432",
+        "@openzeppelin/contracts/proxy/beacon/IBeacon.sol": "c1c9726bbb0ec4c540c7c98059dcded69a8586b46c168036672381033ee76239",
+        "@openzeppelin/contracts/utils/Address.sol": "f1a9255dbc40cf9ae7c786abed3b022691a9d24bca0c7f05dc60e63421d405ab",
+        "@openzeppelin/contracts/utils/Errors.sol": "0704b9d6c032cca8512a3bc3f30f49f86f1f03102d2896a3d23e794b82efea66",
+        "@openzeppelin/contracts/utils/StorageSlot.sol": "75704538dcb223239280c6726d9a31cf769a7816718517c997fc7d63bdb70778",
+        "contracts/erc8004/ReputationRegistryUpgradeable.sol": "9063eba192391c3e6959edcad452184f07a6c1b3975391e7c4d77dbf1eaabf09"
+      },
+      "creationKeccak": "0x50812756b6e88f16d4cfbe08fdf4fc796840f0b785ffeedbcb0f104c57534092",
+      "runtimeKeccakZeroed": "0xe9d3219ca6bf99b63f554e2fb29fc9cef05497b7b718704449448cbe55cdcdc5",
+      "immutableRanges": [
+        [
+          4759,
+          32
+        ],
+        [
+          4957,
+          32
+        ]
+      ]
+    },
+    "contracts/erc8004/ERC1967Proxy.sol:ERC1967Proxy": {
+      "sourceName": "contracts/erc8004/ERC1967Proxy.sol",
+      "contractName": "ERC1967Proxy",
+      "sources": {
+        "@openzeppelin/contracts/interfaces/IERC1967.sol": "c4e901318ab6d4963582c62c62ce988a34c68dbae71846b67decacde79e9a317",
+        "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol": "a06fe97082355529c1da9076ea6c4518875ca9fdb1a4fa1e194c35cff21b29a1",
+        "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol": "58c5b19893bf3d7f9e1aa0edc5b908b915eb7af4381800deb425a6e5331f4432",
+        "@openzeppelin/contracts/proxy/Proxy.sol": "5f5081378d4bc82b814b0d64990b7f7b9c69697593b73a3341f4a269940ba540",
+        "@openzeppelin/contracts/proxy/beacon/IBeacon.sol": "c1c9726bbb0ec4c540c7c98059dcded69a8586b46c168036672381033ee76239",
+        "@openzeppelin/contracts/utils/Address.sol": "f1a9255dbc40cf9ae7c786abed3b022691a9d24bca0c7f05dc60e63421d405ab",
+        "@openzeppelin/contracts/utils/Errors.sol": "0704b9d6c032cca8512a3bc3f30f49f86f1f03102d2896a3d23e794b82efea66",
+        "@openzeppelin/contracts/utils/StorageSlot.sol": "75704538dcb223239280c6726d9a31cf769a7816718517c997fc7d63bdb70778",
+        "contracts/erc8004/ERC1967Proxy.sol": "d70ae5779f17b5a0b42eea535227f4004072ccc35b4d0b4ffe7c0ed5502a25c5"
+      },
+      "creationKeccak": "0x039dce91bf2b4889a019559380df3084cb630801d1e84e6ef6f1ffa51b84b5ce",
+      "runtimeKeccakZeroed": "0x65ba858fcd5eecc24efc33793383d0a8ce3c08dc8b74d5b81ecf369a73dd513b",
+      "immutableRanges": []
+    },
+    "contracts/erc8004/HardhatMinimalUUPS.sol:HardhatMinimalUUPS": {
+      "sourceName": "contracts/erc8004/HardhatMinimalUUPS.sol",
+      "contractName": "HardhatMinimalUUPS",
+      "sources": {
+        "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol": "9247b9ad7939d23990dbdc9274917c3762ffb37e5137ef7bbfcc2e2fba1b8dd2",
+        "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol": "f527a063813c2bf60c153fb08e38539578935402894fcc36fac42324ca325d3b",
+        "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol": "2d07bcf9728190a5c807cf68defc3f3c52aa098d04770d44af37f30abade38d5",
+        "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol": "a08e16324da33a9d666dc07a22ae58031c242a3869f6808e55b4b82fc70cb209",
+        "@openzeppelin/contracts/interfaces/IERC1967.sol": "c4e901318ab6d4963582c62c62ce988a34c68dbae71846b67decacde79e9a317",
+        "@openzeppelin/contracts/interfaces/draft-IERC1822.sol": "73653312bc2eda0ec231553a5295242eaef2d4f46a023532d45fe76cbd0f565f",
+        "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol": "58c5b19893bf3d7f9e1aa0edc5b908b915eb7af4381800deb425a6e5331f4432",
+        "@openzeppelin/contracts/proxy/beacon/IBeacon.sol": "c1c9726bbb0ec4c540c7c98059dcded69a8586b46c168036672381033ee76239",
+        "@openzeppelin/contracts/utils/Address.sol": "f1a9255dbc40cf9ae7c786abed3b022691a9d24bca0c7f05dc60e63421d405ab",
+        "@openzeppelin/contracts/utils/Errors.sol": "0704b9d6c032cca8512a3bc3f30f49f86f1f03102d2896a3d23e794b82efea66",
+        "@openzeppelin/contracts/utils/StorageSlot.sol": "75704538dcb223239280c6726d9a31cf769a7816718517c997fc7d63bdb70778",
+        "contracts/erc8004/HardhatMinimalUUPS.sol": "9d3b152b88733e61f40ae2de775f7448001b73d9165f23ee8bbe5dd88cd042aa"
+      },
+      "creationKeccak": "0x8504de1058bbf281287741180d5f8b309b9474b53fadb613cfbe626741a815bb",
+      "runtimeKeccakZeroed": "0xf8dfc7eb588f0235f87596af901fdfe457c2304317f2fb50d2626600986ce44e",
+      "immutableRanges": [
+        [
+          1009,
+          32
+        ],
+        [
+          1253,
+          32
+        ]
+      ]
+    },
+    "contracts/mocks/MockUSDC.sol:MockUSDC": {
+      "sourceName": "contracts/mocks/MockUSDC.sol",
+      "contractName": "MockUSDC",
+      "sources": {
+        "@openzeppelin/contracts/interfaces/IERC5267.sol": "f89772d2d4fafcbef8b73bb10ee9a3373edec2eedb2f1b302320915b351dc3d1",
+        "@openzeppelin/contracts/interfaces/draft-IERC6093.sol": "df936240c9a5d342582cbda70dd773b1c1d0e0dda3042b1c17b902ef0c36827b",
+        "@openzeppelin/contracts/token/ERC20/ERC20.sol": "9f906af4cba6e7e091dc12d45e6687e1239cf82d17678198424250fd64ab96bd",
+        "@openzeppelin/contracts/token/ERC20/IERC20.sol": "01b6f5c4fa45fd38822b286ecef6daf983d27306dd6362496fa71b3e4600b72c",
+        "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol": "0b7132f17d14d1d84b41b0bb429be62dafdff00fd3470f68724d8018eb07f57a",
+        "@openzeppelin/contracts/utils/Context.sol": "847fda5460fee70f56f4200f59b82ae622bb03c79c77e67af010e31b7e2cc5b6",
+        "@openzeppelin/contracts/utils/Panic.sol": "270fc8401c1a13fae6a7a4a2dd6e381b95d658896701e51f0d3e2688acab3dec",
+        "@openzeppelin/contracts/utils/ShortStrings.sol": "542d5dfe5e4375d83f2e3b5246b2d0d7507406a4b582844dbc73bd31ed2faa83",
+        "@openzeppelin/contracts/utils/StorageSlot.sol": "75704538dcb223239280c6726d9a31cf769a7816718517c997fc7d63bdb70778",
+        "@openzeppelin/contracts/utils/Strings.sol": "2db7d21151644c57f75ed3ab55e87f3cf7fbf587a65345650fd740e2cfd50be3",
+        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol": "0964ddd02f4a7a8cf9ba130e3aeead588ca3d425d5bc13cc4221358c69108ed0",
+        "@openzeppelin/contracts/utils/cryptography/EIP712.sol": "c20e0789a53610b2551058e0bd556dcd2caa20a7457348c3c73df037fba88861",
+        "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol": "936a89f512d5da84b0896b66d2398f2bea9eefdf2afa788af5265fcd74302693",
+        "@openzeppelin/contracts/utils/math/Math.sol": "92fee281fd46a1b058b190cf21d6b1a528f0433a907850ae1c9bcf36c5c0cd98",
+        "@openzeppelin/contracts/utils/math/SafeCast.sol": "9769274bf53f26a7c7896c526ea1980dc9bea5bf5c2a5fd04870008c4afc1de9",
+        "@openzeppelin/contracts/utils/math/SignedMath.sol": "1ed50b1056af886752f0fb48a0165d381e69bb4a4b18b893b066dc144a7e08d7",
+        "contracts/mocks/MockUSDC.sol": "555ed236682f867cb71e23ad87b5722829c375438604c40b1d5fc4d0cd36e3dd"
+      },
+      "creationKeccak": "0xc4896886a86728f0a06d97dfb8f94a58054a1d142a61b17b947e957717ce6cb8",
+      "runtimeKeccakZeroed": "0xc1217f8e5fb3db2bfa277d6ea1797e23dbbafd52992674569b2634a319d87cf4",
+      "immutableRanges": [
+        [
+          1865,
+          32
+        ],
+        [
+          1906,
+          32
+        ],
+        [
+          4158,
+          32
+        ],
+        [
+          4205,
+          32
+        ],
+        [
+          4284,
+          32
+        ],
+        [
+          4322,
+          32
+        ],
+        [
+          4394,
+          32
+        ]
+      ]
+    },
+    "contracts/smoke/SmokeTest.sol:SmokeTest": {
+      "sourceName": "contracts/smoke/SmokeTest.sol",
+      "contractName": "SmokeTest",
+      "sources": {
+        "contracts/smoke/SmokeTest.sol": "7a9617dcd0336777ef0ff689d9c55f21b415392d96f37901048bf17039459ec7"
+      },
+      "creationKeccak": "0x6c2d6fdc2f7f28505618ccc800872c7526fe285283f70154fb1f035c561498d3",
+      "runtimeKeccakZeroed": "0xcac4e5f7232e2a7046e10aec64afb4d203ef53af850c7a998c43d3ba1259aeaa",
+      "immutableRanges": []
+    }
+  },
+  "testnet": {
+    "chainId": 133,
+    "rpc": "testnet.hsk.xyz",
+    "checkedAt": "2026-11-24T21:24:42.872Z",
+    "deployments": [
+      {
+        "key": "IdentityRegistry",
+        "address": "0xC4893c235699E8Eb071972fC21DEba81131c2783",
+        "contract": "ERC1967Proxy",
+        "codeKeccakZeroed": "0x65ba858fcd5eecc24efc33793383d0a8ce3c08dc8b74d5b81ecf369a73dd513b",
+        "matches": true
+      },
+      {
+        "key": "IdentityRegistry (implementation)",
+        "address": "0xB37f60A1925Aa5640ae353F6Bb5411ad8aB5c009",
+        "contract": "IdentityRegistryUpgradeable",
+        "codeKeccakZeroed": "0x54905d9c675459cad72f037acf095b1284efa51744f6bc480883203517a5b1df",
+        "matches": true
+      },
+      {
+        "key": "ReputationRegistry",
+        "address": "0xC025cf92b31Dd7a313F269a4f711d6baE54663b6",
+        "contract": "ERC1967Proxy",
+        "codeKeccakZeroed": "0x65ba858fcd5eecc24efc33793383d0a8ce3c08dc8b74d5b81ecf369a73dd513b",
+        "matches": true
+      },
+      {
+        "key": "ReputationRegistry (implementation)",
+        "address": "0x7B9DF0495dba4f3DCF2Bd4131366cbc97D3090E9",
+        "contract": "ReputationRegistryUpgradeable",
+        "codeKeccakZeroed": "0xe9d3219ca6bf99b63f554e2fb29fc9cef05497b7b718704449448cbe55cdcdc5",
+        "matches": true
+      },
+      {
+        "key": "MandateRegistry",
+        "address": "0x84120F91F829A8328ace664D0dB0a4093e21849f",
+        "contract": "MandateRegistry",
+        "codeKeccakZeroed": "0x6ac79540b15a43e0d54f49f9795e950ceb9807a11c67ebe686506361b21af2da",
+        "matches": true
+      },
+      {
+        "key": "ReceiptRegistry",
+        "address": "0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0",
+        "contract": "ReceiptRegistry",
+        "codeKeccakZeroed": "0x677becf823cc6112c0c12541c648f260d334934d769d05523719eb9552a7ef6d",
+        "matches": true
+      },
+      {
+        "key": "BridgedUSDC (testnet stand-in)",
+        "address": "0x204407D9abaF3bFD8C5e6b89721Fb035f8B5f87d",
+        "contract": "MockUSDC",
+        "codeKeccakZeroed": "0xc1217f8e5fb3db2bfa277d6ea1797e23dbbafd52992674569b2634a319d87cf4",
+        "matches": true
+      }
+    ]
+  }
+}

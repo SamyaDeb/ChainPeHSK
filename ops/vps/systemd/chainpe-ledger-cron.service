@@ -1,0 +1,25 @@
+# ChainPe ledger snapshot writer (Phase 4): one generation of /proof JSON every 30 s. READ-ONLY on every chain; holds
+# no key. Writes /var/lib/chainpe/web/data/<network>/ (served by Caddy next to the static /proof build).
+# Installed DISABLED; enable by hand: systemctl enable --now chainpe-ledger-cron
+[Unit]
+Description=ChainPe ledger:cron (static /proof snapshots)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=chainpe
+Group=chainpe
+WorkingDirectory=/opt/chainpe
+Environment=LEDGER_OUT_DIR=/var/lib/chainpe/web/data
+ExecStart=/opt/chainpe/node_modules/.bin/tsx /opt/chainpe/scripts/ledger-cron.ts --loop 30
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/chainpe /opt/chainpe/.data
+PrivateTmp=true
+StandardOutput=append:/var/log/chainpe/ledger-cron.log
+StandardError=append:/var/log/chainpe/ledger-cron.log
+
+[Install]
+WantedBy=multi-user.target

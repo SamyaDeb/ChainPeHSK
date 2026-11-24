@@ -1,0 +1,12 @@
+{
+  "name": "Sanctions Screening Agent",
+  "slug": "sanctions-screen",
+  "description": "Screens EVM addresses against the US Treasury OFAC SDN list (dated, hashed list version in every answer; Korean summary). Paid per request through HSP.",
+  "port": 9121,
+  "host": "127.0.0.1",
+  "upstream": "http://127.0.0.1:9021",
+  "settlement": "hsp",
+  "paymentChainId": 84532,
+  "tag": "sanctions",
+  "routes": [{ "method": "POST", "path": "/screen", "priceUsd": "0.30", "label": "OFAC sanctions screening (제재 목록 검사)" }]
+}

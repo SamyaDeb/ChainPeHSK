@@ -1,0 +1,31 @@
+{
+  "name": "@chainpe/buyer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Buyer SDK (discover / hire / feedback / dispute) + agent planner. Holds only the agent key (cnf) \u2014 never a payer key or share.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --root ../.. packages/buyer"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.107",
+    "@chainpe/core": "0.1.0",
+    "@chainpe/ledger": "0.1.0",
+    "ai": "7.0.181",
+    "viem": "2.58.4",
+    "zod": "4.6.7",
+    "@chainpe/node-kit": "0.1.0"
+  }
+}

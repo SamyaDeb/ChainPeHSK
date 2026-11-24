@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "@fontsource-variable/public-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+
+/* Ledger paper — cool, calm, credible; readable on a projector. Light is the default; dark via [data-theme="dark"]. */
+@theme {
+  --font-sans: "Public Sans Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-paper: #eef1f4;
+  --color-sheet: #f8f9fb;
+  --color-ink: #1b2433;
+  --color-soft: #4a5568;
+  --color-rule: #c9d1db;
+  --color-ok: #1f7a5c;
+  --color-bad: #b3261e;
+  --color-warn: #7d5400; /* ADR-019: ≥ 4.5:1 on paper + sheet (axe, Part C1) */
+  --color-link: #1d4f91;
+}
+[data-theme="dark"] {
+  --color-paper: #121a24;
+  --color-sheet: #182230;
+  --color-ink: #e3e8ef;
+  --color-soft: #a3aebd;
+  --color-rule: #2a3646;
+  --color-ok: #4cc79a;
+  --color-bad: #ff6b5e;
+  --color-warn: #e0b44c;
+  --color-link: #8db8f2;
+}
+html { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); font-size: 17px; }
+@media (min-width: 1400px) { html { font-size: 19px; } }
+body { margin: 0; line-height: 1.5; font-variant-numeric: tabular-nums; }
+a { color: var(--color-link); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--color-link); outline-offset: 2px; border-radius: 2px; }
+.hash { font-family: var(--font-mono); font-size: 0.86em; letter-spacing: -0.01em; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@keyframes stamp { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.stamp { animation: stamp 220ms cubic-bezier(.2,.8,.2,1) both; }
+
+/* ADR-014 D4: "Print / Save as PDF" — a zero-dependency printed VIEW of a Card or statement (never the record). */
+@media print {
+  nav, button, .print\:hidden { display: none !important; }
+  html { background: #fff; color: #000; font-size: 11pt; }
+  a { color: #000; text-decoration: none; }
+  section, article, li { break-inside: avoid; }
+  .print\:block { display: block !important; }
+}

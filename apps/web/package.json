@@ -1,0 +1,33 @@
+{
+  "name": "@chainpe/web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "ChainPe /proof, attack panel, mandate page, agent profiles — a public static site (no keys, no tokens).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p . && vite build",
+    "preview": "vite preview --port 4173 --strictPort"
+  },
+  "dependencies": {
+    "@chainpe/core": "0.1.0",
+    "@chainpe/ledger": "0.1.0",
+    "@fontsource-variable/public-sans": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "viem": "2.58.4"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "jsdom": "31.0.1",
+    "tailwindcss": "4.3.5",
+    "vite": "8.3.8"
+  }
+}

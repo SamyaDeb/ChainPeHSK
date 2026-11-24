@@ -1,0 +1,23 @@
+# ChainPe Guardian (MPC share A) — testnet profile. Installed DISABLED by ops/deploy-testnet.sh; enable by hand.
+# Secrets live ONLY in /etc/chainpe/guardian.env (0600, owner chainpe) — never in this unit or on a command line.
+[Unit]
+Description=ChainPe Guardian (Payment Agent, MPC share A)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=chainpe
+Group=chainpe
+WorkingDirectory=/opt/chainpe
+ExecStart=/usr/bin/node /opt/chainpe/packages/guardian/dist/cli.js serve --env /etc/chainpe/guardian.env
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/chainpe
+PrivateTmp=true
+StandardOutput=append:/var/log/chainpe/guardian.log
+StandardError=append:/var/log/chainpe/guardian.log
+
+[Install]
+WantedBy=multi-user.target

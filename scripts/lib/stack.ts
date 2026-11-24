@@ -1,0 +1,337 @@
+/**
+ * Phase 3 testnet stack (ADR-005 topology on public testnets; ADR-007 D7 co-signer placement):
+ *
+ *   co-signer   separate process, its own env file / data dir / share B / TLS key (packages/cosigner/.data/<profile>/)
+ *               — on THIS machine for testnet (deviation: "testnet: both shares on one machine, not 2-of-2 security")
+ *   Guardian    separate process, its own env file / share A / DB (packages/guardian/.data/<profile>/), GUARDIAN_ALLOW_PUBLIC=yes
+ *   sellers     `chainpe start` per seller + its example backend (.data/<profile>/sellers/<slug>/)
+ *   hsp-mock    Base Sepolia CHAIN-settlement mode (HSP mock, labelled) unless the live HSP gate is open
+ *
+ * Secrets: role keys live only in the git-ignored `.env` (Guardian side) and `.env.cosigner` (co-signer side); the
+ * generated runtime env files are 0600 under git-ignored .data dirs. Children are spawned with a MINIMAL environment
+ * (never this process's env), so share A's and share B's material never meet in one process.
+ */
+import { spawn, type ChildProcess } from "node:child_process";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { networkInterfaces } from "node:os";
+import { getAddress, type Address } from "viem";
+import { ensureDevPki } from "@chainpe/node-kit";
+import {
+  ROOT, ROLES, rehearsal, mainnet, fork, rpcs, loadEnv, loadCosignerEnv, roleKey, roleAddress, readManifest, ENV_FILE, COSIGNER_ENV_FILE,
+  BASE_SEPOLIA, ETH_SEPOLIA, HSK_TESTNET, PUBLIC_USDC, type Manifest,
+} from "./profile.js";
+import { addMissing, newKey, newSecret } from "./envfile.js";
+
+export const profileName = (): string => (rehearsal() ? "rehearsal" : mainnet() ? "mainnet" : "testnet");
+
+export function paths(name = profileName()) {
+  const shared = join(ROOT, ".data", name);
+  const g = join(ROOT, "packages/guardian/.data", name);
+  const c = join(ROOT, "packages/cosigner/.data", name);
+  return {
+    shared, g, c,
+    spendFile: join(shared, "session-spend.jsonl"),
+    evidenceFile: join(shared, "evidence.jsonl"),
+    preflightFile: join(shared, "preflight.json"),
+    pidFile: join(shared, "pids.json"),
+    logs: join(shared, "logs"),
+    gEnv: join(g, "env", "guardian.env"),
+    cEnv: join(c, "env", "cosigner.env"),
+    shareA: join(g, "share", "share-a.enc.json"),
+    shareB: join(c, "share", "share-b.enc.json"),
+    gDb: join(g, "db", "guardian.db"),
+    cState: join(c, "state"),
+    sellers: join(shared, "sellers"),
+  };
+}
+
+/** Ports (testnet profile; rehearsal shifts by +100 so both can coexist with dev:up). */
+export function ports() {
+  const b = rehearsal() ? 8900 : 8800;
+  return { sandbox: b + 90, mock: b + 87, cosigner: b + 48, cosignerPublic: b + 49, keygen: b + 50, guardian: b + 70, seller: { "kr-market-data": b + 11, "translate-en-kr": b + 12, "sanctions-screen": b + 13, "translate-en-kr-direct": b + 14, "kr-market-data-direct": b + 18, "sanctions-screen-direct": b + 19 }, backend: { "kr-market-data": b + 21, "translate-en-kr": b + 22, "sanctions-screen": b + 23 } };
+}
+
+/**
+ * Phase 7 A3: the same three HSP sellers (same agentIds, same agentWallets) quoting on Eth Sepolia, as separate seller
+ * instances on their own ports (a seller config has ONE payment chain). Listed in stack.json under `sepoliaSellers` —
+ * never under `sellers`, so every existing script keeps hiring the Base Sepolia instances.
+ */
+export const SEPOLIA_SUFFIX = "-sepolia";
+export const sepoliaPort = (slug: string): number => (rehearsal() ? 8900 : 8800) + ({ "kr-market-data": 15, "translate-en-kr": 16, "sanctions-screen": 17 } as Record<string, number>)[slug]!;
+
+export const SELLERS = [
+  { slug: "kr-market-data", env: "SELLER_KR_DATA_KEY", example: "kr-market-data", settlement: "hsp" as const },
+  { slug: "translate-en-kr", env: "SELLER_TRANSLATE_KEY", example: "translate-en-kr", settlement: "hsp" as const },
+  { slug: "sanctions-screen", env: "SELLER_SANCTIONS_KEY", example: "sanctions-screen", settlement: "hsp" as const },
+] as const;
+
+// ------------------------------------------------------------------ keys
+/**
+ * Generates every missing role key / secret into `.env` / `.env.cosigner` (never overwriting a value; the file is
+ * backed up first). Returns the variable NAMES that were written. Rehearsal writes to .data/rehearsal/ instead.
+ */
+export function ensureKeys(): { env: string[]; cosigner: string[] } {
+  const envFile = rehearsal() ? join(ROOT, ".data/rehearsal/env") : ENV_FILE;
+  const cosFile = rehearsal() ? join(ROOT, ".data/rehearsal/env.cosigner") : COSIGNER_ENV_FILE;
+  mkdirSync(resolve(envFile, ".."), { recursive: true, mode: 0o700 });
+  const vars: Record<string, string> = {};
+  for (const r of ROLES) vars[r.env] = newKey();
+  vars.PRINCIPAL_KEY ??= newKey();
+  vars.GUARDIAN_API_TOKEN = newSecret(32);
+  vars.MPC_SHARE_A_PASSPHRASE = newSecret(32);
+  const written = addMissing(envFile, vars, "generated by npm run preflight -- --init (Phase 3; one key per role)");
+  const defaults: Record<string, string> = rehearsal() ? {} : {
+    HSK_TESTNET_RPC_URL: "https://testnet.hsk.xyz", BASE_SEPOLIA_RPC_URL: "https://sepolia.base.org",
+    SEPOLIA_RPC_URL: "https://ethereum-sepolia-rpc.publicnode.com", HSP_MERCHANT_NAME: "ChainPe", HSP_MODE: "mock",
+  };
+  written.push(...addMissing(envFile, defaults, "Phase 3 testnet defaults (non-secret)"));
+  const cos = addMissing(cosFile, { COSIGNER_MPC_SHARE_B_PASSPHRASE: newSecret(32) }, "generated by npm run preflight -- --init (co-signer side ONLY)");
+  return { env: written, cosigner: cos };
+}
+
+// ------------------------------------------------------------------ env files for the services
+function writeEnvFile(path: string, vars: Record<string, string | number | undefined>, header: string): void {
+  mkdirSync(resolve(path, ".."), { recursive: true, mode: 0o700 });
+  const lines = Object.entries(vars).filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => `${k}=${String(v)}`);
+  writeFileSync(path, `# GENERATED by scripts/lib/stack.ts (${header}) — git-ignored, 0600. Regenerated by testnet:up.\n${lines.join("\n")}\n`, { mode: 0o600 });
+}
+
+export function pki() {
+  const p = paths();
+  // A4 fork: the co-signer listens on a NON-loopback address (ADR-007 D7 is exercised for real), so its server certificate
+  // names that address; a separate PKI so the rehearsal's loopback-only certificate is never reused
+  if (fork()) return ensureDevPki({ caDir: join(p.shared, "pki-ca-fork"), serverDir: join(p.c, "tls-fork"), clientDir: join(p.g, "tls-fork"), serverHosts: [forkCosignerHost(), "127.0.0.1"] });
+  return ensureDevPki({ caDir: join(p.shared, "pki-ca"), serverDir: join(p.c, "tls"), clientDir: join(p.g, "tls") });
+}
+
+/**
+ * A4: the fork rehearsal's co-signer address — CHAINPE_COSIGNER_BIND, else this machine's first non-internal IPv4
+ * (a real second interface, not 127.x). Refuses when there is none (the rehearsal must exercise the D7 gate).
+ */
+export function forkCosignerHost(): string {
+  const want = process.env.CHAINPE_COSIGNER_BIND?.trim();
+  if (want) return want;
+  for (const list of Object.values(networkInterfaces())) for (const i of list ?? []) if (i.family === "IPv4" && !i.internal) return i.address;
+  throw new Error("fork:mainnet --services needs a non-loopback IPv4 address for the co-signer (set CHAINPE_COSIGNER_BIND)");
+}
+
+export interface StackConfig {
+  manifest: Manifest;
+  hspMode: "mock" | "live";
+  /** payment-chain USDC used by the HSP rail (real Base Sepolia USDC; a mock in rehearsal) */
+  paymentUsdc: Address;
+  /** Phase 7 A3: Eth Sepolia USDC (the second HSP network; a mock on the rehearsal's third node) */
+  sepoliaUsdc?: Address;
+  signer: "mpc" | "local";
+}
+
+/** The principal allowed by the co-signer (rule 11) = the testnet demo principal. */
+export function principalAddress(): Address {
+  return roleAddress(loadEnv(), { role: "principal", env: "PRINCIPAL_KEY", purpose: "" })!;
+}
+
+export function writeServiceEnvs(s: StackConfig): void {
+  const p = paths();
+  const P = ports();
+  const env = loadEnv();
+  const cenv = loadCosignerEnv();
+  const r = rpcs(env);
+  const t = pki();
+  const c = s.manifest.contracts;
+  // co-signer: ONLY co-signer material (its own RPCs; rule 10 payment-chain RPC; rule 11 principal pin)
+  writeEnvFile(p.cEnv, {
+    COSIGNER_DATA_DIR: p.cState, COSIGNER_MPC_SHARE_B_PATH: p.shareB, COSIGNER_MPC_SHARE_B_PASSPHRASE: cenv.COSIGNER_MPC_SHARE_B_PASSPHRASE,
+    COSIGNER_HSK_RPC_URL: r.cosignerHsk[0], ...(r.cosignerHsk[1] ? { COSIGNER_HSK_RPC_URL_2: r.cosignerHsk[1] } : {}), COSIGNER_HSK_CHAIN_ID: HSK_TESTNET,
+    // Phase 7 A3: rule 10 on BOTH HSP networks (Base Sepolia + Eth Sepolia), each through the co-signer's own provider
+    COSIGNER_PAYMENT_RPC_URLS: `${BASE_SEPOLIA}=${r.cosignerBase}${r.cosignerSepolia && r.sepolia[0] ? `,${ETH_SEPOLIA}=${r.cosignerSepolia}` : ""}`, COSIGNER_MANDATE_REGISTRY: c.MandateRegistry?.address ?? "0x0000000000000000000000000000000000000001",
+    COSIGNER_ALLOWED_PRINCIPALS: principalAddress(), COSIGNER_PORT: P.cosigner, COSIGNER_PUBLIC_PORT: P.cosignerPublic, ...(fork() ? { COSIGNER_HOST: forkCosignerHost() } : {}),
+    COSIGNER_TLS_CERT: t.server.cert, COSIGNER_TLS_KEY: t.server.key, COSIGNER_TLS_CA: t.server.ca, COSIGNER_GUARDIAN_CERT_SHA256: t.clientFingerprint,
+    // rehearsal runs on loopback nodes that are re-created → a fresh journal is legitimate there only
+    ...(rehearsal() ? { COSIGNER_ALLOW_FRESH_JOURNAL: "yes" } : {}),
+  }, `co-signer, ${profileName()}`);
+  writeEnvFile(p.gEnv, {
+    GUARDIAN_PORT: P.guardian, GUARDIAN_API_TOKEN: env.GUARDIAN_API_TOKEN, GUARDIAN_DB_PATH: p.gDb,
+    HSK_RPC_URL: r.hsk[0], ...(r.hsk[1] ? { HSK_RPC_FALLBACK_URL: r.hsk[1] } : {}), HSK_CHAIN_ID: HSK_TESTNET, GUARDIAN_ALLOW_PUBLIC: "yes",
+    MANDATE_REGISTRY: c.MandateRegistry?.address, RECEIPT_REGISTRY: c.ReceiptRegistry?.address, IDENTITY_REGISTRY: c.IdentityRegistry?.address, REPUTATION_REGISTRY: c.ReputationRegistry?.address,
+    HSK_USDC: c.BridgedUSDC?.address, GUARDIAN_HSK_WRITER_KEY: env.GUARDIAN_HSK_WRITER_KEY, GUARDIAN_PAYMENT_WRITER_KEY: env.GUARDIAN_PAYMENT_WRITER_KEY,
+    PAYMENT_RPC_URLS: `${BASE_SEPOLIA}=${r.base[0]}${r.sepolia[0] ? `,${ETH_SEPOLIA}=${r.sepolia[0]}` : ""}`,
+    SIGNER_BACKEND: s.signer, PAYER_PRIVATE_KEY: env.PAYER_PRIVATE_KEY, MPC_SHARE_A_PATH: p.shareA, MPC_SHARE_A_PASSPHRASE: env.MPC_SHARE_A_PASSPHRASE,
+    // ADR-019 c-H3: mainnet needs the co-signer on ANOTHER host (ADR-007 D7) — COSIGNER_REMOTE_URL + its pinned cert +
+    // the production mTLS files (ops/cosigner/README.md §3); otherwise the local testnet co-signer
+    ...(env.COSIGNER_REMOTE_URL
+      ? { COSIGNER_URL: env.COSIGNER_REMOTE_URL, COSIGNER_CERT_SHA256: env.COSIGNER_REMOTE_CERT_SHA256, GUARDIAN_TLS_CERT: env.GUARDIAN_TLS_CERT || t.client.cert, GUARDIAN_TLS_KEY: env.GUARDIAN_TLS_KEY || t.client.key, GUARDIAN_TLS_CA: env.GUARDIAN_TLS_CA || t.client.ca }
+      : { COSIGNER_URL: `wss://${fork() ? forkCosignerHost() : "127.0.0.1"}:${P.cosigner}`, GUARDIAN_TLS_CERT: t.client.cert, GUARDIAN_TLS_KEY: t.client.key, GUARDIAN_TLS_CA: t.client.ca, COSIGNER_CERT_SHA256: t.serverFingerprint }),
+    HSP_MODE: s.hspMode, HSP_MOCK_URL: `http://127.0.0.1:${P.mock}/`, HSP_MCP_URL: env.HSP_MCP_URL || "https://mcp-qa.hashkeymerchant.com/", HSP_MERCHANT_NAME: env.HSP_MERCHANT_NAME || "ChainPe", ...(env.HSP_IP_FAMILY ? { HSP_IP_FAMILY: env.HSP_IP_FAMILY } : {}),
+    // ADR-012 C2: the canonical variant go-live reports must reach the Guardian (it reads only this file); C1: one explicit
+    // snapshot-store path, read by ledger:cron (hspSnapshotFile())
+    ...(env.HSP_CANONICAL ? { HSP_CANONICAL: env.HSP_CANONICAL } : {}), HSP_SNAPSHOT_FILE: hspSnapshotFile(),
+    // D3 (ADR-023): on mainnet pace the 177 reads — the HSP poll (live) and the sweep at 30 s; the local mock stays fast
+    GUARDIAN_POLL_MS: s.hspMode === "live" ? (mainnet() ? 30_000 : 15_000) : 2_000, ...(mainnet() ? { GUARDIAN_SWEEP_MS: 30_000 } : {}), QUOTE_MARGIN_S: 60, SESSION_SPEND_FILE: p.spendFile,
+    HSK_FROM_BLOCK: c.IdentityRegistry?.block,
+  }, `Guardian, ${profileName()}`);
+}
+
+/** ADR-012 C1: the Guardian's HSP status snapshot store — the ONE path the Guardian writes and ledger:cron reads. */
+export function hspSnapshotFile(): string {
+  return join(paths().g, "hsp-snapshots.jsonl");
+}
+
+/** Seller runtime env (no co-signer material, no Guardian keys). */
+export function sellerEnvFile(slug: string, envName: string, s: StackConfig): string {
+  const p = paths();
+  const env = loadEnv();
+  const r = rpcs(env);
+  const c = s.manifest.contracts;
+  const file = join(p.sellers, slug, "seller.env");
+  writeEnvFile(file, {
+    SELLER_KEY: roleKey(env, envName), HSK_RPC_URL: r.hsk[0], HSK_CHAIN_ID: HSK_TESTNET, IDENTITY_REGISTRY: c.IdentityRegistry?.address, MANDATE_REGISTRY: c.MandateRegistry?.address,
+    RECEIPT_REGISTRY: c.ReceiptRegistry?.address, HSK_USDC: c.BridgedUSDC?.address, PAYMENT_RPC_URLS: `${BASE_SEPOLIA}=${r.base[0]}${r.sepolia[0] ? `,${ETH_SEPOLIA}=${r.sepolia[0]}` : ""}`,
+    HSP_MODE: s.hspMode, HSP_MOCK_URL: `http://127.0.0.1:${ports().mock}/`, HSP_MCP_URL: env.HSP_MCP_URL || "https://mcp-qa.hashkeymerchant.com/", HSP_MERCHANT_NAME: env.HSP_MERCHANT_NAME || "ChainPe", ...(env.HSP_IP_FAMILY ? { HSP_IP_FAMILY: env.HSP_IP_FAMILY } : {}),
+    ...(env.HSP_CANONICAL ? { HSP_CANONICAL: env.HSP_CANONICAL } : {}),
+    SELLER_RETRY_WAIT_MS: 60_000,
+  }, `seller ${slug}`);
+  return file;
+}
+
+// ------------------------------------------------------------------ processes
+// A4: the fork guard's flag must reach every service of the services-level fork rehearsal (TxSender refuses 177 without it)
+const MIN_ENV = (): NodeJS.ProcessEnv => ({ PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "production", LOG_LEVEL: process.env.LOG_LEVEL ?? "info", ...(fork() && process.env.CHAINPE_MAINNET_FORK === "1" ? { CHAINPE_MAINNET_FORK: "1" } : {}) });
+
+export function spawnDetached(name: string, cmd: string, args: string[], extraEnv: Record<string, string> = {}, ready?: RegExp, timeoutMs = 90_000, keepRef = false): Promise<ChildProcess> {
+  const p = paths();
+  mkdirSync(p.logs, { recursive: true, mode: 0o700 });
+  const logFile = join(p.logs, `${name}.log`);
+  const start = existsSync(logFile) ? readFileSync(logFile).length : 0;
+  const fd = openSync(logFile, "a", 0o600);
+  const child = spawn(cmd, args, { cwd: ROOT, env: { ...MIN_ENV(), ...extraEnv }, stdio: ["ignore", fd, fd], detached: true });
+  closeSync(fd);
+  if (!keepRef) child.unref(); // one-shot children (keygen) stay referenced so their exit is observed
+  recordPid(name, child.pid!);
+  if (!ready) return Promise.resolve(child);
+  return new Promise((res, rej) => {
+    const deadline = Date.now() + timeoutMs;
+    const poll = () => {
+      const text = readFileSync(logFile).subarray(start).toString();
+      if (ready.test(text)) return res(child);
+      if (child.exitCode !== null) return rej(new Error(`${name} exited (${child.exitCode}) before ready — see ${logFile}`));
+      if (Date.now() > deadline) return rej(new Error(`${name}: not ready in time (log ${logFile})`));
+      setTimeout(poll, 250);
+    };
+    poll();
+  });
+}
+
+function recordPid(name: string, pid: number): void {
+  const f = paths().pidFile;
+  const cur = existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as Record<string, number>) : {};
+  cur[name] = pid;
+  mkdirSync(resolve(f, ".."), { recursive: true });
+  writeFileSync(f, JSON.stringify(cur, null, 2));
+}
+
+export function stopAll(only?: string[]): string[] {
+  const f = paths().pidFile;
+  if (!existsSync(f)) return [];
+  const cur = JSON.parse(readFileSync(f, "utf8")) as Record<string, number>;
+  const stopped: string[] = [];
+  for (const [name, pid] of Object.entries(cur)) {
+    if (only && !only.includes(name)) continue;
+    try {
+      process.kill(pid, "SIGTERM");
+      stopped.push(name);
+    } catch {
+      /* already gone */
+    }
+    delete cur[name];
+  }
+  writeFileSync(f, JSON.stringify(cur, null, 2));
+  return stopped;
+}
+
+export function killOne(name: string, signal: NodeJS.Signals = "SIGKILL"): boolean {
+  const f = paths().pidFile;
+  if (!existsSync(f)) return false;
+  const cur = JSON.parse(readFileSync(f, "utf8")) as Record<string, number>;
+  const pid = cur[name];
+  if (!pid) return false;
+  try {
+    process.kill(pid, signal);
+  } catch {
+    /* gone */
+  }
+  delete cur[name];
+  writeFileSync(f, JSON.stringify(cur, null, 2));
+  return true;
+}
+
+/** /try sandbox runtime env (ADR-020 D1): ONLY the sandbox agent key + the Guardian bearer token — no payer key, no share. */
+export function sandboxEnvFile(s: StackConfig, o: { mandateId: string; sellers: Record<string, { agentId: string; baseUrl: string }> }): string {
+  const p = paths();
+  const env = loadEnv();
+  const r = rpcs(env);
+  const c = s.manifest.contracts;
+  const file = join(p.shared, "sandbox", "sandbox.env");
+  const realCaptcha = !!(env.TURNSTILE_SECRET && env.TURNSTILE_SITE_KEY);
+  const writer = roleAddress(env, { role: "guardianHskWriter", env: "GUARDIAN_HSK_WRITER_KEY", purpose: "" });
+  writeEnvFile(file, {
+    SANDBOX_PORT: ports().sandbox, SANDBOX_NETWORK: rehearsal() ? "rehearsal" : "testnet", SANDBOX_AGENT_KEY: roleKey(env, "SANDBOX_AGENT_KEY"), SANDBOX_MANDATE_ID: o.mandateId,
+    GUARDIAN_URL: `http://127.0.0.1:${ports().guardian}`, GUARDIAN_API_TOKEN: env.GUARDIAN_API_TOKEN, HSK_RPC_URL: r.hsk[0], HSK_CHAIN_ID: HSK_TESTNET,
+    IDENTITY_REGISTRY: c.IdentityRegistry?.address, REPUTATION_REGISTRY: c.ReputationRegistry?.address, RECEIPT_REGISTRY: c.ReceiptRegistry?.address, MANDATE_REGISTRY: c.MandateRegistry?.address,
+    HSK_FROM_BLOCK: c.IdentityRegistry?.block, TRUSTED_GUARDIANS: writer, SANDBOX_SELLERS: JSON.stringify(o.sellers),
+    ...(realCaptcha ? { TURNSTILE_SECRET: env.TURNSTILE_SECRET, TURNSTILE_SITE_KEY: env.TURNSTILE_SITE_KEY, ...(env.TURNSTILE_HOSTNAME ? { TURNSTILE_HOSTNAME: env.TURNSTILE_HOSTNAME } : {}) } : { SANDBOX_TURNSTILE_TEST: "yes" }),
+    // the static /try origin (vite preview for Playwright; a deployed /try sets SANDBOX_WEB_ORIGIN in .env)
+    SANDBOX_WEB_ORIGIN: env.SANDBOX_WEB_ORIGIN || "http://127.0.0.1:4174", SANDBOX_DATA_DIR: join(p.shared, "sandbox"), SANDBOX_LOCAL: rehearsal() ? "yes" : "no", HSP_MODE: s.hspMode,
+    // e2e runs hire from one IP several times per hour; a deployed /try keeps the T21 defaults (3/h, 6/day per IP)
+    // ADR-019 a-L2: a deployed /try keeps the T21 defaults (3/h, 6/day per IP); only the local rehearsal raises them
+    SANDBOX_LIMIT_IP_HOUR: env.SANDBOX_LIMIT_IP_HOUR || (rehearsal() ? 100 : 3), SANDBOX_LIMIT_IP_DAY: env.SANDBOX_LIMIT_IP_DAY || (rehearsal() ? 500 : 6),
+    SANDBOX_LIMIT_GLOBAL_HOUR: env.SANDBOX_LIMIT_GLOBAL_HOUR || (rehearsal() ? 200 : 20), SANDBOX_LIMIT_GLOBAL_DAY: env.SANDBOX_LIMIT_GLOBAL_DAY || (rehearsal() ? 1000 : 60),
+  }, "sandbox");
+  return file;
+}
+
+export const startCosigner = () => spawnDetached("cosigner", "node", [join(ROOT, "packages/cosigner/dist/cli.js"), "serve", "--env", paths().cEnv], {}, /co-signer listening/);
+export const startGuardian = (extra: Record<string, string> = {}) => spawnDetached("guardian", "node", [join(ROOT, "packages/guardian/dist/cli.js"), "serve", "--env", paths().gEnv], extra, /guardian API listening/, 120_000);
+
+/** One-shot MPC keygen in two SEPARATE processes (testnet-only key when the co-signer host is not ready; ADR-007 D7). */
+export async function mpcKeygen(s: StackConfig): Promise<Address> {
+  const p = paths();
+  const haveA = existsSync(p.shareA);
+  const haveB = existsSync(p.shareB);
+  if (haveA !== haveB) throw new Error(`only one MPC share exists (A: ${haveA}, B: ${haveB}) — refusing; restore the other share or re-key both deliberately`);
+  if (!haveA) {
+    writeServiceEnvs(s);
+    const P = ports();
+    const ceremony = await spawnDetached("cosigner-keygen", "node", [join(ROOT, "packages/cosigner/dist/cli.js"), "keygen", "--env", p.cEnv, "--port", String(P.keygen)], {}, /keygen ceremony waiting/, 90_000, true);
+    const done = new Promise<void>((res, rej) => ceremony.once("exit", (c) => (c === 0 ? res() : rej(new Error(`co-signer keygen exited ${c}`)))));
+    const g = await spawnDetached("guardian-keygen", "node", [join(ROOT, "packages/guardian/dist/cli.js"), "keygen", "--env", p.gEnv, "--cosigner", `wss://${fork() ? forkCosignerHost() : "127.0.0.1"}:${P.keygen}`], {}, undefined, 90_000, true);
+    await new Promise<void>((res, rej) => g.once("exit", (c) => (c === 0 ? res() : rej(new Error(`guardian keygen exited ${c} — see ${p.logs}/guardian-keygen.log`)))));
+    await done;
+  }
+  return mpcAddress()!;
+}
+
+export function mpcAddress(): Address | undefined {
+  const p = paths();
+  if (!existsSync(p.shareA) || !existsSync(p.shareB)) return undefined;
+  const a = getAddress((JSON.parse(readFileSync(p.shareA, "utf8")) as { meta: { address: string } }).meta.address);
+  const b = getAddress((JSON.parse(readFileSync(p.shareB, "utf8")) as { meta: { address: string } }).meta.address);
+  if (a !== b) throw new Error("share A and share B disagree on the MPC address");
+  return a;
+}
+
+export function defaultStackConfig(o: { hspMode?: "mock" | "live"; signer?: "mpc" | "local" } = {}): StackConfig {
+  const manifest = readManifest() ?? ({ network: "hskTestnet", chainId: HSK_TESTNET, deployer: "0x0000000000000000000000000000000000000000", contracts: {}, sellers: {}, updatedAt: "" } as Manifest);
+  const pc = rehearsal() ? (JSON.parse(readFileSync(join(ROOT, ".data/rehearsal/payment-chain.json"), "utf8")) as { usdc: Address; sepoliaUsdc?: Address }) : undefined;
+  const usdc = pc ? pc.usdc : PUBLIC_USDC[BASE_SEPOLIA]!;
+  const sepoliaUsdc = pc ? pc.sepoliaUsdc : PUBLIC_USDC[ETH_SEPOLIA];
+  // CHAINPE_SIGNER=local: the explicit, labelled detection-only fallback (e.g. mainnet without a separate co-signer host)
+  const envSigner = loadEnv().CHAINPE_SIGNER === "local" || process.env.CHAINPE_SIGNER === "local" ? "local" : undefined;
+  return { manifest, hspMode: o.hspMode ?? "mock", paymentUsdc: getAddress(usdc), ...(sepoliaUsdc ? { sepoliaUsdc: getAddress(sepoliaUsdc) } : {}), signer: o.signer ?? envSigner ?? "mpc" };
+}
+
+export function resetRunState(): void {
+  // a fresh Guardian DB / seller state per testnet:up --fresh (chains are NOT reset; the co-signer journal is kept)
+  const p = paths();
+  for (const d of [join(p.g, "db"), p.sellers]) rmSync(d, { recursive: true, force: true });
+}

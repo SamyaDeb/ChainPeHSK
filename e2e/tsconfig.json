@@ -1,0 +1,49 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "*.ts",
+    "lib/*.ts",
+    "attacks/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../packages/core"
+    },
+    {
+      "path": "../packages/hsp"
+    },
+    {
+      "path": "../packages/hsp-mock"
+    },
+    {
+      "path": "../packages/node-kit"
+    },
+    {
+      "path": "../packages/mpc"
+    },
+    {
+      "path": "../packages/ledger"
+    },
+    {
+      "path": "../packages/cosigner"
+    },
+    {
+      "path": "../packages/guardian"
+    },
+    {
+      "path": "../packages/seller"
+    },
+    {
+      "path": "../packages/buyer"
+    }
+  ]
+}

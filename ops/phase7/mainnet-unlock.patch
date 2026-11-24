@@ -1,0 +1,119 @@
+diff -ruN a/contracts/scripts/lib/guard.ts b/contracts/scripts/lib/guard.ts
+--- a/contracts/scripts/lib/guard.ts	2026-11-25 03:36:13
++++ b/contracts/scripts/lib/guard.ts	2026-11-25 03:36:13
+@@ -14,11 +14,11 @@
+ /** Any signer that can send (ethers Signer or HardhatEthersSigner). */
+ export type Signer = { getAddress(): Promise<string>; sendTransaction(tx: TransactionRequest): Promise<TransactionResponse> };
+ 
+-export const SEND_ALLOWED_CHAIN_IDS: ReadonlySet<number> = new Set([31337, 133, 84532, 11155111]);
++export const SEND_ALLOWED_CHAIN_IDS: ReadonlySet<number> = new Set([31337, 133, 177, 84532, 11155111]);
+ /** ADR-007 D2 confirmation depths (loopback RPCs: 1). */
+ export const CONFIRMATIONS: Record<number, number> = { 31337: 1, 133: 5, 177: 5, 84532: 50, 11155111: 3 };
+ /** Session native-gas caps (Phase 3): 5 testnet HSK, 0.05 ETH on the payment testnets. */
+-export const NATIVE_CAP_WEI: Record<number, bigint> = { 133: 5n * 10n ** 18n, 84532: 5n * 10n ** 16n, 11155111: 5n * 10n ** 16n };
++export const NATIVE_CAP_WEI: Record<number, bigint> = { 133: 5n * 10n ** 18n, 177: 50n * 10n ** 18n, 84532: 5n * 10n ** 16n, 11155111: 5n * 10n ** 16n };
+ export const GAS_BUFFER_BPS = 2500n;
+ export const TX_TIMEOUT_MS = 180_000;
+ 
+diff -ruN a/contracts/test/Guard.test.ts b/contracts/test/Guard.test.ts
+--- a/contracts/test/Guard.test.ts	2026-11-25 03:36:13
++++ b/contracts/test/Guard.test.ts	2026-11-25 03:36:13
+@@ -7,9 +7,9 @@
+ describe("scripts/lib/guard (twin of node-kit chain guards)", () => {
+   const nk = (f: string) => readFileSync(join(__dirname, "../../packages/node-kit/src/chain", f), "utf8");
+ 
+-  it("send allowlist is {31337, 133, 84532, 11155111} in both", () => {
+-    expect([...SEND_ALLOWED_CHAIN_IDS].sort((a, b) => a - b)).to.deep.equal([133, 31337, 84532, 11155111]);
+-    expect(nk("guards.ts")).to.contain("new Set([31337, 133, 84532, 11155111])");
++  it("send allowlist is {31337, 133, 177, 84532, 11155111} in both (Phase 7 unlock)", () => {
++    expect([...SEND_ALLOWED_CHAIN_IDS].sort((a, b) => a - b)).to.deep.equal([133, 177, 31337, 84532, 11155111]);
++    expect(nk("guards.ts")).to.contain("new Set([31337, 133, 177, 84532, 11155111])");
+   });
+ 
+   it("confirmation depths match the node-kit table (ADR-007 D2)", () => {
+diff -ruN a/packages/node-kit/src/chain/guards.ts b/packages/node-kit/src/chain/guards.ts
+--- a/packages/node-kit/src/chain/guards.ts	2026-11-25 03:36:13
++++ b/packages/node-kit/src/chain/guards.ts	2026-11-25 03:36:13
+@@ -1,11 +1,11 @@
+ /**
+  * Chain-id guard (Phase 3 hard rule). Every tx-sending path in this repo calls `assertSendAllowed` with the RPC's own
+- * `eth_chainId` BEFORE signing. Mainnets are not in the allowlist: HSK mainnet (177) is unlocked only by the Phase 7
+- * code change documented in docs/runbooks/deploy.md ("Mainnet unlock") — never by configuration.
++ * `eth_chainId` BEFORE signing. PHASE 7 (ops/phase7/mainnet-unlock.patch, owner-reviewed): HSK mainnet 177 is allowed,
++ * under the mainnet session caps in spend.ts. Every other mainnet stays refused.
+  */
+ 
+-/** Chains this code base may SEND transactions to: Hardhat, HSK testnet, Base Sepolia, Ethereum Sepolia. */
+-export const SEND_ALLOWED_CHAIN_IDS: ReadonlySet<number> = new Set([31337, 133, 84532, 11155111]);
++/** Chains this code base may SEND transactions to: Hardhat, HSK testnet, HSK MAINNET (Phase 7), Base Sepolia, Ethereum Sepolia. */
++export const SEND_ALLOWED_CHAIN_IDS: ReadonlySet<number> = new Set([31337, 133, 177, 84532, 11155111]);
+ 
+ /** Known mainnets (read-only `eth_call`s are fine; sends are refused). */
+ export const KNOWN_MAINNETS: ReadonlySet<number> = new Set([1, 10, 56, 137, 177, 8453, 42161, 43114]);
+diff -ruN a/packages/node-kit/src/chain/spend.ts b/packages/node-kit/src/chain/spend.ts
+--- a/packages/node-kit/src/chain/spend.ts	2026-11-25 03:36:13
++++ b/packages/node-kit/src/chain/spend.ts	2026-11-25 03:36:13
+@@ -21,7 +21,9 @@
+ export const PHASE3_CAPS: SpendCaps = {
+   usdcPerPayment: 1_000_000n,
+   usdcTotal: 25_000_000n,
+-  nativeTotal: { 133: 5n * 10n ** 18n, 84532: 5n * 10n ** 16n, 11155111: 5n * 10n ** 16n },
++  // Phase 7: HSK mainnet 177 — the fork-rehearsal budget (docs/evidence/mainnet-fork-rehearsal.md) is ≈ 48 HSK with 2×
++  // headroom across deployer + Guardian writer + principal; the session ledger refuses anything beyond 50 HSK
++  nativeTotal: { 133: 5n * 10n ** 18n, 177: 50n * 10n ** 18n, 84532: 5n * 10n ** 16n, 11155111: 5n * 10n ** 16n },
+ };
+ 
+ export interface SpendRecord {
+diff -ruN a/packages/node-kit/test/chain.test.ts b/packages/node-kit/test/chain.test.ts
+--- a/packages/node-kit/test/chain.test.ts	2026-11-25 03:36:31
++++ b/packages/node-kit/test/chain.test.ts	2026-11-25 03:36:31
+@@ -68,10 +68,11 @@
+ });
+ 
+ describe("chain-id guard", () => {
+-  it("allows exactly {31337, 133, 84532, 11155111} and requires the RPC to agree", () => {
+-    expect([...SEND_ALLOWED_CHAIN_IDS].sort((a, b) => a - b)).toEqual([133, 31337, 84532, 11155111].sort((a, b) => a - b));
++  it("allows exactly {31337, 133, 177, 84532, 11155111} (Phase 7 unlock) and requires the RPC to agree", () => {
++    expect([...SEND_ALLOWED_CHAIN_IDS].sort((a, b) => a - b)).toEqual([133, 177, 31337, 84532, 11155111].sort((a, b) => a - b));
+     expect(() => assertSendAllowed(133, 133)).not.toThrow();
+-    expect(() => assertSendAllowed(177, 177)).toThrow(ChainGuardError);
++    expect(() => assertSendAllowed(177, 177)).not.toThrow();
++    expect(() => assertSendAllowed(8453, 8453)).toThrow(ChainGuardError);
+     expect(() => assertSendAllowed(1, 1)).toThrow(/allowlist/);
+     expect(() => assertSendAllowed(177, 133)).toThrow(/RPC reports chainId 177/);
+   });
+@@ -79,8 +80,8 @@
+   it("TxSender refuses to sign when the RPC is not the expected chain", async () => {
+     const s = new TxSender({ key: keyOf(1), chainId: 84532, rpcUrls: [RPC] });
+     await expect(s.send({ to: addrOf(2), value: 1n, label: "wrong-chain" })).rejects.toThrow(ChainGuardError);
+-    const m = new TxSender({ key: keyOf(1), chainId: 177, rpcUrls: [RPC] });
+-    await expect(m.send({ to: addrOf(2), value: 1n, label: "mainnet" })).rejects.toThrow(/allowlist/);
++    const m = new TxSender({ key: keyOf(1), chainId: 8453, rpcUrls: [RPC] });
++    await expect(m.send({ to: addrOf(2), value: 1n, label: "another mainnet" })).rejects.toThrow(/allowlist/);
+     expect(await pub.getTransactionCount({ address: addrOf(1) })).toBe(0); // nothing was sent
+   });
+ 
+diff -ruN a/packages/node-kit/test/fork-guard.test.ts b/packages/node-kit/test/fork-guard.test.ts
+--- a/packages/node-kit/test/fork-guard.test.ts	2026-11-25 03:36:31
++++ b/packages/node-kit/test/fork-guard.test.ts	2026-11-25 03:36:31
+@@ -35,8 +35,8 @@
+ });
+ 
+ describe("mainnet-fork guard (no broadcast to the real 177)", () => {
+-  it("177 is NOT in the send allowlist", () => {
+-    expect(SEND_ALLOWED_CHAIN_IDS.has(177)).toBe(false);
++  it("Phase 7: 177 IS in the send allowlist (the unlock patch is applied)", () => {
++    expect(SEND_ALLOWED_CHAIN_IDS.has(177)).toBe(true);
+   });
+ 
+   it("refuses without the flag, on a non-loopback RPC (the real mainnet RPC), a non-fork, or a fork of another chain", async () => {
+@@ -63,8 +63,7 @@
+     const s = new TxSender({ key: `0x${"5".repeat(64)}`, chainId: 177, rpcUrls: ["https://mainnet.hsk.xyz"], name: "fork-guard-test", spend });
+     await expect(s.send({ to: "0x000000000000000000000000000000000000dEaD", label: "must never be sent" })).rejects.toThrow(/not loopback|allowlist|chainId/);
+     delete process.env.CHAINPE_MAINNET_FORK;
+-    const t = new TxSender({ key: `0x${"5".repeat(64)}`, chainId: 177, rpcUrls: [`http://127.0.0.1:${PORT}`], name: "fork-guard-test" });
+-    await expect(t.send({ to: "0x000000000000000000000000000000000000dEaD", label: "no flag" })).rejects.toThrow(/allowlist|CHAINPE_MAINNET_FORK/);
++    // (after the unlock the no-flag path is the normal allowlisted 177 path — covered by chain.test.ts)
+   }, 30_000);
+ });
+ 

@@ -1,0 +1,311 @@
+/**
+ * Phase 7 A2 — the final evidence batch (ROADMAP §4) as data: PURE plan logic for `npm run evidence:batch`
+ * (scripts/evidence-batch.ts). No I/O here — unit-tested in scripts/test/evidence-plan.test.ts.
+ *
+ *   loadPlan / validatePlan   ops/phase7/evidence-plan.json → a checked plan (unknown kinds, mandates, tiers refused)
+ *   expandPlan                tier + scale → the ordered list of UNITS (`<item>#<n>`); every item with count ≥ 1 keeps
+ *                             ≥ 1 unit under --scale, so a scaled run still covers every §4 item
+ *   countEvidence             journal rows → the §4 counters (HSP payments by network / seller, direct, reviews per seller,
+ *                             disputes, attacks, refusals, rogue, /try, approvals, cancels, outside sellers) — HSP MOCK
+ *                             rows are counted SEPARATELY and never as HSP payments (honesty rule)
+ *   requirementGaps           counters vs the plan's requirements → what is still missing
+ *   budget                    units × measured gas per (kind, role) × base fee × headroom → HSK per role
+ */
+
+export type Tier = "minimum" | "target" | "reduced";
+export const TIERS: readonly Tier[] = ["minimum", "target", "reduced"];
+export type ItemKind = "hsp" | "direct" | "outside" | "script";
+export const KINDS: readonly ItemKind[] = ["hsp", "direct", "outside", "script"];
+
+export interface PlanMandate { id: string; rail: "hsp" | "direct"; chain: number | "hsk"; payees: "hsp-sellers" | "outside" | "direct-seller"; budgetUsdc: string; maxPerPaymentUsdc: string; thresholdUsdc: string }
+export interface PlanItem {
+  id: string;
+  kind: ItemKind;
+  count: Record<Tier, number>;
+  mandate?: string;
+  seller?: string;
+  /** how many of this item's units leave an ERC-8004 review (feedback) after the receipt */
+  reviews?: Record<Tier, number>;
+  approval?: boolean;
+  cancel?: boolean;
+  dispute?: boolean;
+  gate?: boolean;
+  script?: string;
+  proves?: { refusals?: number; attack?: string; rogue?: number; try?: number; /** an on-chain release of a never-signed reservation */ release?: number };
+  needsSigner?: "mpc";
+  fallbackItem?: string;
+  about?: string;
+}
+export interface Requirements {
+  hspPayments: number; hspNetworks: number[]; sellers: string[]; outsideSellers: number; aboveThreshold: number; cancelRelease: number;
+  directPayments: number; disputes: number; reviewsPerSeller: number; attacks: string[]; refusals: number; rogueViolations: number; tryRuns: number;
+}
+export interface Plan {
+  schema: 1;
+  requirements: Requirements;
+  tiers: Record<Tier, { about: string; judgeTryHeadroom: number; drops?: string; /** live-HSP payments reserved in the budget only (D4) */ liveHspReserve?: number }>;
+  mandates: PlanMandate[];
+  items: PlanItem[];
+}
+
+const USDC = /^\d+(\.\d{1,6})?$/;
+const ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
+
+/** Throws on anything the executor could misread: the plan is data, so it is checked like untrusted input. */
+export function validatePlan(raw: unknown): Plan {
+  const p = raw as Plan;
+  const bad = (m: string): never => {
+    throw new Error(`evidence plan: ${m}`);
+  };
+  if (!p || p.schema !== 1) bad("schema must be 1");
+  for (const t of TIERS) if (!p.tiers?.[t] || !Number.isInteger(p.tiers[t].judgeTryHeadroom) || p.tiers[t].judgeTryHeadroom < 0) bad(`tier ${t} missing or bad judgeTryHeadroom`);
+  const mids = new Set<string>();
+  for (const m of p.mandates ?? []) {
+    if (!ID.test(m.id) || mids.has(m.id)) bad(`mandate id ${m.id} invalid or duplicated`);
+    mids.add(m.id);
+    if (m.rail !== "hsp" && m.rail !== "direct") bad(`mandate ${m.id}: rail`);
+    if (m.rail === "hsp" && ![84532, 11155111].includes(m.chain as number)) bad(`mandate ${m.id}: HSP chain must be 84532 or 11155111`);
+    if (m.rail === "direct" && m.chain !== "hsk") bad(`mandate ${m.id}: the direct rail pays on the HSK chain ("hsk")`);
+    for (const k of ["budgetUsdc", "maxPerPaymentUsdc", "thresholdUsdc"] as const) if (!USDC.test(m[k])) bad(`mandate ${m.id}: ${k} must be a decimal USDC amount`);
+    if (Number(m.maxPerPaymentUsdc) > 1) bad(`mandate ${m.id}: maxPerPaymentUsdc above the 1 USDC per-payment cap`);
+    // MandateRegistry.register reverts InvalidMandate() when maxPerPayment > budget (found by the rehearsal batch)
+    if (Number(m.maxPerPaymentUsdc) > Number(m.budgetUsdc)) bad(`mandate ${m.id}: maxPerPaymentUsdc above budgetUsdc (the contract refuses it)`);
+  }
+  const ids = new Set<string>();
+  for (const it of p.items ?? []) {
+    if (!ID.test(it.id) || ids.has(it.id)) bad(`item id ${it.id} invalid or duplicated`);
+    ids.add(it.id);
+    if (!KINDS.includes(it.kind)) bad(`item ${it.id}: unknown kind ${String(it.kind)}`);
+    for (const t of TIERS) {
+      const n = it.count?.[t];
+      if (!Number.isInteger(n) || n! < 0 || n! > 50) bad(`item ${it.id}: count.${t} must be an integer 0…50`);
+      const r = it.reviews?.[t] ?? 0;
+      if (!Number.isInteger(r) || r < 0 || r > n!) bad(`item ${it.id}: reviews.${t} must be 0…count`);
+    }
+    if (it.kind === "script") {
+      if (!it.script || !/^e2e\/[a-z0-9/_-]+\.ts$/.test(it.script)) bad(`item ${it.id}: script must be an e2e/*.ts path`);
+      if (!it.proves) bad(`item ${it.id}: script items say what they prove`);
+    } else {
+      if (!it.mandate || !mids.has(it.mandate)) bad(`item ${it.id}: unknown mandate ${String(it.mandate)}`);
+      const m = p.mandates.find((x) => x.id === it.mandate)!;
+      if (it.kind === "hsp" && (m.rail !== "hsp" || !it.seller || !p.requirements.sellers.includes(it.seller))) bad(`item ${it.id}: an hsp item needs an HSP mandate and one of the 3 sellers`);
+      if (it.kind === "direct" && (m.rail !== "direct" || !it.seller || !p.requirements.sellers.includes(it.seller))) bad(`item ${it.id}: a direct item needs a direct mandate and one of the 3 sellers`);
+      if (it.kind === "outside" && m.payees !== "outside") bad(`item ${it.id}: an outside item needs the outside mandate`);
+      if (it.approval && Number(m.thresholdUsdc) >= 0.2) bad(`item ${it.id}: an approval item needs a mandate threshold below the cheapest price (0.20)`);
+    }
+    if (it.fallbackItem && !p.items.some((x) => x.id === it.fallbackItem)) bad(`item ${it.id}: unknown fallbackItem`);
+  }
+  return p;
+}
+
+export interface Unit { unit: string; item: PlanItem; n: number; review: boolean }
+
+/**
+ * The ordered units of a tier. `scale` (0 < scale ≤ 1) multiplies every count, rounding UP, so an item present in the
+ * tier keeps ≥ 1 unit (a scaled run still touches every §4 item); reviews scale the same way and stay ≤ the count.
+ */
+export function expandPlan(p: Plan, tier: Tier, scale = 1): Unit[] {
+  if (!(scale > 0 && scale <= 1)) throw new Error("--scale must be in (0, 1]");
+  const out: Unit[] = [];
+  for (const it of p.items) {
+    const full = it.count[tier];
+    if (!full) continue;
+    const n = Math.max(1, Math.ceil(full * scale));
+    const r = Math.min(n, it.reviews?.[tier] ? Math.max(1, Math.ceil(it.reviews[tier] * scale)) : 0);
+    for (let i = 1; i <= n; i++) out.push({ unit: `${it.id}#${i}`, item: it, n: i, review: i <= r });
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ the journal and the §4 counters
+export type Label = "HSP live" | "HSP mock" | "direct HSK rail (not HSP)" | "HSK (no payment)" | "rogue demo (single-key, no reservation)";
+export interface JournalTx { chainId: number; tx: string; purpose: string }
+export interface JournalRow {
+  unit: string;
+  item: string;
+  kind: ItemKind;
+  status: "done" | "failed" | "skipped";
+  at: string;
+  startedAt?: string;
+  profile: string;
+  tier: Tier;
+  label?: Label;
+  signer?: string;
+  paymentChainId?: number;
+  seller?: string;
+  sellerAgentId?: string;
+  outside?: boolean;
+  receiptHash?: string;
+  checkoutHash?: string;
+  mandateId?: string;
+  reviewed?: boolean;
+  disputed?: boolean;
+  approval?: boolean;
+  cancelled?: boolean;
+  proves?: PlanItem["proves"];
+  txs?: JournalTx[];
+  /** gas per `role@chainId` (gasUsed, from the receipts of the txs our TxSenders sent during the unit) */
+  gas?: Record<string, string>;
+  error?: string;
+  note?: string;
+  /** a skip that a later run retries (the running stack lacked the network / the sandbox) */
+  retry?: boolean;
+}
+
+/** Latest row per unit wins (a failed unit that later succeeds counts once). */
+export function latestByUnit(rows: JournalRow[]): Map<string, JournalRow> {
+  const m = new Map<string, JournalRow>();
+  for (const r of rows) m.set(r.unit, r);
+  return m;
+}
+
+export interface Counters {
+  hsp: number;
+  hspMock: number;
+  hspByNetwork: Record<string, number>;
+  hspBySeller: Record<string, number>;
+  outside: number;
+  /** above-threshold payments approved by the principal: HSP live / direct rail (shown apart) */
+  aboveThreshold: number;
+  aboveThresholdDirect: number;
+  /** HSP-live 30043 cancel + release */
+  cancelRelease: number;
+  /** on-chain releases of never-signed reservations (the refusal script) — a release, never a payment */
+  releases: number;
+  direct: number;
+  disputes: number;
+  reviewsBySeller: Record<string, number>;
+  attacks: string[];
+  refusals: number;
+  rogue: number;
+  tryRuns: number;
+}
+
+/**
+ * §4 counters from the journal. HONESTY: a payment counts as an HSP payment only with label "HSP live"; "HSP mock" rows
+ * are counted in `hspMock` (shown, never added to `hsp`). Reviews count per seller and only on a receipted payment.
+ */
+export function countEvidence(rows: JournalRow[]): Counters {
+  const c: Counters = { hsp: 0, hspMock: 0, hspByNetwork: {}, hspBySeller: {}, outside: 0, aboveThreshold: 0, aboveThresholdDirect: 0, cancelRelease: 0, releases: 0, direct: 0, disputes: 0, reviewsBySeller: {}, attacks: [], refusals: 0, rogue: 0, tryRuns: 0 };
+  const inc = (o: Record<string, number>, k: string) => (o[k] = (o[k] ?? 0) + 1);
+  for (const r of latestByUnit(rows).values()) {
+    if (r.status !== "done") continue;
+    if (r.kind === "hsp" || r.kind === "outside") {
+      if (!r.receiptHash) continue;
+      if (r.label === "HSP live") {
+        c.hsp++;
+        inc(c.hspByNetwork, String(r.paymentChainId));
+        if (r.seller) inc(c.hspBySeller, r.seller);
+        if (r.outside) c.outside++;
+        if (r.approval) c.aboveThreshold++;
+        if (r.cancelled) c.cancelRelease++;
+      } else if (r.label === "HSP mock") c.hspMock++;
+    }
+    if (r.kind === "direct" && r.receiptHash && r.label === "direct HSK rail (not HSP)") {
+      c.direct++;
+      if (r.approval) c.aboveThresholdDirect++;
+    }
+    if (r.reviewed && r.receiptHash && r.seller && !r.outside) inc(c.reviewsBySeller, r.seller);
+    if (r.disputed) c.disputes++;
+    if (r.kind === "script" && r.proves) {
+      if (r.proves.attack && !c.attacks.includes(r.proves.attack)) c.attacks.push(r.proves.attack);
+      c.refusals += r.proves.refusals ?? 0;
+      c.rogue += r.proves.rogue ?? 0;
+      c.tryRuns += r.proves.try ?? 0;
+      c.releases += r.proves.release ?? 0;
+    }
+  }
+  c.attacks.sort();
+  return c;
+}
+
+/**
+ * What ROADMAP §4 still misses. `mockVariants`: under the HSP MOCK, the approval / cancel / per-network variants are
+ * reported from the mock rows as "exercised (mock)" — still never as HSP payments.
+ */
+export function requirementGaps(req: Requirements, c: Counters, journal: JournalRow[] = []): string[] {
+  const gaps: string[] = [];
+  if (c.hsp < req.hspPayments) gaps.push(`HSP payments ${c.hsp}/${req.hspPayments} (HSP live only; ${c.hspMock} HSP mock rows are never counted)`);
+  for (const n of req.hspNetworks) if (!c.hspByNetwork[String(n)]) gaps.push(`no HSP payment on ${n}`);
+  for (const s of req.sellers) if (!c.hspBySeller[s]) gaps.push(`no HSP payment to ${s}`);
+  if (c.outside < req.outsideSellers) gaps.push(`outside-seller HSP payments ${c.outside}/${req.outsideSellers}`);
+  if (c.aboveThreshold < req.aboveThreshold) gaps.push(`above-threshold HSP payments ${c.aboveThreshold}/${req.aboveThreshold}${c.aboveThresholdDirect ? ` (the approval flow ran ${c.aboveThresholdDirect}× on the direct rail)` : ""}`);
+  if (c.cancelRelease < req.cancelRelease) gaps.push(`HSP cancel/release ${c.cancelRelease}/${req.cancelRelease}${c.releases ? ` (${c.releases} on-chain release(s) of never-signed reservations — not an HSP cancel)` : ""}`);
+  if (c.direct < req.directPayments) gaps.push(`direct payments ${c.direct}/${req.directPayments}`);
+  if (c.disputes < req.disputes) gaps.push(`disputes ${c.disputes}/${req.disputes}`);
+  for (const s of req.sellers) if ((c.reviewsBySeller[s] ?? 0) < req.reviewsPerSeller) gaps.push(`reviews for ${s} ${c.reviewsBySeller[s] ?? 0}/${req.reviewsPerSeller}`);
+  for (const a of req.attacks) if (!c.attacks.includes(a)) gaps.push(`attack ${a} not run`);
+  if (c.refusals < req.refusals) gaps.push(`co-signer refusals ${c.refusals}/${req.refusals}`);
+  if (c.rogue < req.rogueViolations) gaps.push(`rogue violations ${c.rogue}/${req.rogueViolations}`);
+  if (c.tryRuns < req.tryRuns) gaps.push(`/try runs ${c.tryRuns}/${req.tryRuns}`);
+  void journal;
+  return gaps;
+}
+
+// ------------------------------------------------------------------ budget
+/** Measured gas per unit kind and paying role on the HSK chain (`ops/phase7/gas-table.json`). */
+export interface GasTable {
+  source: string;
+  /** e.g. "hsp" → { guardianHskWriter: 958061 }, "hsp+review" → { …, agent: 140000 } */
+  perUnit: Record<string, Record<string, number>>;
+  /** one-off setup steps (deploy, sellers, mandates, sandbox mandate, outside registration) per role */
+  setup: Record<string, Record<string, number>>;
+}
+
+/** The gas-table key of a unit: kind + its variants (each variant is measured separately). */
+export function costKey(u: { item: PlanItem; review: boolean }): string {
+  const it = u.item;
+  if (it.kind === "script") return `script:${it.id}`;
+  return [it.kind, it.approval ? "approval" : "", it.cancel ? "cancel" : "", it.dispute ? "dispute" : "", u.review ? "review" : ""].filter(Boolean).join("+");
+}
+
+export interface BudgetRow { role: string; gas: bigint; hsk: bigint; withHeadroom: bigint }
+export interface Budget { tier: Tier; baseFeeWei: bigint; rows: BudgetRow[]; total: bigint; totalWithHeadroom: bigint; unmeasured: string[] }
+
+/**
+ * HSK per role for a tier: Σ units' measured gas + the setup steps (+ judges' /try headroom) × base fee, then headroom
+ * (×1.5 for every role, ×2 for the deployer — the §3A A2 rule). Unmeasured keys are listed, never guessed as zero
+ * silently. `setupKeys` picks the one-off steps that apply (e.g. mandates the tier uses).
+ */
+export function budget(p: { plan: Plan; tier: Tier; units: Unit[]; gas: GasTable; baseFeeWei: bigint; setupKeys: string[] }): Budget {
+  const per = new Map<string, bigint>();
+  const unmeasured = new Set<string>();
+  const add = (row: Record<string, number> | undefined, key: string, times = 1n) => {
+    if (!row) return void unmeasured.add(key);
+    for (const [role, g] of Object.entries(row)) per.set(role, (per.get(role) ?? 0n) + BigInt(g) * times);
+  };
+  for (const u of p.units) add(p.gas.perUnit[costKey(u)], costKey(u));
+  for (const k of p.setupKeys) add(p.gas.setup[k], `setup:${k}`);
+  const head = BigInt(p.plan.tiers[p.tier].judgeTryHeadroom);
+  if (head > 0n) add(p.gas.perUnit["script:try"], "script:try", head);
+  // D4 (ADR-023): the target tier reserves a live-HSP segment (budget only; it runs only if the allowlist lands)
+  const live = BigInt(p.plan.tiers[p.tier].liveHspReserve ?? 0);
+  if (live > 0n) add(p.gas.perUnit.hsp, "hsp (live reserve)", live);
+  const rows: BudgetRow[] = [...per].map(([role, gas]) => {
+    const hsk = gas * p.baseFeeWei;
+    return { role, gas, hsk, withHeadroom: (hsk * (role === "deployer" ? 20n : 15n)) / 10n };
+  }).sort((a, b) => a.role.localeCompare(b.role));
+  return { tier: p.tier, baseFeeWei: p.baseFeeWei, rows, total: rows.reduce((a, r) => a + r.hsk, 0n), totalWithHeadroom: rows.reduce((a, r) => a + r.withHeadroom, 0n), unmeasured: [...unmeasured].sort() };
+}
+
+/** Gas per (costKey, role@chain) averaged over the journal's done units — the measured input of `budget`. */
+export function measureGas(rows: JournalRow[], hskChainId: number, unitKey: (r: JournalRow) => string | undefined): Record<string, Record<string, number>> {
+  const sum = new Map<string, Map<string, bigint>>();
+  const n = new Map<string, number>();
+  for (const r of latestByUnit(rows).values()) {
+    if (r.status !== "done" || !r.gas) continue;
+    const k = unitKey(r);
+    if (!k) continue;
+    n.set(k, (n.get(k) ?? 0) + 1);
+    const m = sum.get(k) ?? new Map<string, bigint>();
+    for (const [rc, g] of Object.entries(r.gas)) {
+      const [role, chain] = rc.split("@");
+      if (Number(chain) !== hskChainId) continue;
+      m.set(role!, (m.get(role!) ?? 0n) + BigInt(g));
+    }
+    sum.set(k, m);
+  }
+  const out: Record<string, Record<string, number>> = {};
+  for (const [k, m] of sum) out[k] = Object.fromEntries([...m].map(([role, g]) => [role, Number(g / BigInt(n.get(k)!))]));
+  return out;
+}

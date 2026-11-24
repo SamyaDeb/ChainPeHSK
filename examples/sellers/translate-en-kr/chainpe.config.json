@@ -1,0 +1,19 @@
+{
+  "name": "EN→KR Translation Agent",
+  "slug": "translate-en-kr",
+  "description": "Translates English to Korean (Claude when ANTHROPIC_API_KEY is set, otherwise a labelled glossary). Paid per job through HSP.",
+  "port": 9101,
+  "host": "127.0.0.1",
+  "upstream": "http://127.0.0.1:9001",
+  "settlement": "hsp",
+  "paymentChainId": 84532,
+  "tag": "translate",
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/translate",
+      "priceUsd": "0.50",
+      "label": "EN→KR translation (영→한 번역)"
+    }
+  ]
+}

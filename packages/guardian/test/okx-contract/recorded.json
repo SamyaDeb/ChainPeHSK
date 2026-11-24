@@ -1,0 +1,13 @@
+{
+  "source": "docs/reference/okx/README.md — onchainos-skills wallet-cli-reference.md + cli/src/commands/agentic_wallet/sign.rs (commit a5ce05f6, 2026-11-24). OKX-ASSUMPTION: exact stdout envelope not confirmed against a real login.",
+  "signMessage": {
+    "argv": ["wallet", "sign-message", "--chain", "<chainId>", "--from", "<address>", "--type", "eip712", "--message", "<typed data JSON>", "--force"],
+    "outputs": [
+      { "ok": true, "data": [{ "signature": "<0x + 130 hex>" }] },
+      { "ok": true, "data": { "signature": "<0x + 130 hex>" } },
+      { "signature": "<0x + 130 hex>" }
+    ],
+    "refusal": { "ok": false, "error": "session expired, please login again" }
+  },
+  "status": { "argv": ["wallet", "status", "--format", "json"], "output": { "ok": true, "data": { "addresses": [{ "address": "<0x…>", "chainIndex": "11155111" }] } } }
+}

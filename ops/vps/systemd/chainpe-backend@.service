@@ -1,0 +1,20 @@
+# Example seller backend (examples/sellers/<slug>/server.mjs). Port from /etc/chainpe/sellers/<slug>.backend.env (PORT=…).
+# Deployed sellers use live public data with snapshot fallback (ADR-007 D4): MARKET_SOURCE=live SDN_SOURCE=live.
+[Unit]
+Description=ChainPe example backend %i
+After=network-online.target
+
+[Service]
+User=chainpe
+Group=chainpe
+WorkingDirectory=/opt/chainpe
+EnvironmentFile=/etc/chainpe/sellers/%i.backend.env
+ExecStart=/usr/bin/node /opt/chainpe/examples/sellers/%i/server.mjs
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+StandardOutput=append:/var/log/chainpe/backend-%i.log
+StandardError=append:/var/log/chainpe/backend-%i.log
+
+[Install]
+WantedBy=multi-user.target

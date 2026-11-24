@@ -1,0 +1,24 @@
+# ChainPe rogue-signer alarm (Phase 4): polls the watched payer wallets at head every 2 s, appends findings to
+# /opt/chainpe/.data/<profile>/alarms.jsonl, long-poll on 127.0.0.1:8860/alarms for ops. READ-ONLY; holds no key.
+# /proof does NOT depend on it (the browser runs the same alarm from public RPCs). Installed DISABLED.
+[Unit]
+Description=ChainPe ledger:alarm (rogue-signer alarm, ops)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=chainpe
+Group=chainpe
+WorkingDirectory=/opt/chainpe
+ExecStart=/opt/chainpe/node_modules/.bin/tsx /opt/chainpe/scripts/ledger-alarm.ts
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/chainpe/.data
+PrivateTmp=true
+StandardOutput=append:/var/log/chainpe/ledger-alarm.log
+StandardError=append:/var/log/chainpe/ledger-alarm.log
+
+[Install]
+WantedBy=multi-user.target

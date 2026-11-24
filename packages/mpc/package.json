@@ -1,0 +1,18 @@
+{
+  "name": "@chainpe/mpc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "2-of-2 DKLs23 drivers (Silence Laboratories WASM), wire framing, encrypted share store, signature assembly. Shared by the Guardian (share A) and the Co-signer (share B) — never both shares in one process.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": { "build": "tsc -b", "test": "vitest run --root ../.. packages/mpc" },
+  "dependencies": {
+    "@chainpe/node-kit": "0.1.0",
+    "@noble/curves": "1.9.1",
+    "@silencelaboratories/dkls-wasm-ll-node": "1.2.0",
+    "viem": "2.58.4"
+  }
+}

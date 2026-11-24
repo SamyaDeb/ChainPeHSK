@@ -1,0 +1,35 @@
+{
+  "name": "@chainpe/sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "description": "/try judge sandbox backend (P0-13, T21): server-side Turnstile, rate limits, kill switch, fixed task list, the sandbox mandate only. Holds ONLY the sandbox agent key (never a payer key or share).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "chainpe-sandbox": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --root ../.. packages/sandbox"
+  },
+  "dependencies": {
+    "@chainpe/buyer": "0.1.0",
+    "@chainpe/core": "0.1.0",
+    "@chainpe/node-kit": "0.1.0",
+    "viem": "2.58.4",
+    "better-sqlite3": "13.2.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "7.6.13"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@chainpe/ledger",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ledger: reconciliation, rogue alarm, receipt verification (5 steps), refusal feed, payment-backed reputation, HSP status snapshot store, /proof snapshots. Main entry is browser-safe; ./node adds file writers.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --root ../.. packages/ledger"
+  },
+  "dependencies": {
+    "@chainpe/core": "0.1.0",
+    "viem": "2.58.4",
+    "@chainpe/node-kit": "0.1.0"
+  }
+}

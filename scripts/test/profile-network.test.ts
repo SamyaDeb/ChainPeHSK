@@ -1,0 +1,28 @@
+/** Phase 7 profile switch (mainnet-day.md): CHAINPE_NETWORK=mainnet moves the SAME scripts to chain 177; the default is testnet. */
+import { describe, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const probe = (env: Record<string, string>) =>
+  JSON.parse(execFileSync(`${ROOT}/node_modules/.bin/tsx`, ["-e", `import("./scripts/lib/profile.ts").then(async (p) => { const s = await import("./scripts/lib/stack.ts"); console.log(JSON.stringify({ chain: p.HSK_TESTNET, manifest: p.manifestPath().replace(process.cwd(), ""), profile: s.profileName(), rpc: p.rpcs({}).hsk[0], explorer: p.EXPLORER[p.HSK_TESTNET].name })); })`], { cwd: ROOT, env: { PATH: process.env.PATH!, HOME: process.env.HOME!, ...env } }).toString().trim().split("\n").pop()!);
+
+describe("network profile switch", () => {
+  it("default = HSK testnet 133", () => {
+    expect(probe({})).toEqual({ chain: 133, manifest: "/contracts/deployments/hsk-testnet.json", profile: "testnet", rpc: "https://testnet.hsk.xyz", explorer: "HSK testnet Blockscout" });
+  });
+  it("CHAINPE_NETWORK=mainnet = HSK mainnet 177 (manifest hsk-mainnet.json, data under .data/mainnet)", () => {
+    expect(probe({ CHAINPE_NETWORK: "mainnet" })).toEqual({ chain: 177, manifest: "/contracts/deployments/hsk-mainnet.json", profile: "mainnet", rpc: "https://mainnet.hsk.xyz", explorer: "HSK mainnet Blockscout" });
+  });
+  it("D3 (ADR-023): mainnet 177 RPCs — official first, the fallback (HSK_MAINNET_RPC_FALLBACK_URL, default drpc) second; the co-signer ONLY the official one", () => {
+    const rp = (env: Record<string, string>, extra: Record<string, string> = {}) =>
+      JSON.parse(execFileSync(`${ROOT}/node_modules/.bin/tsx`, ["-e", `import("./scripts/lib/profile.ts").then((p) => { const r = p.rpcs(${JSON.stringify(extra)}); console.log(JSON.stringify({ hsk: r.hsk, cos: r.cosignerHsk })); })`], { cwd: ROOT, env: { PATH: process.env.PATH!, HOME: process.env.HOME!, ...env } }).toString().trim().split("\n").pop()!);
+    expect(rp({ CHAINPE_NETWORK: "mainnet" })).toEqual({ hsk: ["https://mainnet.hsk.xyz", "https://hashkey.drpc.org"], cos: ["https://mainnet.hsk.xyz"] });
+    // the env-name drift (ADR-017 said HSK_RPC_FALLBACK_URL): on mainnet only HSK_MAINNET_RPC_FALLBACK_URL counts — a testnet
+    // fallback in .env must never become a 177 RPC
+    expect(rp({ CHAINPE_NETWORK: "mainnet" }, { HSK_MAINNET_RPC_FALLBACK_URL: "https://keyed.example/177", HSK_RPC_FALLBACK_URL: "https://testnet-fallback.example" })).toEqual({ hsk: ["https://mainnet.hsk.xyz", "https://keyed.example/177"], cos: ["https://mainnet.hsk.xyz"] });
+  });
+  it("rehearsal always wins (local chains, never 177)", () => {
+    expect(probe({ CHAINPE_REHEARSAL: "1", CHAINPE_NETWORK: "mainnet" })).toMatchObject({ chain: 133, profile: "rehearsal" });
+  });
+});
