@@ -1,0 +1,22 @@
+# One `chainpe start` per seller: chainpe-seller@kr-market-data, @translate-en-kr, @sanctions-screen.
+# /etc/chainpe/sellers/<slug>.env holds SELLER_KEY (0600); config in /var/lib/chainpe/sellers/<slug>/chainpe.config.json.
+[Unit]
+Description=ChainPe seller %i (chainpe start)
+After=network-online.target chainpe-backend@%i.service
+Requires=chainpe-backend@%i.service
+
+[Service]
+User=chainpe
+Group=chainpe
+WorkingDirectory=/opt/chainpe
+ExecStart=/usr/bin/node /opt/chainpe/packages/seller/dist/cli.js start --config /var/lib/chainpe/sellers/%i/chainpe.config.json --env /etc/chainpe/sellers/%i.env --data-dir /var/lib/chainpe/sellers/%i/state
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/chainpe
+StandardOutput=append:/var/log/chainpe/seller-%i.log
+StandardError=append:/var/log/chainpe/seller-%i.log
+
+[Install]
+WantedBy=multi-user.target
