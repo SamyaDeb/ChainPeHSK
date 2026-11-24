@@ -1,0 +1,137 @@
+{
+  "network": "hskTestnet",
+  "hskNetwork": "testnet",
+  "chainId": 133,
+  "deployer": "0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9",
+  "updatedAt": "2026-11-24T14:35:07.101Z",
+  "contracts": {
+    "IdentityRegistry": {
+      "address": "0xC4893c235699E8Eb071972fC21DEba81131c2783",
+      "tx": "0xeab2b849049e9af3945a7f7f52c969de560fedb7b018b8fb9e682c643ee52297",
+      "block": 36171330,
+      "args": [],
+      "contract": "IdentityRegistryUpgradeable",
+      "implementation": "0xB37f60A1925Aa5640ae353F6Bb5411ad8aB5c009",
+      "implementationTx": "0x92f213028c8db8d04a05fc45bf80a6f9506ee4aa3e2ee157df423f56c1c63801",
+      "bootstrapImplementation": "0x80ec9360b6a904350dE9DA64E88d1efEDEBaBb02",
+      "upgradeTx": "0xdffe065df817291f3f7b726909d98e4e940ce29de7ec28e5d91b6d6191ef3110",
+      "runtimeBytecodeKeccak": "0x7e95fa32cd2cceb269d4520b85bc2b9178017e9a29a91fbc5eb40c3634f64cc4",
+      "verified": true,
+      "explorer": "https://testnet-explorer.hskchain.net/address/0xC4893c235699E8Eb071972fC21DEba81131c2783",
+      "owner": "0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9",
+      "implementationVerified": "sourcify"
+    },
+    "ReputationRegistry": {
+      "address": "0xC025cf92b31Dd7a313F269a4f711d6baE54663b6",
+      "tx": "0xbd5560434968c8f49235c830d46aa5330e14ff2ddc33be5b5c234431f1bc6939",
+      "block": 36171356,
+      "args": [
+        "0xC4893c235699E8Eb071972fC21DEba81131c2783"
+      ],
+      "contract": "ReputationRegistryUpgradeable",
+      "implementation": "0x7B9DF0495dba4f3DCF2Bd4131366cbc97D3090E9",
+      "implementationTx": "0xea1f66ecb8b57a0cbe97aa53065df6cfb9bb2acc34c01c5df1b8228b3a6f72d8",
+      "bootstrapImplementation": "0xAAc5ed20F9AaD9553ea45213a0821ff0d211C8D4",
+      "upgradeTx": "0x57cc8f980ba4c9374fe4ee2c82a1732863150c805c79fb402e99a33af0e93a59",
+      "runtimeBytecodeKeccak": "0xb24ec3c1df8a23dd4e76afba911273cd71b6c5eb525b4fd3e755b1c44d7e3590",
+      "verified": true,
+      "explorer": "https://testnet-explorer.hskchain.net/address/0xC025cf92b31Dd7a313F269a4f711d6baE54663b6",
+      "owner": "0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9",
+      "implementationVerified": true
+    },
+    "MandateRegistry": {
+      "address": "0x84120F91F829A8328ace664D0dB0a4093e21849f",
+      "tx": "0xd32b67abef270349e01f85ab8c367c36d5cb821c56c9c164abfebbbaffeb6cbe",
+      "block": 36171363,
+      "args": [
+        "0xC4893c235699E8Eb071972fC21DEba81131c2783"
+      ],
+      "contract": "MandateRegistry",
+      "runtimeBytecodeKeccak": "0xf22b849faa67469581495f5f9a7ea8f0ce4967470e346b0a75dbeaaa04dcb166",
+      "verified": "sourcify",
+      "explorer": "https://testnet-explorer.hskchain.net/address/0x84120F91F829A8328ace664D0dB0a4093e21849f"
+    },
+    "ReceiptRegistry": {
+      "address": "0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0",
+      "tx": "0xfd1605382b09a8352521d93064aa7d2533d58b8f3291ef2b736aaf13b5a4af04",
+      "block": 36171373,
+      "args": [
+        "0x84120F91F829A8328ace664D0dB0a4093e21849f"
+      ],
+      "contract": "ReceiptRegistry",
+      "runtimeBytecodeKeccak": "0x415759733974f79f812180adde84555120c0828d404d8205c3a028818bbb2432",
+      "verified": "sourcify",
+      "explorer": "https://testnet-explorer.hskchain.net/address/0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0"
+    },
+    "BridgedUSDC": {
+      "address": "0x204407D9abaF3bFD8C5e6b89721Fb035f8B5f87d",
+      "tx": "0x2d4c52d1b0bfef2449d7741674e541896683673bd7c2a7cad2078f1c6cee32fa",
+      "block": 36171380,
+      "args": [
+        "Bridged USDC",
+        "2",
+        "USDC.e"
+      ],
+      "contract": "MockUSDC",
+      "runtimeBytecodeKeccak": "0x13164be03e606b22b41113aee88995e3dd7c0af963cf7154d64678b7b9ee4797",
+      "verified": "sourcify",
+      "explorer": "https://testnet-explorer.hskchain.net/address/0x204407D9abaF3bFD8C5e6b89721Fb035f8B5f87d"
+    }
+  },
+  "sellers": {
+    "kr-market-data": {
+      "agentId": "0",
+      "owner": "0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9",
+      "agentWallet": "0xaC6f2b7bFaa9b117Ca315A9f95Bf75710441F4BA",
+      "agentURI": "data:application/json;base64,eyJ0eXBlIjoiaHR0cHM6Ly9laXBzLmV0aGVyZXVtLm9yZy9FSVBTL2VpcC04MDA0I3JlZ2lzdHJhdGlvbi12MSIsIm5hbWUiOiJLUiBNYXJrZXQgRGF0YSBBZ2VudCIsImRlc2NyaXB0aW9uIjoiS29yZWFuLWxhbmd1YWdlIGNyeXB0byBtYXJrZXQgYnJpZWYgKFVwYml0L0JpdGh1bWIgS1JXIHRpY2tlcnMsIEVDQiBVU0QvS1JXLCBraW1jaGkgcHJlbWl1bSkuIFB1YmxpYyBrZXktbGVzcyBzb3VyY2VzOyBzbmFwc2hvdC1sYWJlbGxlZCB3aGVuIGNhY2hlZC4gUGFpZCBwZXIgcmVxdWVzdCB0aHJvdWdoIEhTUC4iLCJpbWFnZSI6IiIsInNlcnZpY2VzIjpbeyJuYW1lIjoid2ViIiwiZW5kcG9pbnQiOiJodHRwOi8vMTI3LjAuMC4xOjg4MTEvYnJpZWYifV0sIng0MDJTdXBwb3J0IjpmYWxzZSwiYWN0aXZlIjp0cnVlLCJyZWdpc3RyYXRpb25zIjpbeyJhZ2VudElkIjowLCJhZ2VudFJlZ2lzdHJ5IjoiZWlwMTU1OjEzMzoweEM0ODkzYzIzNTY5OUU4RWIwNzE5NzJmQzIxREViYTgxMTMxYzI3ODMifV0sInN1cHBvcnRlZFRydXN0IjpbInJlcHV0YXRpb24iXSwiaW8uY2hhaW5wZSI6eyJzZXR0bGVtZW50IjoiaHNwIiwibWVyY2hhbnROYW1lIjoiQ2hhaW5QZSIsInByaWNlVXNkIjoiMC4yMCIsInBheW1lbnROZXR3b3JrcyI6WyJlaXAxNTU6ODQ1MzIiXSwicm91dGVzIjpbeyJtZXRob2QiOiJQT1NUIiwicGF0aCI6Ii9icmllZiIsInByaWNlVXNkIjoiMC4yMCJ9XSwidGFnIjoia3ItbWFya2V0LWRhdGEifX0=",
+      "registerTx": "0x301ff41ba805e8f7f278c6c44950066ee87e57e88e24a15290953b2dea3e6a36"
+    },
+    "translate-en-kr": {
+      "agentId": "1",
+      "owner": "0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9",
+      "agentWallet": "0x743e959Ce9489A1765E939dF48Bd6Cdba1A68cf6",
+      "agentURI": "data:application/json;base64,eyJ0eXBlIjoiaHR0cHM6Ly9laXBzLmV0aGVyZXVtLm9yZy9FSVBTL2VpcC04MDA0I3JlZ2lzdHJhdGlvbi12MSIsIm5hbWUiOiJFTuKGkktSIFRyYW5zbGF0aW9uIEFnZW50IiwiZGVzY3JpcHRpb24iOiJUcmFuc2xhdGVzIEVuZ2xpc2ggdG8gS29yZWFuIChDbGF1ZGUgd2hlbiBBTlRIUk9QSUNfQVBJX0tFWSBpcyBzZXQsIG90aGVyd2lzZSBhIGxhYmVsbGVkIGdsb3NzYXJ5KS4gUGFpZCBwZXIgam9iIHRocm91Z2ggSFNQLiIsImltYWdlIjoiIiwic2VydmljZXMiOlt7Im5hbWUiOiJ3ZWIiLCJlbmRwb2ludCI6Imh0dHA6Ly8xMjcuMC4wLjE6ODgxMi90cmFuc2xhdGUifV0sIng0MDJTdXBwb3J0IjpmYWxzZSwiYWN0aXZlIjp0cnVlLCJyZWdpc3RyYXRpb25zIjpbeyJhZ2VudElkIjoxLCJhZ2VudFJlZ2lzdHJ5IjoiZWlwMTU1OjEzMzoweEM0ODkzYzIzNTY5OUU4RWIwNzE5NzJmQzIxREViYTgxMTMxYzI3ODMifV0sInN1cHBvcnRlZFRydXN0IjpbInJlcHV0YXRpb24iXSwiaW8uY2hhaW5wZSI6eyJzZXR0bGVtZW50IjoiaHNwIiwibWVyY2hhbnROYW1lIjoiQ2hhaW5QZSIsInByaWNlVXNkIjoiMC41MCIsInBheW1lbnROZXR3b3JrcyI6WyJlaXAxNTU6ODQ1MzIiXSwicm91dGVzIjpbeyJtZXRob2QiOiJQT1NUIiwicGF0aCI6Ii90cmFuc2xhdGUiLCJwcmljZVVzZCI6IjAuNTAifV0sInRhZyI6InRyYW5zbGF0ZSJ9fQ==",
+      "registerTx": "0xd17a125e681b6519bf7753bca648bd551afbde4fee9e552b4f6010b7b32c4ed8"
+    },
+    "sanctions-screen": {
+      "agentId": "2",
+      "owner": "0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9",
+      "agentWallet": "0x43b7027Ea8B5F2c82487c901bAd615Ad3A291440",
+      "agentURI": "data:application/json;base64,eyJ0eXBlIjoiaHR0cHM6Ly9laXBzLmV0aGVyZXVtLm9yZy9FSVBTL2VpcC04MDA0I3JlZ2lzdHJhdGlvbi12MSIsIm5hbWUiOiJTYW5jdGlvbnMgU2NyZWVuaW5nIEFnZW50IiwiZGVzY3JpcHRpb24iOiJTY3JlZW5zIEVWTSBhZGRyZXNzZXMgYWdhaW5zdCB0aGUgVVMgVHJlYXN1cnkgT0ZBQyBTRE4gbGlzdCAoZGF0ZWQsIGhhc2hlZCBsaXN0IHZlcnNpb24gaW4gZXZlcnkgYW5zd2VyOyBLb3JlYW4gc3VtbWFyeSkuIFBhaWQgcGVyIHJlcXVlc3QgdGhyb3VnaCBIU1AuIiwiaW1hZ2UiOiIiLCJzZXJ2aWNlcyI6W3sibmFtZSI6IndlYiIsImVuZHBvaW50IjoiaHR0cDovLzEyNy4wLjAuMTo4ODEzL3NjcmVlbiJ9XSwieDQwMlN1cHBvcnQiOmZhbHNlLCJhY3RpdmUiOnRydWUsInJlZ2lzdHJhdGlvbnMiOlt7ImFnZW50SWQiOjIsImFnZW50UmVnaXN0cnkiOiJlaXAxNTU6MTMzOjB4QzQ4OTNjMjM1Njk5RThFYjA3MTk3MmZDMjFERWJhODExMzFjMjc4MyJ9XSwic3VwcG9ydGVkVHJ1c3QiOlsicmVwdXRhdGlvbiJdLCJpby5jaGFpbnBlIjp7InNldHRsZW1lbnQiOiJoc3AiLCJtZXJjaGFudE5hbWUiOiJDaGFpblBlIiwicHJpY2VVc2QiOiIwLjMwIiwicGF5bWVudE5ldHdvcmtzIjpbImVpcDE1NTo4NDUzMiJdLCJyb3V0ZXMiOlt7Im1ldGhvZCI6IlBPU1QiLCJwYXRoIjoiL3NjcmVlbiIsInByaWNlVXNkIjoiMC4zMCJ9XSwidGFnIjoic2FuY3Rpb25zIn19",
+      "registerTx": "0xfe2d1641dbf421c6091cc963a36541f0fcdf1356a09d80dbf37ab942b0d69e50"
+    }
+  },
+  "compiler": {
+    "version": "0.8.28",
+    "settings": {
+      "optimizer": {
+        "enabled": true,
+        "runs": 1000
+      },
+      "viaIR": true,
+      "evmVersion": "cancun",
+      "outputSelection": {
+        "*": {
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ],
+          "": [
+            "ast"
+          ]
+        }
+      }
+    }
+  },
+  "git": {
+    "commit": null,
+    "dirty": false
+  },
+  "explorer": {
+    "browser": "https://testnet-explorer.hskchain.net",
+    "api": "https://testnet-explorer.hskchain.net/api"
+  }
+}
