@@ -24,7 +24,7 @@ import {
   CHAINPE_TYPES, deliveryHash as computeDeliveryHash, hashCheckout, MANDATE_REGISTRY_ABI, mandateDomain, microsToUsd, MOCK_USDC_ABI, newCheckoutId,
   receiptDomain, requestHash as computeRequestHash, tokensFromChainConfig, usdToMicros, type Checkout, type HspChainConfig,
 } from "@chainpe/core";
-import { HspClient, isSafeStatus, type HspConfig } from "@chainpe/hsp";
+import { HspClient, HspUnavailableError, isSafeStatus, type HspConfig } from "@chainpe/hsp";
 import { createLogger, JsonlFile, readBody, sendJson, jsonReplacer, type Logger, chainTiming, isLoopbackUrl, getEventsChunked, blockAtOrBefore } from "@chainpe/node-kit";
 import { matchRoute, type SellerFile } from "./route-config.js";
 import { registrationFile } from "./registration.js";
@@ -331,6 +331,14 @@ export async function startSeller(rt: SellerRuntime): Promise<RunningSeller> {
 
   const server: Server = createServer((req, res) => {
     handle(req, res).catch((e: unknown) => {
+      if (e instanceof HspUnavailableError) {
+        // HSP's backend is down (transient, not a block): say so plainly; the buyer may retry later. No auto-retry
+        // of create_order here (not idempotent).
+        log.warn("hsp unavailable", { error: e.message, tool: e.tool, status: e.status });
+        if (!res.headersSent) res.setHeader("retry-after", "30");
+        sendJson(res, 503, { error: "hsp_unavailable", detail: e.message });
+        return;
+      }
       log.error("seller error", { error: (e as Error).message });
       sendJson(res, 500, { error: "internal", detail: (e as Error).message });
     });

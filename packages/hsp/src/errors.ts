@@ -51,6 +51,27 @@ export class HspBlockedError extends HspError {
   }
 }
 
+/**
+ * HSP's gateway answered but its backend was unavailable (HTTP 502/503/504, or the proxy's own upstream messages:
+ * "no healthy upstream", "upstream connect error …", "fault filter abort" — all seen on the QA server, 2026-11-25).
+ * Transient and NOT an allowlist block: no latch. Never auto-retried here (create_order is not idempotent); callers
+ * surface it as "try again later".
+ */
+export class HspUnavailableError extends HspError {
+  readonly status: number | undefined;
+  constructor(message: string, status: number | undefined, raw: unknown, tool?: string) {
+    super({ code: undefined, message, raw, ...(tool ? { tool } : {}) });
+    this.name = "HspUnavailableError";
+    this.status = status;
+  }
+}
+
+const UPSTREAM_DOWN = /no healthy upstream|upstream connect error|reset before headers|fault filter abort|upstream request timeout/i;
+/** True for a gateway-side outage (status 502/503/504 or an upstream-proxy message). A 403/HTML block is checked first. */
+export function looksUnavailable(status: number | undefined, body: string): boolean {
+  return status === 502 || status === 503 || status === 504 || UPSTREAM_DOWN.test(body);
+}
+
 /** A response carried the mock marker while HSP_MODE=live (or vice versa misconfiguration). */
 export class HspModeError extends Error {
   constructor(message: string) {

@@ -31,6 +31,8 @@ const VALID_BEFORE_S = 3600; // live: ~1 h (maxTimeoutSeconds 3600)
 export interface MockFaults {
   /** Return 30043 on the next submit_payment. */
   force30043Next?: boolean;
+  /** Gateway outage: answer the next `count` calls of `tool` with HTTP 503 "no healthy upstream" (live QA, 2026-11-25). */
+  unavailableNext?: { tool: string; count: number } | false;
   /** Return 30043 on the next prepare_payment or finalize_payment (HSP-INTEGRATION §8: 30043 can come at any of the three). */
   force30043AtNext?: "prepare" | "finalize" | false;
   /** The next submitted payment ends in payment-failed with this status_reason. */
@@ -239,7 +241,8 @@ export class HspMock {
       payment_request_id: o.paymentRequestId,
       cart_mandate_id: o.cartMandateId, // MOCK-ASSUMPTION: = contents.id
       merchant_name: o.merchantName,
-      method_data: structuredClone(methods),
+      // live shape (2026-11-25 fixture): get_order.method_data rows are FLAT (the cart mandate's `.data` fields, no wrapper)
+      method_data: methods.map((m) => structuredClone(m.data as Obj)),
       payment_amount: structuredClone(((o.contents.payment_request as Obj).details as Obj).total as Obj).amount as Obj, // MOCK-ASSUMPTION: {currency, value}
       status: o.payment?.status ?? "payment-required",
       base_fee: this.opts.baseFeeUsd,
@@ -338,7 +341,8 @@ export class HspMock {
       x402Version: 2,
     };
     const paymentDetailsId = randomUUID(); // globally unique (live: UUID)
-    const total = this.payerTotalUsd(q, token);
+    // live (M11, 2 samples: 0.01 → "0.01", 0.20 → "0.2"): the total is a canonical decimal, trailing zeros stripped
+    const total = trimDecimal(this.payerTotalUsd(q, token));
     const contents = {
       merchant_agent: "HSP Agentic Payment",
       payment_details_id: paymentDetailsId,
@@ -486,7 +490,8 @@ export class HspMock {
     };
     this.schedule(o);
     // MOCK-ASSUMPTION: live `data` is untyped; the mock echoes the status and ids.
-    return { data: { status: "payment-submitted", flow_id: o.flowId, payment_request_id: o.paymentRequestId, payment_details_id: p.paymentDetailsId } };
+    // live shape (M15, 2026-11-25 fixture): { flow_id, metadata: { message, status } }
+    return { data: { flow_id: o.flowId, metadata: { message: "payment processing, check status later or wait for webhook", status: "payment-submitted" } } };
   }
 
   // ================================================================== query_payment
@@ -768,4 +773,9 @@ function fromUnits(v: bigint, decimals: number): string {
   const whole = s.slice(0, s.length - decimals);
   const frac = s.slice(s.length - decimals).replace(/0+$/, "");
   return frac ? `${whole}.${frac}` : whole;
+}
+
+/** "0.20" → "0.2", "1.00" → "1", "0.01" → "0.01" (live HSP formats USD totals this way — M11). */
+export function trimDecimal(v: string): string {
+  return v.includes(".") ? v.replace(/0+$/, "").replace(/\.$/, "") : v;
 }

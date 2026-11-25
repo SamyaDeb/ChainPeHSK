@@ -199,14 +199,32 @@ export function checkOrder(p: { order: GetOrderOutput; checkout: Checkout; manda
   const { order, checkout: c, mandate: m } = p;
   refuseIf(order.payment_request_id !== c.paymentRequestId, "ORDER_MISMATCH", "get_order.payment_request_id ≠ checkout.paymentRequestId");
   refuseIf(order.merchant_name !== p.merchantName, "MERCHANT", `order merchant_name "${order.merchant_name}"`);
-  const rows = order.method_data ?? [];
-  const row = rows.find((r) => r.data?.chain_id === Number(m.paymentChainId) && typeof r.data?.contract_address === "string" && isAddressEqual(r.data.contract_address as Address, m.token));
-  refuseIf(!row, "ORDER_MISMATCH", "no method_data row for the mandate's payment chain + token");
-  refuseIf(!isAddressEqual(row!.data.pay_to as Address, c.payTo), "ORDER_MISMATCH", `order pay_to ${row!.data.pay_to} ≠ checkout.payTo`);
+  // Live get_order.method_data rows are FLAT (2026-11-25 live fixture); the cart mandate's rows (merchant-signed, covered
+  // by cart_hash) are nested under `.data`. Normalise both, and require the match in BOTH lists with the same pay_to/network.
   const tok = findPaymentToken(p.chainConfig, Number(m.paymentChainId), m.token);
+  const pick = (rows: readonly unknown[] | null | undefined, where: string) => {
+    const flat = (rows ?? []).map(orderRowFields).filter((r): r is OrderRowFields => r !== undefined);
+    const row = flat.find((r) => r.chain_id === Number(m.paymentChainId) && isAddressEqual(r.contract_address, m.token));
+    refuseIf(!row, "ORDER_MISMATCH", `no ${where} method_data row for the mandate's payment chain + token`);
+    refuseIf(!isAddressEqual(row!.pay_to, c.payTo), "ORDER_MISMATCH", `${where} pay_to ${row!.pay_to} ≠ checkout.payTo`);
+    return row!;
+  };
+  const row = pick(order.method_data, "order");
+  const cartRow = pick(order.cartmandate?.contents?.payment_request?.method_data, "cart mandate");
   refuseIf(!tok, "TOKEN_NOT_ENABLED", "mandate token is not an enabled eip3009 token in get_chain_config");
   refuseIf(tok!.decimals !== 6, "TOKEN_NOT_ENABLED", "token must have 6 decimals (USDC)");
-  refuseIf(row!.data.network !== tok!.network, "ORDER_MISMATCH", "method_data network ≠ get_chain_config network");
+  refuseIf(row.network !== tok!.network || cartRow.network !== tok!.network, "ORDER_MISMATCH", "method_data network ≠ get_chain_config network");
+}
+
+interface OrderRowFields { chain_id: number; network: unknown; contract_address: Address; pay_to: Address }
+/** A method_data row in either shape (live flat, or nested `{ data: {...} }`); undefined if the fields are malformed. */
+function orderRowFields(r: unknown): OrderRowFields | undefined {
+  if (!r || typeof r !== "object") return undefined;
+  const o = r as Record<string, unknown>;
+  const d = (o.data && typeof o.data === "object" ? o.data : o) as Record<string, unknown>;
+  const isAddr = (v: unknown): v is Address => typeof v === "string" && /^0x[0-9a-fA-F]{40}$/.test(v);
+  if (typeof d.chain_id !== "number" || !isAddr(d.contract_address) || !isAddr(d.pay_to)) return undefined;
+  return { chain_id: d.chain_id, network: d.network, contract_address: d.contract_address, pay_to: d.pay_to };
 }
 
 // ------------------------------------------------------------------ step 7: prepared payment

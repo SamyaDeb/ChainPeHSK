@@ -33,7 +33,7 @@ describe("golden checker (self-test on synthetic snapshots — not HSP evidence)
   const mk = (cart: string, pay: string): Snapshot[] => [
     { tool: "create_order", at: "t0", ok: true, mock: true, input: {}, output: { flow_id: "3f2c1e8a-1111-4222-8333-944455556666", payment_request_id: "cp-1", merchant_name: "ChainPe", payment_url: "mock://x" } },
     { tool: "get_order", at: "t1", ok: true, mock: true, input: {}, output: { cart_mandate_id: "order-1", payment_amount: { currency: "USD", value: "0.50" }, base_fee: "0", gas_fee_configs: [{ network: "base-sepolia", gas_fee_advanced: true }], cartmandate: { contents, merchant_authorization: "eyJhbGciOiJFUzI1NksifQ.eyJpc3MiOiJoc3AifQ.c2ln" } } },
-    { tool: "prepare_payment", at: "t2", ok: true, mock: true, input: {}, output: { cart_hash: cart, payment_mandate_contents: pmc, token_total_raw: "500150", payment_details_total: { amount: { currency: "USD", value: "0.50" } } } },
+    { tool: "prepare_payment", at: "t2", ok: true, mock: true, input: {}, output: { cart_hash: cart, payment_mandate_contents: pmc, token_total_raw: "500150", payment_details_total: { amount: { currency: "USD", value: "0.5" } } } }, // live M11: trailing zeros stripped
     { tool: "finalize_payment", at: "t3", ok: true, mock: true, input: {}, output: { payment_hash: pay, payment_mandate_json: JSON.stringify({ payment_mandate: { payment_mandate_contents: pmc, user_authorization: "eyJhbGciOiJIUzI1NiJ9.eyJ0cmFuc2FjdGlvbl9kYXRhIjpbXX0.c2ln" } }) } },
     { tool: "query_payment", at: "t4", ok: true, mock: true, input: {}, output: { status: "payment-safe", merchant_name: "ChainPe", attribution_verified: true, payment: { tx_signature: `0x${"ab".repeat(32)}`, to_pay_address: "0x00000000000000000000000000000000000000aA" } } },
   ];

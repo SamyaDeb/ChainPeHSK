@@ -77,11 +77,25 @@ export interface CreateOrderOutput {
 export interface GetOrderInput {
   flow_id: string;
 }
+/**
+ * A `get_order.method_data` row as live HSP returns it (2026-11-25 fixture, tools/list description): FLAT —
+ * chain_id / network / contract_address / pay_to sit on the row itself, unlike the nested `MethodData.data` of the
+ * cart mandate. The pre-live mock returned the nested shape; consumers must accept both (normalise with `.data ?? row`).
+ */
+export interface OrderMethodRow {
+  chain_id: number;
+  network: string;
+  contract_address: string;
+  pay_to: string;
+  coin?: string;
+  x402Version?: number;
+  [k: string]: unknown;
+}
 export interface GetOrderOutput {
   payment_request_id: string;
   cart_mandate_id: string;
   merchant_name: string;
-  method_data: MethodData[] | null;
+  method_data: (OrderMethodRow | MethodData)[] | null;
   payment_amount: JsonObject;
   status: string;
   base_fee: string;

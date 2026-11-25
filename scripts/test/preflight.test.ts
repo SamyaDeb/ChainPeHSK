@@ -12,7 +12,8 @@ describe("live-HSP gate line", () => {
     expect(parseAllowlist("    `ALLOWLIST: CONFIRMED 1.2.3.4; merchant_name=ChainPe`")).toBeUndefined();
     expect(parseAllowlist("ALLOWLIST: CONFIRMED ; merchant_name=ChainPe")).toBeUndefined();
     expect(parseAllowlist("allowlist: confirmed 1.2.3.4; merchant_name=x")).toBeUndefined();
-    expect(parseAllowlist(readFileSync(new URL("../../docs/MANUAL-TASKS.md", import.meta.url), "utf8"))).toBeUndefined(); // closed today
+    // opened 2026-11-25 (HSP confirmed; IPv4 only, HSP_IP_FAMILY=4 — ADR-024). A change to the line must be deliberate.
+    expect(parseAllowlist(readFileSync(new URL("../../docs/MANUAL-TASKS.md", import.meta.url), "utf8"))).toEqual({ ips: ["189.72.154.215", "223.185.33.100"], merchantName: "ChainPe" });
   });
 });
 

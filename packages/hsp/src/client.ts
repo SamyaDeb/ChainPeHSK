@@ -8,7 +8,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { familyFetch } from "./family-fetch.js";
 import { StreamableHTTPClientTransport, StreamableHTTPError } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { CallToolResultSchema, McpError } from "@modelcontextprotocol/sdk/types.js";
-import { HspBlockedError, HspError, HspModeError, hspErrorFromToolResult, looksBlocked, parseHspErrorCode, textOf } from "./errors.js";
+import { HspBlockedError, HspError, HspModeError, HspUnavailableError, hspErrorFromToolResult, looksBlocked, looksUnavailable, parseHspErrorCode, textOf } from "./errors.js";
 import { loadHspConfig, MOCK_META_KEY, type HspConfig } from "./config.js";
 import { LiveGuard } from "./live-guard.js";
 import {
@@ -234,6 +234,9 @@ export class HspClient {
         this.blocked = new HspBlockedError(`HSP returned unexpected HTML (HTTP ${e.code}); live calls stopped`, { status: e.code, body: body.slice(0, 200) }, tool);
         this.guard.trip(e.code, body, tool);
         return this.blocked;
+      }
+      if (looksUnavailable(e.code, body)) {
+        return new HspUnavailableError(`${tool ?? "connect"}: HSP temporarily unavailable (HTTP ${e.code ?? "?"}: ${body.slice(0, 120)})`, e.code, { status: e.code, body: body.slice(0, 200) }, tool);
       }
     }
     if (e instanceof McpError) {

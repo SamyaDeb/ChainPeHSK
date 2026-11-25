@@ -1,0 +1,131 @@
+{
+  "tool": "prepare_payment",
+  "at": "2026-11-25T09:45:54.139Z",
+  "ok": true,
+  "mock": false,
+  "input": {
+    "flow_id": "c9dfba7e-e223-4b51-9d63-c7f400d31b12",
+    "payer": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+    "protocol": "eip3009"
+  },
+  "output": {
+    "cart_hash": "d3a7a9a9daba1638403811da389abfc7be9bd64ecd809ffd138e38435e3e29ef",
+    "eip712": {
+      "domain": {
+        "chainId": "0x14a34",
+        "name": "USDC",
+        "verifyingContract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "version": "2"
+      },
+      "message": {
+        "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+        "nonce": "0x35e3add21e7771a9dabf6bfe295212ee05a567ecbecd9216c17a14cc8852abcb",
+        "to": "0xaC6f2b7bFaa9b117Ca315A9f95Bf75710441F4BA",
+        "validAfter": "0",
+        "validBefore": "1795603553",
+        "value": "200040"
+      },
+      "primaryType": "TransferWithAuthorization",
+      "types": {
+        "EIP712Domain": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "type": "string"
+          },
+          {
+            "name": "chainId",
+            "type": "uint256"
+          },
+          {
+            "name": "verifyingContract",
+            "type": "address"
+          }
+        ],
+        "TransferWithAuthorization": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "name": "value",
+            "type": "uint256"
+          },
+          {
+            "name": "validAfter",
+            "type": "uint256"
+          },
+          {
+            "name": "validBefore",
+            "type": "uint256"
+          },
+          {
+            "name": "nonce",
+            "type": "bytes32"
+          }
+        ]
+      }
+    },
+    "pay_to": "0xaC6f2b7bFaa9b117Ca315A9f95Bf75710441F4BA",
+    "payer": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+    "payment_details_id": "e8213754-82f8-448d-8bea-61d576f83b18",
+    "payment_details_total": "0.2",
+    "payment_mandate_contents": {
+      "merchant_agent": "HSP Agentic Payment",
+      "payment_details_id": "e8213754-82f8-448d-8bea-61d576f83b18",
+      "payment_details_total": {
+        "amount": {
+          "currency": "USD",
+          "value": "0.2"
+        },
+        "label": "Total"
+      },
+      "payment_mandate_id": "cp-6cb46b5be407cb640badc543",
+      "payment_response": {
+        "details": {
+          "payment_payload": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIyMDAwNDAiLCJhc3NldCI6IjB4MDM2Q2JENTM4NDJjNTQyNjYzNGU3OTI5NTQxZUMyMzE4ZjNkQ0Y3ZSIsImV4dHJhIjp7Im5hbWUiOiJVU0RDIiwicHJvdG9jb2wiOiJlaXAzMDA5IiwidmVyc2lvbiI6IjIifSwibWF4VGltZW91dFNlY29uZHMiOjM2MDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4YUM2ZjJiN2JGYWE5YjExN0NhMzE1QTlmOTVCZjc1NzEwNDQxRjRCQSIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHgyM2MxYzY1NDRiODU0NDg1OWZiODYxNTMwMWMxQTliNUY1NWU1OTBCIiwibm9uY2UiOiIweDM1ZTNhZGQyMWU3NzcxYTlkYWJmNmJmZTI5NTIxMmVlMDVhNTY3ZWNiZWNkOTIxNmMxN2ExNGNjODg1MmFiY2IiLCJ0byI6IjB4YUM2ZjJiN2JGYWE5YjExN0NhMzE1QTlmOTVCZjc1NzEwNDQxRjRCQSIsInZhbGlkQWZ0ZXIiOiIwIiwidmFsaWRCZWZvcmUiOiIxNzk1NjAzNTUzIiwidmFsdWUiOiIyMDAwNDAifSwic2lnbmF0dXJlIjoiIn0sIng0MDJWZXJzaW9uIjoyfQ=="
+        },
+        "method_name": "https://www.x402.org",
+        "request_id": "cp-6cb46b5be407cb640badc543"
+      },
+      "timestamp": "2026-11-25T09:45:53Z"
+    },
+    "payment_payload": {
+      "accepted": {
+        "amount": "200040",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "extra": {
+          "name": "USDC",
+          "protocol": "eip3009",
+          "version": "2"
+        },
+        "maxTimeoutSeconds": 3600,
+        "network": "eip155:84532",
+        "payTo": "0xaC6f2b7bFaa9b117Ca315A9f95Bf75710441F4BA",
+        "scheme": "exact"
+      },
+      "payload": {
+        "authorization": {
+          "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+          "nonce": "0x35e3add21e7771a9dabf6bfe295212ee05a567ecbecd9216c17a14cc8852abcb",
+          "to": "0xaC6f2b7bFaa9b117Ca315A9f95Bf75710441F4BA",
+          "validAfter": "0",
+          "validBefore": "1795603553",
+          "value": "200040"
+        },
+        "signature": ""
+      },
+      "x402Version": 2
+    },
+    "payment_request_id": "cp-6cb46b5be407cb640badc543",
+    "quote_expires_at": "2026-11-25T09:50:53Z",
+    "token_total_raw": "200040"
+  }
+}

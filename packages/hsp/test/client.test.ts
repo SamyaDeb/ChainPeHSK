@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { cartHash, paymentHash, decodeTransferWithAuthorization, newCheckoutId } from "@chainpe/core";
 import { startHspMock, type RunningHspMock } from "@chainpe/hsp-mock";
 import { LiveGuard,
-  HspClient, HspError, HspBlockedError, HspModeError, matchesTool, loadHspConfig, isSafeStatus, HSP_TOOL_NAMES, MOCK_META_KEY,
+  HspClient, HspError, HspBlockedError, HspModeError, HspUnavailableError, matchesTool, loadHspConfig, isSafeStatus, HSP_TOOL_NAMES, MOCK_META_KEY,
   type HspToolName,
 } from "../src/index.js";
 import { MOCK_META_KEY as SERVER_META_KEY } from "@chainpe/hsp-mock";
@@ -68,7 +68,7 @@ describe("HspClient vs hsp-mock", () => {
     expect(q0.token_total_raw).toBe(p.token_total_raw);
     // estimate_fee re-locked the same amount, so the earlier signature stays valid
     const sub = await c.submitPayment(JSON.parse(JSON.stringify((snaps.find((s) => s.tool === "finalize_payment")!.output as any).payment_mandate_json)));
-    expect((sub.data as any).status).toBe("payment-submitted");
+    expect((sub.data as any).metadata.status).toBe("payment-submitted");
     let q = await c.queryPayment({ flow_id: order.flow_id });
     for (let i = 0; i < 100 && !isSafeStatus(q.status); i++) {
       await sleep(10);
@@ -101,7 +101,7 @@ describe("HspClient vs hsp-mock", () => {
     const p2 = await c.preparePayment({ flow_id: order.flow_id, payer: payer.address, protocol: "eip3009" });
     const s2 = await signEip712(payer, p2.eip712);
     const f2 = await c.finalizePayment({ signature: s2, payment_payload: p2.payment_payload, payment_mandate_contents: p2.payment_mandate_contents, cart_hash: p2.cart_hash });
-    expect(((await c.submitPayment(f2.payment_mandate_json)).data as any).status).toBe("payment-submitted");
+    expect(((await c.submitPayment(f2.payment_mandate_json)).data as any).metadata.status).toBe("payment-submitted");
   });
 
   it("payer == pay_to is refused (10001)", async () => {
@@ -169,6 +169,31 @@ describe("Cloudflare block", () => {
     expect(hits).toBe(before);
     srv.close();
   });
+});
+
+describe("HSP backend outage (live QA server, 2026-11-25)", () => {
+  for (const [status, body] of [[503, "no healthy upstream"], [503, "fault filter abort"], [503, "upstream connect error or disconnect/reset before headers. reset reason: connection timeout"]] as const) {
+    it(`${status} "${body.slice(0, 24)}…" → HspUnavailableError, NOT a block: no latch, the next call is still sent`, async () => {
+      let hits = 0;
+      const srv = createServer((_req, res) => {
+        hits++;
+        res.writeHead(status, { "content-type": "text/plain" }).end(body);
+      });
+      await new Promise<void>((r) => srv.listen(0, "127.0.0.1", () => r()));
+      const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/`;
+      const dir = (await import("node:fs")).mkdtempSync((await import("node:path")).join((await import("node:os")).tmpdir(), "hsp-down-"));
+      const guard = new LiveGuard({ dir, minIntervalMs: 0 });
+      const cl = new HspClient({ mode: "live", liveUrl: url, merchantName: "ChainPe", liveGuard: guard });
+      const err = await cl.getChainConfig().catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(HspUnavailableError);
+      expect(err).not.toBeInstanceOf(HspBlockedError);
+      const before = hits;
+      await expect(cl.getChainConfig()).rejects.toBeInstanceOf(HspUnavailableError);
+      expect(hits).toBeGreaterThan(before); // not latched
+      expect(() => guard.assertNotLatched()).not.toThrow();
+      srv.close();
+    });
+  }
 });
 
 describe("config + helpers", () => {

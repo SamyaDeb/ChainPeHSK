@@ -99,7 +99,7 @@ describe("create_order validation", () => {
     expect(r.payment_url).toMatch(/^mock:\/\//);
     const o = (await call("get_order", { flow_id: r.flow_id })).ok;
     expect(o.cartmandate.contents.merchant_name).toBe("ChainPe");
-    expect(o.method_data[0].data.pay_to).toBe(SELLER);
+    expect((o.method_data[0] as { pay_to: string }).pay_to).toBe(SELLER); // live shape: flat row
     expect(o.status).toBe("payment-required");
     expect(o.gas_fee_configs).toEqual([{ network: "base-sepolia", gas_fee_advanced: true }]);
     expect(o.payment_amount).toEqual({ currency: "USD", value: "0.01" });
@@ -252,7 +252,7 @@ describe("submit_payment + status progression", () => {
   it("payment-submitted → … → payment-safe; never finalized by default; tx_signature set", async () => {
     const { f, flow_id } = await finalized();
     const s = (await call("submit_payment", { payment_mandate_json: f.payment_mandate_json })).ok;
-    expect(s.data.status).toBe("payment-submitted");
+    expect(s.data.metadata.status).toBe("payment-submitted"); // live shape (M15)
     expect(await until(flow_id, "payment-safe")).toBe("payment-safe");
     await sleep(80);
     const q = (await call("query_payment", { flow_id, expected_merchant_name: "ChainPe" })).ok;
@@ -281,7 +281,7 @@ describe("submit_payment + status progression", () => {
     expect((await call("submit_payment", { payment_mandate_json: f.payment_mandate_json })).error?.code).toBe(30043);
     const sig2 = await signEip712(payer, p2.eip712);
     const f2 = (await call("finalize_payment", { signature: sig2, payment_payload: p2.payment_payload, payment_mandate_contents: p2.payment_mandate_contents, cart_hash: p2.cart_hash })).ok;
-    expect((await call("submit_payment", { payment_mandate_json: f2.payment_mandate_json })).ok.data.status).toBe("payment-submitted");
+    expect((await call("submit_payment", { payment_mandate_json: f2.payment_mandate_json })).ok.data.metadata.status).toBe("payment-submitted");
   });
   it("force30043Next fault → 30043 once", async () => {
     const { f } = await finalized();
