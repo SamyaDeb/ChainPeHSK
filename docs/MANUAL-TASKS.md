@@ -4,12 +4,80 @@ Rewritten by the Phase 6 session on 2026-11-25 (ADR-016 A3). The previous file, 
 kept **verbatim** under "History" at the bottom. Claude never commits, tags, posts, signs up, spends money, funds from a
 faucet, or touches HSK mainnet or the real HSP server outside the gates below.
 
-**Gate lines** (Claude acts on these exact lines anywhere in this file, nothing else):
+**Gate lines** (Claude acts on these exact lines anywhere in this file, nothing else; each one must be a line of its own,
+without the backticks):
 - `MAINNET_SMOKE: APPROVED`
 - `VPS_DEPLOY: APPROVED`
 - `ALLOWLIST: CONFIRMED <every egress IP>; merchant_name=<name>`
+- Phase 7: `MAINNET_DEPLOY: APPROVED` · `MAINNET_OWNER: 0x<cold wallet you control>` · `COSIGNER_HOST: <name> APPROVED`
 
 Each item says: what · why · how (command / link) · deadline · what it unblocks.
+
+## ⚡ Phase 7 — mainnet readiness (added by the Phase 7 Part A session, 2026-11-25; deadline order)
+Part B (mainnet) did **not** run: none of the Phase 7 gate lines exist and nothing is committed. Readiness report:
+docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/runbooks/mainnet-day.md (rewritten).
+
+- [ ] **(today, Nov 25) Commit everything + tag the freeze.** This blocks the mainnet gate and the rollback.
+  - How: `git add -A && git status` (no `.env*` except the two `.example`, no `.data/`, `packages/*/.data/`, `apps/web/dist/`,
+    `.playwright-mcp/`, `*.bak-*`, `*.key`), then `git commit`. Then `npm run freeze:check -- --onchain` (OK, 7/7) and
+    `git tag contracts-frozen-2026-11-30`.
+  - New tracked files this session: `ops/phase7/{evidence-plan.json,gas-table.json}`, `scripts/evidence-batch.ts`,
+    `scripts/lib/{evidence-plan,proof-reconcile}.ts`, ADR-021/023, `docs/reference/phase7/`, `docs/evidence/mainnet-fork-services.md`,
+    `ops/vps/systemd/chainpe-sandbox.service`.
+- [ ] **(by Nov 26) Eth Sepolia funds for the testnet funder** `0xC58D4bd2505fCeA07419ccde1E2C9d83BD607b45`: **0.05 Sepolia
+  ETH + 10 Sepolia USDC**. It holds 0 of both today, so the second HSP network never ran on the public testnet.
+  - How: USDC from https://faucet.circle.com (network "Ethereum Sepolia"), ETH from any Sepolia faucet (never automated by
+    Claude). Then `npm run fund:roles -- --send --sepolia` → `npm run preflight` (`sepoliaE2e` GO) → `npm run testnet:up` →
+    `npm run evidence:batch -- --tier minimum --scale 0.25` (the skipped Sepolia units re-run).
+  - Sizing: the relayer gets 0.015 ETH, the payment writer 0.005 ETH, the MPC payer 3 USDC. Only the 0.50 seller can be
+    paid on Sepolia (ADR-021 F3: Sepolia charges the payer the network fee, and the Guardian's 3% fee cap is unchanged).
+- [ ] **(by Nov 26) Top up the testnet funder with 0.1 HSK** (https://faucet.hsk.xyz). It holds ≈ 0.03 HSK.
+- [ ] **(by Nov 29 23:59) The co-signer topology (ADR-023 D1).**
+  - The primary is **(b)**: the Guardian, sellers, sandbox, web and cron on the VPS, and the co-signer on a **second host**.
+  - Add `COSIGNER_HOST: <name> APPROVED` on its own line and provision that host. Claude never creates paid resources.
+  - Either add `VPS_DEPLOY: APPROVED`, or run `ops/vps/README.md` §7 yourself.
+  - Then follow `ops/cosigner/README.md` §8:
+    - certificates from an offline CA;
+    - **production keygen on the two real hosts** (never a laptop);
+    - four separate backups;
+    - one co-signed testnet payment through (b);
+    - `npm run fork:mainnet -- --services` green.
+  - **Fallback (c)**, if this is not done by Nov 30: put `CHAINPE_SIGNER=local` in `.env`. That is **detection only**,
+    labelled everywhere, the pitch reads "detected, not prevented", and the refusal item is skipped. Never (a), a Guardian
+    on this Mac.
+  - The VPS has IPv6 too: the allowlist line must list `2a02:4780:63:daeb::1`, or set `HSP_IP_FAMILY=4`.
+- [ ] **(by Nov 29) Real Turnstile keys for a judge-reachable `/try`.** Cloudflare → Turnstile → a site for the `/try` host.
+  - Put these in the sandbox env on the VPS: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAME=<try host>`,
+    `SANDBOX_WEB_ORIGIN=https://<proof host>`, `SANDBOX_TRUST_PROXY=yes`, `SANDBOX_NETWORK=mainnet`.
+  - The test keys are refused on mainnet. The routes are prepared: Caddyfile `try.example.org`, `chainpe-sandbox.service`.
+- [ ] **(by Nov 30) ≥ 5 Bridged USDC (USDC.e) on HSK mainnet** `0x054ed45810DbBAb8B27668922D110669c9D88D0a`, on the
+  payer **your topology uses**: the NEW mainnet MPC payer printed by the production keygen for (b), or the
+  `PAYER_PRIVATE_KEY` address for (c). `CHAINPE_NETWORK=mainnet npm run preflight` prints it as "Direct-rail payer".
+  - The only confirmed route is Circle's Bridged USDC Standard from **Ethereum mainnet**:
+    - native USDC goes into the L1 adapter `0xa5939F60212C3DB032032C1176e5Ac00bCEFc60E`;
+    - the HSK adapter `0x7BC37573d5CC18E9C42AC5c48FbE6BBFD95A68b1` mints the USDC.e;
+    - the official bridge UI is https://bridge.hashkeychain.net. That it lists USDC is unverified.
+  - No exchange withdraws USDC on HSK, and there is no DEX liquidity. Checks before and after, step by step:
+    docs/reference/phase7/bridged-usdc.md. **Send a small test deposit first.**
+  - Without it, the direct rail is skipped and the batch runs `--hsp-mock all` (labelled, never counted).
+- [ ] **(by Nov 30) Mainnet HSK, the measured budget** (`npm run evidence:batch -- --budget --tier minimum --assume-hsp live`;
+  500 gwei, ×1.5, deployer ×2). It **replaces** the "Dec 1" figures below:
+  - **deployer 17.5 HSK** (deploy 6.1 + sellers 1.4, × 2, + ≤ 5 outside sellers);
+  - **Guardian HSK writer 25.3 HSK**;
+  - **principal 2.4 HSK**;
+  - **agent 1.4 HSK** (was 0.1: 9 reviews + 1 dispute cost 0.93 HSK, ADR-021 F13);
+  - plus the smoke key 0.2.
+  - Total ≈ 46.6 HSK, under the unlock patch's 50 HSK session cap. With HSP still mock, 31.5 is enough.
+  - `EVIDENCE_TIER=target` needs 59.6 HSK, above the cap. That means a second session ledger, which is your decision.
+- [ ] **(by Nov 30) `MAINNET_OWNER: 0x…`** on its own line: a cold wallet you control. Contract ownership goes there.
+- [ ] **(Dec 1, morning) `MAINNET_DEPLOY: APPROVED`** on its own line, after the unlock commit (mainnet-day.md 08:00: the
+  three commands, run by you on `phase7-mainnet`).
+- [ ] **A second 177 RPC (optional):** `HSK_MAINNET_RPC_FALLBACK_URL` is now `https://hashkey.drpc.org` by default.
+  Checked: chain 177 and the same block hash as the official RPC. Set a keyed one if you have it. The co-signer always
+  uses the official RPC alone.
+- [ ] **A9 + outside sellers:** docs/runbooks/outside-seller.md now has the 177 re-sign steps and the outreach notes. Claude
+  sends nothing. Today there are 0 outside sellers.
+
 
 ## Now (Nov 25–26)
 - [ ] **Commit everything** (nothing has been committed in six phases).
@@ -80,7 +148,11 @@ Each item says: what · why · how (command / link) · deadline · what it unblo
   then the same scripts with `CHAINPE_NETWORK=mainnet`.
 - [ ] **The HSP allowlist → `docs/runbooks/go-live-merge.md`.** Zero code changes. Absolute cut-off Dec 1 morning.
   - Until then every HSP row is "HSP mock" and is never counted.
-  - Still 403 on every IP (Notes in History). Chase daily: form, Telegram @w3frances, dingyunpeng@hashkey.com.
+  - **2026-11-25: HSP says the IPs are allowlisted; IPv4 is verified (see Notes). The VPS IPv6 is still 403, so
+    `HSP_IP_FAMILY=4` is in `.env` and the gate line below lists the IPv4 addresses only.** Next: run `npm run preflight`
+    (the gate must say OPEN), then `npm run go-live`, preferably from the VPS, because the home IP is dynamic.
+
+ALLOWLIST: CONFIRMED 189.72.154.215, 223.185.33.100; merchant_name=ChainPe
 
 ## Ongoing / any time
 - [ ] **DKLs licence** (ADR-001): the Silence Laboratories *Non-Commercial* licence. Decide or ask
@@ -95,6 +167,11 @@ Each item says: what · why · how (command / link) · deadline · what it unblo
 ## Notes / results (fill in)
 - See History → "Notes / results" for the values recorded so far (HSP `/health` codes, testnet MPC payer address).
 - Self-test outside seller on testnet: agentId 3, wallet `0xe3FA3eCF2F06E0ddfb847cC6f5bEeA8635F0158B` (labelled self-test).
+- **HSP `/health`, 2026-11-25 (one check from each host, no retries):** Mac `223.185.33.100` gave IPv4 200 (the Mac has no
+  separate IPv6 egress). VPS `189.72.154.215` gave IPv4 200. VPS IPv6 `2a02:4780:63:daeb::1` gave **403**. Fix:
+  `HSP_IP_FAMILY=4` in `.env`, and `testnet:up` carries it into the generated guardian/seller env files that are copied to
+  the VPS. Optionally ask HSP to add the IPv6 address as well. A 200 only proves the Cloudflare edge lets the IP through;
+  MCP access is proven by `go-live`.
 
 ---
 
@@ -157,7 +234,7 @@ off and add notes inline; the next session reads this file.
   The gate now checks BOTH IPv4 and IPv6 egress (ADR-010 B18): list every address HashKey confirms, e.g.
   `ALLOWLIST: CONFIRMED 189.72.154.215, 2a02:4780:63:daeb::1, 223.185.33.100; merchant_name=ChainPe` — or, if only one family is
   allowlisted, put `HSP_IP_FAMILY=4` in `.env`. Absolute cut-off Dec 1 morning.
-- [ ] **VPS HSP check:** run the 3 `curl` lines of `ops/vps/README.md` §2 once ON THE VPS and paste the codes into "Notes"
+- [x] **VPS HSP check** (done 2026-11-25: IPv4 200, IPv6 403; see the Notes at the top): run the 3 `curl` lines of `ops/vps/README.md` §2 once ON THE VPS and paste the codes into "Notes"
   below (the Mac already got 403; the VPS result is still unknown).
 - [ ] **Deploy `/proof` as a static site** (any static host works; it verifies from public RPCs with no VPS):
   `npm run web:build -- --network testnet` (fails if any secret would ship) → upload `apps/web/dist/`. On the VPS:

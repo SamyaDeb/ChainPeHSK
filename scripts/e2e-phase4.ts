@@ -26,7 +26,7 @@ const steps: [string, string, string[], Record<string, string>?][] = [
     ["register sellers", "npm", ["run", "register:testnet", "--silent"]],
     ["stack up", "npm", ["run", "testnet:up", "--silent"]],
   ] as [string, string, string[]][])),
-  ["happy purchase — HSP rail (mock-settled)", tsx, ["e2e/testnet-hsp.ts"]],
+  [`happy purchase — HSP rail (${hsp === "live" ? "HSP live" : hsp === "mock" ? "HSP mock" : "the stack's HSP mode"})`, tsx, ["e2e/testnet-hsp.ts"]],
   ["happy purchase — direct HSK rail", tsx, ["e2e/testnet-direct.ts"]],
   ["attacks A1–A5 + rogue", tsx, ["e2e/attacks/run-all.ts"]],
   ["ledger:cron", tsx, ["scripts/ledger-cron.ts"]],

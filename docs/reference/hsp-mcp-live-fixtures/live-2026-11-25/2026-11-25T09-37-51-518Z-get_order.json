@@ -1,0 +1,79 @@
+{
+  "tool": "get_order",
+  "at": "2026-11-25T09:37:51.518Z",
+  "ok": true,
+  "mock": false,
+  "input": {
+    "flow_id": "9b4f4654-e807-4ff6-8ef0-af97894a8d0e"
+  },
+  "output": {
+    "base_fee": "0.01",
+    "cart_mandate_id": "order-cp-7b77b5b22d0ff42d48520b23",
+    "cartmandate": {
+      "contents": {
+        "cart_expiry": "2026-11-25T09:52:32Z",
+        "id": "order-cp-7b77b5b22d0ff42d48520b23",
+        "merchant_name": "ChainPe",
+        "payment_request": {
+          "details": {
+            "display_items": [
+              {
+                "amount": {
+                  "currency": "USD",
+                  "value": "0.20"
+                },
+                "label": "KR market brief (한국 시장 브리핑) · seller agentId 0"
+              }
+            ],
+            "id": "cp-7b77b5b22d0ff42d48520b23",
+            "total": {
+              "amount": {
+                "currency": "USD",
+                "value": "0.20"
+              },
+              "label": "Total"
+            }
+          },
+          "method_data": [
+            {
+              "data": {
+                "chain_id": 84532,
+                "coin": "USDC",
+                "contract_address": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+                "network": "base-sepolia",
+                "pay_to": "0xaC6f2b7bFaa9b117Ca315A9f95Bf75710441F4BA",
+                "x402Version": 2
+              },
+              "supported_methods": "https://www.x402.org/"
+            }
+          ]
+        },
+        "user_cart_confirmation_required": false
+      },
+      "merchant_authorization": "[STRIPPED:jwt eyJhbGciOiJFUzI1NksiLCJ0eXAiOiJKV1QifQ.eyJhdWQiOiJoZ2F0ZXBheSIsImNhcnRfaGFzaCI6IjIyYjAxZGIzMTQ5OTgzOTJhZDQ3NmIzZjViMWNlMWRiMjY0ZGM5ZWI0ZDU1YTYwNmZlZTY1YjI0ZGNjOTZlNWMiLCJleHAiOjE3OTU2MDAwNTgsImlhdCI6MTc5NTU5OTQ1OCwiaXNzIjoiQ2hhaW5QZSIsImp0aSI6IjdmM2NiNzI3LTIyYzItNDIxYi1iMTJjLTcxMDE4MTI1YThkOCIsInN1YiI6IkNoYWluUGUifQ.<signature removed>]"
+    },
+    "gas_fee_configs": [
+      {
+        "gas_fee_advanced": true,
+        "network": "base-sepolia"
+      }
+    ],
+    "merchant_name": "ChainPe",
+    "method_data": [
+      {
+        "chain_id": 84532,
+        "coin": "USDC",
+        "contract_address": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "network": "base-sepolia",
+        "pay_to": "0xaC6f2b7bFaa9b117Ca315A9f95Bf75710441F4BA",
+        "x402Version": 2
+      }
+    ],
+    "payment_amount": {
+      "currency": "USD",
+      "value": "0.20"
+    },
+    "payment_request_id": "cp-7b77b5b22d0ff42d48520b23",
+    "status": "payment-required"
+  }
+}

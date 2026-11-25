@@ -359,6 +359,36 @@ describe("Guardian engine on local chains", () => {
     e.stop();
   }, 90_000);
 
+  it("HSP gateway outage at prepare (503 no healthy upstream ×2) → back off → re-prepare → SETTLED, nothing extra reserved", async () => {
+    const store = newStore();
+    const e = await engine(store);
+    await fetch(new URL("/__mock/faults", mock.url), { method: "POST", body: JSON.stringify({ unavailableNext: { tool: "prepare_payment", count: 2 } }) });
+    const { body, checkoutHash } = await payRequest({ mandateId: hsp.mandateId, retries: 0 });
+    await e.submit(body);
+    const r = await until(e, checkoutHash, (x) => x.state === "SETTLED");
+    expect((r.data as { prepareUnavailable?: number }).prepareUnavailable).toBe(2);
+    expect(store.attemptsOf(checkoutHash)).toHaveLength(1);
+    const states = store.events(checkoutHash).map((x) => x.state).filter((s) => s !== "RECEIVED");
+    expect(states.slice(0, 4)).toEqual(["ORDER_LOADED", "ORDER_LOADED", "ORDER_LOADED", "PREPARED"]);
+    e.stop();
+  }, 120_000);
+
+  it("HSP gateway outage that outlasts the retries → REFUSED code HSP before anything is reserved", async () => {
+    const store = newStore();
+    const e = await engine(store);
+    await fetch(new URL("/__mock/faults", mock.url), { method: "POST", body: JSON.stringify({ unavailableNext: { tool: "prepare_payment", count: 4 } }) });
+    const { body, checkoutHash } = await payRequest({ mandateId: hsp.mandateId, retries: 0 });
+    await e.submit(body);
+    const r = await until(e, checkoutHash, (x) => x.state === "REFUSED");
+    expect((r.data as { refusal?: { code: string; detail: string } }).refusal?.code).toBe("HSP");
+    expect((r.data as { refusal?: { detail: string } }).refusal?.detail).toMatch(/temporarily unavailable/);
+    const seen = store.events(checkoutHash).map((x) => x.state);
+    expect(seen).not.toContain("RESERVING"); // refused before any reservation or signature
+    expect(seen.filter((s) => s === "ORDER_LOADED")).toHaveLength(4); // first load + 3 bounded re-prepares
+    await fetch(new URL("/__mock/faults", mock.url), { method: "POST", body: JSON.stringify({ unavailableNext: false }) });
+    e.stop();
+  }, 120_000);
+
   it("30043 without a pre-signed retry: cancel + release and stop (never re-sign the old checkout blindly)", async () => {
     const store = newStore();
     const e = await engine(store);

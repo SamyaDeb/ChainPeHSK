@@ -15,7 +15,7 @@ import {
   hexHashToBytes32, HSP_STATUS_CODE, idHash, mandateDomain, randomBytes32, receiptDomain, RELEASE_UNSIGNED, reservationKey as resKey,
   tokenOfTypedData, ZERO_HASH, type Checkout, type ClosedMandate, type HspChainConfig, type Receipt,
 } from "@chainpe/core";
-import { HspClient, HspError, isSafeStatus, type GetOrderOutput, type HspToolName, type PreparePaymentOutput, type QueryPaymentOutput } from "@chainpe/hsp";
+import { HspClient, HspError, HspUnavailableError, isSafeStatus, type GetOrderOutput, type HspToolName, type PreparePaymentOutput, type QueryPaymentOutput } from "@chainpe/hsp";
 import type { Logger, SpendLedger } from "@chainpe/node-kit";
 import {
   anchorTx, authorizationState, cancelAuthorizationTx, chainNow, findAuthorizationTx, getAgentWallet, isAllowedPayee, isClosedNonceUsed, readMandate,
@@ -92,10 +92,14 @@ export interface PaymentData extends Json {
   mock: boolean;
   /** ADR-010 B17: how many times prepare_payment answered 30043 and was re-prepared */
   prepare30043?: number;
+  /** HSP gateway outages absorbed at prepare (bounded by PREPARE_UNAVAILABLE_RETRIES). */
+  prepareUnavailable?: number;
 }
 
 /** ADR-010 B17: bounded re-prepares after 30043 at prepare (then REFUSED as before). */
 const PREPARE_30043_RETRIES = 2;
+/** Re-prepares after a transient HSP gateway outage (nothing reserved/signed yet; back-off 3 s, 6 s, 9 s). */
+const PREPARE_UNAVAILABLE_RETRIES = 3;
 const ser = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? x.toString() : x)));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const MAX_STEPS = 200;
@@ -495,7 +499,18 @@ export class Engine {
           return true;
         }
       }
+      if (e instanceof HspUnavailableError && row.state === "ORDER_LOADED" && (data.prepareUnavailable ?? 0) < PREPARE_UNAVAILABLE_RETRIES) {
+        // HSP's gateway was down (no healthy upstream / fault filter abort / connect timeout — seen on the QA server
+        // 2026-11-25). Nothing is reserved or signed yet and a newer quote supersedes an older one, so re-preparing is
+        // as safe as the 30043 rule above. Bounded, with a short back-off; after that, refuse as before.
+        const n = (data.prepareUnavailable ?? 0) + 1;
+        this.d.log.warn("hsp unavailable at prepare; retrying", { checkoutHash: h, attempt: n, of: PREPARE_UNAVAILABLE_RETRIES, error: e.message });
+        await new Promise((r) => setTimeout(r, 3_000 * n));
+        st.transition(h, row.state, "ORDER_LOADED", { prepareUnavailable: n }, { hsp: "unavailable", rule: "HSP gateway down at prepare: back off → re-prepare", attempt: n, mock: data.mock });
+        return true;
+      }
       if (e instanceof HspError && row.state === "ORDER_LOADED") {
+        this.d.log.warn("REFUSED", { checkoutHash: h, code: "HSP", hspCode: e.code, detail: e.message });
         st.transition(h, row.state, "REFUSED", { refusal: { code: "HSP", detail: e.message, hspCode: e.code } }, { hsp: e.code });
         return true;
       }

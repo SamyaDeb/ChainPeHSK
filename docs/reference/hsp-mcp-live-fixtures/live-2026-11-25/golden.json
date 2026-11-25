@@ -1,0 +1,16 @@
+{
+  "cart": {
+    "hsp": "d3a7a9a9daba1638403811da389abfc7be9bd64ecd809ffd138e38435e3e29ef",
+    "ours": "d3a7a9a9daba1638403811da389abfc7be9bd64ecd809ffd138e38435e3e29ef",
+    "oursAsciiEscaped": "8efbb6731413af3b7b86531ee1291e76cbf18dad679ee5ed0447078f068ad0f9",
+    "match": "plain"
+  },
+  "payment": {
+    "hsp": "47b325d4befb895799d39ecaf1060320054e1e8dfa1edb572cc6663efe8d3f77",
+    "ours": "47b325d4befb895799d39ecaf1060320054e1e8dfa1edb572cc6663efe8d3f77",
+    "oursAsciiEscaped": "47b325d4befb895799d39ecaf1060320054e1e8dfa1edb572cc6663efe8d3f77",
+    "match": "plain"
+  },
+  "ok": true,
+  "notes": []
+}

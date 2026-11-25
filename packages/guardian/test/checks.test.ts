@@ -150,6 +150,19 @@ describe("checkOrder (step 5, T2)", () => {
     expect(run({}, { ...chainConfig, tokens: [{ ...chainConfig.tokens[0]!, decimals: 18 }] })).toBe("TOKEN_NOT_ENABLED");
     expect(run({ method_data: [{ ...contents.payment_request.method_data[0]!, data: { ...contents.payment_request.method_data[0]!.data, network: "sepolia" } }] })).toBe("ORDER_MISMATCH");
   });
+  // live HSP (2026-11-25 fixture): get_order.method_data rows are flat; the cart mandate keeps the nested rows
+  const flat = { ...contents.payment_request.method_data[0]!.data };
+  it("passes the live flat get_order.method_data shape", () => expect(run({ method_data: [flat] })).toBe("OK"));
+  it("refuses a flat row with a swapped pay_to, wrong network, or malformed fields", () => {
+    expect(run({ method_data: [{ ...flat, pay_to: A(0x99) }] })).toBe("ORDER_MISMATCH");
+    expect(run({ method_data: [{ ...flat, network: "sepolia" }] })).toBe("ORDER_MISMATCH");
+    expect(run({ method_data: [{ ...flat, chain_id: "84532" } as never] })).toBe("ORDER_MISMATCH");
+  });
+  it("refuses when the merchant-signed cart mandate row disagrees with get_order (pay_to, missing row)", () => {
+    const cart = (row: unknown) => ({ cartmandate: { contents: { ...contents, payment_request: { ...contents.payment_request, method_data: row === undefined ? [] : [row] } } as unknown as GetOrderOutput["cartmandate"]["contents"] } });
+    expect(run({ method_data: [flat], ...cart({ ...contents.payment_request.method_data[0]!, data: { ...flat, pay_to: A(0x99) } }) })).toBe("ORDER_MISMATCH");
+    expect(run({ method_data: [flat], ...cart(undefined) })).toBe("ORDER_MISMATCH");
+  });
 });
 
 describe("checkPrepared (step 7: field-by-field, cart_hash, quote, fee cap)", () => {

@@ -2,6 +2,94 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## HSP live on testnet (2026-11-25, interactive session) — DONE (branch hsp-live-testnet)
+- **Allowlist:** HSP confirmed. `/health` once per host: Mac `223.185.33.100` v4 200; VPS `189.72.154.215` v4 200; VPS v6
+  `2a02:4780:63:daeb::1` **403**. The gate line has the IPv4 addresses only; `.env` has `HSP_IP_FAMILY=4`;
+  `HSP_MODE=mock` is commented out; `HSP_MCP_URL` is explicit. The preflight gate is OPEN.
+- **Live runs (from the Mac):**
+  - `go-live` #1 was REFUSED `ORDER_MISMATCH` (no money moved) → fixed (ADR-024 L1).
+  - `go-live` #2 passed **13/13**:
+    - Base Sepolia payment `0x20acc46c…587d`, payment-safe, `attribution_verified` true;
+    - settled + anchored on 133;
+    - golden hashes `plain`;
+    - M-table: 11 confirmed, 2 corrected (M11, M15 → ADR-024 L3), 15 unobservable.
+- **`e2e:phase4 --hsp live`:**
+  - The live HSP purchase passed 13/13, the direct rail 4/4, A4 2/2, A5 2/2, rogue (a) 1/1 and rogue (b) 2/2.
+  - A1–A3 failed on **HSP QA gateway outages** (ADR-024 L2). Rerun live: A1 4/4, A2 3/3, A3 4/4.
+  - Live payments used: see `.data/hsp-live-payments.json` (cap 10).
+- **Code (ADR-024):**
+  - `checkOrder` handles both row shapes and also requires the cart-mandate row.
+  - `HspUnavailableError`: seller → 503 `hsp_unavailable`; Guardian → ≤ 3 re-prepares, then a logged `REFUSED HSP`.
+  - Mock: flat `get_order` rows, M11 `trimDecimal`, M15 submit shape, fault `unavailableNext`.
+  - Golden M11/M15 checks; HSP-INTEGRATION §15.
+- **Tests:** full vitest 454 → all pass except 2 tests in `scripts/test/regress.test.ts`. Those were **already failing
+  before today**: `scripts/fork-mainnet.ts` calls Playwright outside `playwrightArgs()` (the file is unchanged since the
+  commit). Not fixed here.
+- **Open:** Eth Sepolia live (funder has 0 Sepolia ETH/USDC); VPS deploy (`VPS_DEPLOY` gate) so the fixed VPS IP is the
+  HSP egress; merge the branch.
+
+## Phase 7 — HSK mainnet readiness (autonomous session, 2026-11-25) — PART A ONLY (Part B gated out), IN PROGRESS
+**Mode:**
+- Part A only. **Nothing was written to 177.** No commit or tag exists, and no `MAINNET_DEPLOY` / `MAINNET_OWNER` /
+  `COSIGNER_HOST` / `VPS_DEPLOY` / `ALLOWLIST` line is present.
+- HSP mock.
+- The session hit its usage limit before the final regress and the Part A reviewer.
+
+### Readiness gate (§2)
+| Gate | Status | Owner action |
+|---|---|---|
+| `MAINNET_DEPLOY: APPROVED` line | ✗ absent | add it on Dec 1 after the unlock commit |
+| unlock applied + committed by the owner, on top of the tag `contracts-frozen-2026-11-30` | ✗ no commits at all | commit + tag today; the unlock on Dec 1 (mainnet-day.md 08:00) |
+| `freeze:check --onchain` | not re-run this session (Phase 6: 7/7) | — |
+| mainnet preflight GO | ✗ the roles are unfunded on 177 | fund the measured budget (below) |
+| `MAINNET_OWNER: 0x…` | ✗ absent | a cold wallet |
+
+### Done this session
+- **A2 `evidence:batch`** (`scripts/evidence-batch.ts`, data plan `ops/phase7/evidence-plan.json`, journal, resume, tiers,
+  stop conditions, fee guard, `--budget`, `--reconcile`):
+  - Tests: `evidence-plan.test.ts` 6, `proof-reconcile.test.ts` 4.
+  - **Rehearsal: the full minimum tier** — 11 direct, 19 HSP-mock rows (labelled, never counted), 3 reviews per seller,
+    1 dispute, A1–A5, 3 refusals, rogue, 3 `/try`, approval + 30043 cancel (mock). `--reconcile` ✓, verify-export
+    14/14 files ✓.
+  - **Testnet ×0.25:** it stopped at A2/A3 when the principal fell below its floor. Fixed with a per-unit top-up and resumed:
+    **20 units ran on public testnet** — 6 direct, 7 HSP-mock rows, 1 dispute, A1/A2/A3/A5, 3 refusals, rogue, 1 `/try`,
+    approval + 30043 cancel (mock). **A4 (tampered receipt) failed (exit 1, not yet diagnosed)**; Sepolia units were
+    skipped (retryable, no funds).
+- **Measured budget**, 500 gwei, ×1.5, deployer ×2:
+
+  | Tier | Deployer | Guardian writer | Principal | Agent | Total |
+  |---|---|---|---|---|---|
+  | **minimum, HSP live (fund this)** | 17.5 | 25.3 | 2.4 | 1.4 | ≈ 46.6 HSK |
+  | minimum, HSP mock | — | — | — | — | 31.5 |
+  | target | — | — | — | — | 59.6 (> the 50 cap) |
+  | reduced | — | — | — | — | 27.2 |
+
+- **A3 Eth Sepolia:** a multi-chain HSP mock, the Sepolia seller instances, the co-signer and seller Sepolia RPCs,
+  fund-roles `--sepolia`, preflight `sepoliaE2e`, the ledger network. **Rehearsal ✓. Testnet blocked: the funder has 0
+  Sepolia ETH/USDC** (top manual task).
+- **A4 `fork:mainnet -- --services`:** all steps passed **except the Playwright /try judge run (open)**. 429 finding F16
+  (ADR-021). Evidence: docs/evidence/mainnet-fork-services.md.
+- **A5 / D1–D5:** research → 2 advocates + rebuttal → judge. ADR-023. Topology **(b)**, fallback **(c)**. Ops steps:
+  ops/cosigner/README §8.
+- **A6:** the Caddy `/try` route, the direct-seller routes, `chainpe-sandbox.service`.
+- **A7:** recorded items decided (ADR-021); outside-seller 177 re-sign + outreach notes; the Bridged USDC route
+  (docs/reference/phase7/bridged-usdc.md); the preflight direct-payer check.
+- **A8:** mainnet-day.md rewritten; MANUAL-TASKS Phase 7 section.
+- **Fixes:** ADR-021 F1–F16. Among them: the D7 loopback bypass, the agent key under-budget, verify-export / web:build
+  defaulting to testnet under the mainnet profile, and the Sepolia fee vs the 3% cap.
+
+### Not done (next session)
+1. Diagnose the fork Playwright `/try` judge run.
+2. Diagnose the testnet A4 attack failure (scratchpad log / re-run `npx tsx e2e/attacks/a4-tampered-receipt.ts`).
+3. `npm run regress` (baseline: build/typecheck/test/e2e:all green; rehearsal stages not re-run after the changes) +
+   `freeze:check --onchain`.
+4. The Part A reviewer subagent.
+5. Update the submission drafts once Part B runs.
+
+### ADRs
+- ADR-021: Part A fixes.
+- ADR-023: D1–D5 decisions.
+
 ## Phase 6 — Judge experience + ecosystem, then the contract freeze (autonomous session, 2026-11-25) — DONE (blockers → MANUAL-TASKS)
 
 ### Mode

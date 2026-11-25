@@ -166,7 +166,7 @@ async function main(): Promise<void> {
     row("2 create_order", `flow_id ${order.flow_id.slice(0, 8)}… payment_request_id ${order.payment_request_id}`);
 
     const o = await hsp.getOrder(order.flow_id);
-    assert(o.method_data?.[0]?.data.pay_to === seller.address, "get_order pay_to == seller");
+    assert((o.method_data?.[0] as { pay_to?: string } | undefined)?.pay_to === seller.address, "get_order pay_to == seller");
     row("3 get_order", `status ${o.status}, gas_fee_advanced ${o.gas_fee_configs?.[0]?.gas_fee_advanced}`);
 
     const fee = await hsp.estimateFee({

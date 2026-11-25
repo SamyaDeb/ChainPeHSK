@@ -159,7 +159,7 @@ export function observeAssumptions(snaps: Snapshot[], ctx: { merchantName: strin
   out.push(o("M9", "unobservable", "payer == pay_to not attempted"), o("M10", "unobservable", "prepare edge cases not attempted"));
   const total = order?.cartmandate?.contents?.payment_request?.details?.total?.amount?.value;
   const pdt = typeof prep?.payment_details_total === "string" ? prep.payment_details_total : prep?.payment_details_total?.amount?.value;
-  out.push(pdt !== undefined ? o("M11", pdt === total ? "confirmed" : "corrected", `payment_details_total ${JSON.stringify(prep?.payment_details_total)} vs cart total ${String(total)}`) : o("M11", "unobservable", "no prepare_payment"));
+  out.push(pdt !== undefined ? o("M11", typeof total === "string" && pdt === trimUsd(total) ? "confirmed" : "corrected", `payment_details_total ${JSON.stringify(prep?.payment_details_total)} vs cart total ${String(total)}`) : o("M11", "unobservable", "no prepare_payment"));
   out.push(o("M12", "unobservable", "modified payload not attempted"));
   let jwtNote = "no payment_mandate_json";
   let jwtStatus: AssumptionStatus = "unobservable";
@@ -176,7 +176,7 @@ export function observeAssumptions(snaps: Snapshot[], ctx: { merchantName: strin
   }
   out.push(o("M13", jwtStatus, jwtNote));
   out.push(o("M14", "unobservable", "re-submit not attempted"));
-  out.push(submit?.data ? o("M15", ["status", "flow_id", "payment_request_id", "payment_details_id"].every((k) => k in submit.data!) ? "confirmed" : "corrected", `submit data keys: ${Object.keys(submit.data).join(",")}`) : o("M15", "unobservable", "no submit_payment"));
+  out.push(submit?.data ? o("M15", "flow_id" in submit.data && (submit.data.metadata as { status?: unknown } | undefined)?.status === "payment-submitted" ? "confirmed" : "corrected", `submit data keys: ${Object.keys(submit.data).join(",")}`) : o("M15", "unobservable", "no submit_payment"));
   const statuses = [...new Set(queries.map((q) => q.status))];
   const ORDER16 = ["payment-required", "payment-submitted", "payment-verified", "payment-processing", "payment-included", "payment-safe", "payment-finalized"];
   const idx = statuses.map((x) => ORDER16.indexOf(String(x)));
@@ -221,4 +221,9 @@ export function observeAssumptions(snaps: Snapshot[], ctx: { merchantName: strin
   const att = queries.find((q) => q.attribution_verified !== undefined);
   out.push(att ? o("attribution_verified", att.attribution_verified === true ? "confirmed" : "corrected", `attribution_verified ${String(att.attribution_verified)}`) : o("attribution_verified", "unobservable", "no query"));
   return out;
+}
+
+/** M11 (live, 2 samples): HSP echoes the USD total as a canonical decimal, trailing zeros stripped ("0.20" → "0.2"). */
+function trimUsd(v: string): string {
+  return v.includes(".") ? v.replace(/0+$/, "").replace(/\.$/, "") : v;
 }

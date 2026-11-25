@@ -89,6 +89,13 @@ export async function startHspMock(opts: HspMockServerOptions = {}): Promise<Run
       if (url.pathname === "/__mock/state" && req.method === "GET") return json(res, 200, { mock: true, orders: mock.snapshot() });
       if (url.pathname !== "/") return json(res, 404, { error: "not found" });
       const body = req.method === "POST" ? await readBody(req) : undefined;
+      const down = mock.faults.unavailableNext;
+      const called = (body as { method?: string; params?: { name?: string } } | undefined)?.params?.name;
+      if (down && down.count > 0 && (body as { method?: string } | undefined)?.method === "tools/call" && typeof called === "string" && called.endsWith(down.tool)) {
+        mock.faults.unavailableNext = down.count > 1 ? { tool: down.tool, count: down.count - 1 } : false;
+        res.writeHead(503, { "content-type": "text/plain" }).end("no healthy upstream"); // what HSP's gateway sends
+        return;
+      }
       const server = buildMcpServer(mock, log);
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
       res.on("close", () => {

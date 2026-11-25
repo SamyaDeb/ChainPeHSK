@@ -3,6 +3,12 @@
 Phase 4 was built entirely on the HSP **mock**. Going live is **configuration plus two commands**: no source file changes.
 This page is the proof of that, and the procedure.
 
+> **2026-11-25 — done, with one code fix (ADR-024).** The first live run showed that live `get_order.method_data` rows
+> are flat, while the mock returned the cart mandate's nested rows. The Guardian refused (`ORDER_MISMATCH`, nothing
+> reserved). `checkOrder` now accepts both shapes and also requires the merchant-signed cart-mandate row. After that, live
+> `go-live` passed 13/13 with golden hashes `plain`. HSP's QA gateway also has short outages (`no healthy upstream`,
+> `fault filter abort`): those are `HspUnavailableError`, not a block (no latch). See ADR-024 L2.
+
 ## 0. Why no code has to change
 | Seam | Mock | Live | Where |
 |---|---|---|---|

@@ -1,0 +1,62 @@
+{
+  "tool": "finalize_payment",
+  "at": "2026-11-25T09:46:19.592Z",
+  "ok": true,
+  "mock": false,
+  "input": {
+    "signature": "0xdbe20954c4bd471366018810490162e36add89d4b116b2a7a84f5781fddea79151b62c895537f2dd9507daa9603b8ad78d53aa6f026e51de6874d4c6f68b23201c",
+    "payment_payload": {
+      "accepted": {
+        "amount": "200040",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "extra": {
+          "name": "USDC",
+          "protocol": "eip3009",
+          "version": "2"
+        },
+        "maxTimeoutSeconds": 3600,
+        "network": "eip155:84532",
+        "payTo": "0xaC6f2b7bFaa9b117Ca315A9f95Bf75710441F4BA",
+        "scheme": "exact"
+      },
+      "payload": {
+        "authorization": {
+          "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+          "nonce": "0x35e3add21e7771a9dabf6bfe295212ee05a567ecbecd9216c17a14cc8852abcb",
+          "to": "0xaC6f2b7bFaa9b117Ca315A9f95Bf75710441F4BA",
+          "validAfter": "0",
+          "validBefore": "1795603553",
+          "value": "200040"
+        },
+        "signature": ""
+      },
+      "x402Version": 2
+    },
+    "payment_mandate_contents": {
+      "merchant_agent": "HSP Agentic Payment",
+      "payment_details_id": "e8213754-82f8-448d-8bea-61d576f83b18",
+      "payment_details_total": {
+        "amount": {
+          "currency": "USD",
+          "value": "0.2"
+        },
+        "label": "Total"
+      },
+      "payment_mandate_id": "cp-6cb46b5be407cb640badc543",
+      "payment_response": {
+        "details": {
+          "payment_payload": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIyMDAwNDAiLCJhc3NldCI6IjB4MDM2Q2JENTM4NDJjNTQyNjYzNGU3OTI5NTQxZUMyMzE4ZjNkQ0Y3ZSIsImV4dHJhIjp7Im5hbWUiOiJVU0RDIiwicHJvdG9jb2wiOiJlaXAzMDA5IiwidmVyc2lvbiI6IjIifSwibWF4VGltZW91dFNlY29uZHMiOjM2MDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4YUM2ZjJiN2JGYWE5YjExN0NhMzE1QTlmOTVCZjc1NzEwNDQxRjRCQSIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHgyM2MxYzY1NDRiODU0NDg1OWZiODYxNTMwMWMxQTliNUY1NWU1OTBCIiwibm9uY2UiOiIweDM1ZTNhZGQyMWU3NzcxYTlkYWJmNmJmZTI5NTIxMmVlMDVhNTY3ZWNiZWNkOTIxNmMxN2ExNGNjODg1MmFiY2IiLCJ0byI6IjB4YUM2ZjJiN2JGYWE5YjExN0NhMzE1QTlmOTVCZjc1NzEwNDQxRjRCQSIsInZhbGlkQWZ0ZXIiOiIwIiwidmFsaWRCZWZvcmUiOiIxNzk1NjAzNTUzIiwidmFsdWUiOiIyMDAwNDAifSwic2lnbmF0dXJlIjoiIn0sIng0MDJWZXJzaW9uIjoyfQ=="
+        },
+        "method_name": "https://www.x402.org",
+        "request_id": "cp-6cb46b5be407cb640badc543"
+      },
+      "timestamp": "2026-11-25T09:45:53Z"
+    },
+    "cart_hash": "d3a7a9a9daba1638403811da389abfc7be9bd64ecd809ffd138e38435e3e29ef"
+  },
+  "output": {
+    "cart_hash": "d3a7a9a9daba1638403811da389abfc7be9bd64ecd809ffd138e38435e3e29ef",
+    "payment_hash": "47b325d4befb895799d39ecaf1060320054e1e8dfa1edb572cc6663efe8d3f77",
+    "payment_mandate_json": "{\"payment_mandate\":{\"payment_mandate_contents\":{\"merchant_agent\":\"HSP Agentic Payment\",\"payment_details_id\":\"e8213754-82f8-448d-8bea-61d576f83b18\",\"payment_details_total\":{\"amount\":{\"currency\":\"USD\",\"value\":\"0.2\"},\"label\":\"Total\"},\"payment_mandate_id\":\"cp-6cb46b5be407cb640badc543\",\"payment_response\":{\"details\":{\"payment_payload\":\"eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIyMDAwNDAiLCJhc3NldCI6IjB4MDM2Q2JENTM4NDJjNTQyNjYzNGU3OTI5NTQxZUMyMzE4ZjNkQ0Y3ZSIsImV4dHJhIjp7Im5hbWUiOiJVU0RDIiwicHJvdG9jb2wiOiJlaXAzMDA5IiwidmVyc2lvbiI6IjIifSwibWF4VGltZW91dFNlY29uZHMiOjM2MDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4YUM2ZjJiN2JGYWE5YjExN0NhMzE1QTlmOTVCZjc1NzEwNDQxRjRCQSIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHgyM2MxYzY1NDRiODU0NDg1OWZiODYxNTMwMWMxQTliNUY1NWU1OTBCIiwibm9uY2UiOiIweDM1ZTNhZGQyMWU3NzcxYTlkYWJmNmJmZTI5NTIxMmVlMDVhNTY3ZWNiZWNkOTIxNmMxN2ExNGNjODg1MmFiY2IiLCJ0byI6IjB4YUM2ZjJiN2JGYWE5YjExN0NhMzE1QTlmOTVCZjc1NzEwNDQxRjRCQSIsInZhbGlkQWZ0ZXIiOiIwIiwidmFsaWRCZWZvcmUiOiIxNzk1NjAzNTUzIiwidmFsdWUiOiIyMDAwNDAifSwic2lnbmF0dXJlIjoiMHhkYmUyMDk1NGM0YmQ0NzEzNjYwMTg4MTA0OTAxNjJlMzZhZGQ4OWQ0YjExNmIyYTdhODRmNTc4MWZkZGVhNzkxNTFiNjJjODk1NTM3ZjJkZDk1MDdkYWE5NjAzYjhhZDc4ZDUzYWE2ZjAyNmU1MWRlNjg3NGQ0YzZmNjhiMjMyMDFjIn0sIng0MDJWZXJzaW9uIjoyfQ==\"},\"method_name\":\"https://www.x402.org\",\"request_id\":\"cp-6cb46b5be407cb640badc543\"},\"timestamp\":\"2026-11-25T09:45:53Z\"},\"user_authorization\":\"[STRIPPED:jwt eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTU2MDA1NzksImlzcyI6IjB4MjNjMWM2NTQ0Yjg1NDQ4NTlmYjg2MTUzMDFjMUE5YjVGNTVlNTkwQiIsInRyYW5zYWN0aW9uX2RhdGEiOlsiZDNhN2E5YTlkYWJhMTYzODQwMzgxMWRhMzg5YWJmYzdiZTliZDY0ZWNkODA5ZmZkMTM4ZTM4NDM1ZTNlMjllZiIsIjQ3YjMyNWQ0YmVmYjg5NTc5OWQzOWVjYWYxMDYwMzIwMDU0ZTFlOGRmYTFlZGI1NzJjYzY2NjNlZmU4ZDNmNzciXX0.<signature removed>]\"}}"
+  }
+}
