@@ -21,10 +21,31 @@
 | F10 | D3 | `/proof` on mainnet listed ONE 177 RPC, so a 429 had no failover in the judge's browser | `network.json` lists the official RPC first, then the drpc failover | build |
 | F11 | A4 | `deploy-testnet` and `register-sellers` called `assertSendAllowed` directly, so they could not take the fork-guard path | In fork mode (`CHAINPE_FORK=1`) both use `assertMainnetForkRpc` (flag + loopback + a `hardhat_metadata` fork of 177). The allowlist is untouched | A4 run |
 | F12 | A6 | The Caddyfile had no `/try` API route and no routes for the new direct-rail sellers | `try.example.org` → 8890, with the client IP set by Caddy; the `*-direct` seller routes; `chainpe-sandbox.service` | ops/vps |
+| F13 | A2 budget | The agent key was budgeted 0.1 HSK on 177. The 9 payment-backed reviews + the dispute alone cost 0.93 HSK at 500 gwei, so the batch would have run dry mid-way | The mainnet preflight floors = the measured `minimum` tier with HSP live: deployer 17.5 · writer 25.3 · principal 2.4 · agent 1.4 | `evidence:batch --budget` |
+| F14 | A8 runbook | Under `CHAINPE_NETWORK=mainnet`, `verify-export --latest` and `web:build` (without `--network`) defaulted to the **testnet** data: the wrong network verified or published on Dec 1 | Both defaults follow the profile | typecheck + the mainnet-day commands |
+| F15 | A2 rehearsal | A tight mandate budget plus a reservation held by an earlier failed broadcast (until its validBefore) made a later reserve revert (`RESERVE_REVERTED`, correctly refused) | The plan's HSP mandate budgets carry ≥ 20 % headroom (Base 6, Sepolia 4 USDC) | rehearsal journal |
 
-## A4 — service-level fork rehearsal
-See `docs/evidence/mainnet-fork-services.md` (filled by `npm run fork:mainnet -- --services`) and the section added at the
-end of this ADR.
+## A4 — service-level fork rehearsal (2026-11-25): results
+- **Passed:**
+  - deploy (frozen, the real Bridged USDC), sellers, the sandbox mandate;
+  - the stack on the 177 fork with the co-signer on a **non-loopback LAN address over mTLS**, plus the D7 check: the same
+    177 Guardian config with a loopback co-signer is refused;
+  - `evidence:batch` (minimum × 0.25, `--hsp-mock smoke`): **16/16 units**, including both Sepolia and Base gates, 3
+    refusals, A1–A5 (A2 a real reverted reserve) and rogue;
+  - cron, `verify-export --latest`, the web build (secret scan 0);
+  - the guard proof: 12 role addresses have nonce 0 on the real 177.
+- **Failed (open):** Playwright `phase6.spec` "judge run". The landing test and the captcha-refusal test passed, but the
+  `/try` → Card judge run did not finish within 1.8 min on the fork. It is **not yet diagnosed** (see
+  apps/web/test-results). The first suspect is slow fork reads at the 500 gwei fork.
+- **F16, 429s under the real read load:**
+  - The services' measured HSK-chain read load was avg **7/s**, peak minute **18/s**, without the mainnet pacing.
+  - Replayed read-only against `mainnet.hsk.xyz`, 18/s gave **32% HTTP 429**. 3, 6 and 10/s gave **0%**, and
+    `hashkey.drpc.org` at 18/s gave **0%**.
+  - **Decision: no loopback caching proxy.** A loopback 177 RPC would flip the services' loopback logic (confirmation
+    depth 5 → 1, a relaxed spend-ledger requirement), which is a silent payment-safety change.
+  - Instead: the mainnet pacing (ADR-023 D3) plus the drpc failover (F9) for the Guardian, scripts and /proof. The
+    co-signer stays on the official RPC alone.
+  - Remaining risk: the co-signer's fixed 250 ms poll. Re-measure on Dec 1 with `mainnet:smoke --measure-only`.
 
 ## Recorded items (ADR-016 / ADR-019 / ADR-020): fix now or keep recorded
 | Item | Decision | Reason |

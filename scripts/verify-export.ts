@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { createPublicClient, http, type Hex, type PublicClient } from "viem";
 import { RECEIPT_REGISTRY_ABI, sha256Hex } from "@chainpe/core";
 import { parseExportCsv, parseExportJson, RpcPool, toReceipt, verifyReceipt, type LedgerNetwork } from "@chainpe/ledger";
-import { ROOT, rehearsal , mainnet } from "./lib/profile.js";
+import { ROOT, rehearsal, mainnet } from "./lib/profile.js";
 
 const file = process.argv.slice(2).find((a) => /\.(json|csv)$/.test(a));
 const ni = process.argv.indexOf("--network");
