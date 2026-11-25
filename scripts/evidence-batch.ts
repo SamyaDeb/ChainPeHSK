@@ -420,6 +420,13 @@ async function main(): Promise<void> {
       await feeGuard();
       if (spentWei() >= capWei) throw new Stop(`tier cap reached: ${formatEther(spentWei())} HSK spent ≥ ${formatEther(capWei)} HSK — stopping`);
     }
+    // public TESTNET only: the ADR-013 A2 pre-flight top-up before every unit (the attack scripts register their own
+    // mandates and drain the principal's small testnet floor). Mainnet never funds (§2: by hand, from the budget).
+    if (!rehearsal() && !mainnet()) {
+      const f = spawnSync(join(ROOT, "node_modules/.bin/tsx"), [join(ROOT, "scripts/fund-roles.ts"), "--auto"], { cwd: ROOT, env: process.env, encoding: "utf8" });
+      if (f.status === 3) throw new Stop(`the testnet funder is short — ${(f.stdout.split("\n").find((l) => /short/.test(l)) ?? "see npm run fund:roles").trim()}`);
+      if (f.status !== 0) console.log(`  (pre-flight top-up exited ${f.status}; continuing — the unit refuses itself if a role is short)`);
+    }
     console.log(`\n━━ ${u.unit} (${u.item.kind}${u.item.about ? ` — ${u.item.about}` : ""})`);
     const t0 = Date.now();
     const v0 = violations();
