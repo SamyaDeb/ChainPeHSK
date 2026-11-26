@@ -66,8 +66,10 @@ export class HspClient {
     this.config = { ...loadHspConfig(), ...cfg };
     this.guard = this.config.mode === "live" ? (liveGuard ?? new LiveGuard()) : undefined;
     this.onResult = onResult;
-    // ADR-010 B18: a pinned family applies to live calls only (the gate checked that family's egress)
-    this.fetchImpl = f ?? (this.config.mode === "live" && this.config.ipFamily ? familyFetch(this.config.ipFamily) : undefined);
+    // ADR-010 B18: a pinned family applies to live calls only (the gate checked that family's egress).
+    // ADR-026: so does the egress proxy (the gate checked the egress THROUGH it).
+    const live = this.config.mode === "live";
+    this.fetchImpl = f ?? (live && (this.config.ipFamily || this.config.egressProxy) ? familyFetch(this.config.ipFamily, this.config.egressProxy) : undefined);
     this.clientName = clientName ?? "chainpe-hsp";
   }
 

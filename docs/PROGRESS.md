@@ -2,6 +2,25 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Phase 7 open items closed (2026-11-26, interactive session) — DONE (ADR-025; not committed)
+- **Final `npm run regress`: ALL 8 STAGES GREEN** (17 m 25 s): contracts 113 · Vitest 460 · e2e:all · rehearsal:all ·
+  e2e:phase4/5/6 (Playwright 5 / 5 / 3; judge run 16.5 s). `regress.test.ts` 6/6 (was 2 red).
+- **`fork:mainnet -- --services`:** every service step passes on the 177 fork (A1–A5, refusals, rogue, direct, /try API,
+  cron, verify-export, web build) and **fork.spec: clean browser → Card verified in the browser in 18–19 s** (was FAIL).
+  The last run's final read-only guard proof failed only because this IP got rate-limited by mainnet.hsk.xyz (O7; now
+  fails over to the second RPC; not re-run while banned).
+- **Fixes (ADR-025 O1–O7):** throttled-RPC verification retried only for transient `error` (A4 cause), CORS on the fork's
+  counting proxy (the Card's "no public RPC reachable"), pinned `fork` Playwright stage + shared judge-run helper, the live
+  HSP counter checked before reserving + a fresh counter before Dec 1 session 1, real-chain semantics on the services fork
+  node (A2 flake), the tier cap spans the batch session, fork read-only checks fail over.
+- **Read-only checks:** all 33 anchored testnet receipts re-verify 5/5; `freeze:check --onchain` OK (8 contracts, 7/7).
+- **Owner-side done:** local tag `contracts-frozen-2026-11-30` (not pushed). README status, landing roadmap, BUIDL text
+  (context, merchant, honest scope, built-vs-reused, repo link) updated.
+- **HSP egress via the VPS (ADR-026):** `HSP_EGRESS_PROXY` + `npm run hsp:tunnel` (ssh -D). Gate OPEN through it
+  (`189.72.154.215`), closed without it (`223.185.29.124`). HSP not contacted.
+- **New owner items (MANUAL-TASKS):** home IP changed (223.185.29.124 ≠ allowlisted 223.185.33.100); a keyed 177 RPC is
+  now required; the repo is PRIVATE; the spike-key delete (blocked for Claude).
+
 ## HSP live on testnet (2026-11-25, interactive session) — DONE (branch hsp-live-testnet)
 - **Allowlist:** HSP confirmed. `/health` once per host: Mac `223.185.33.100` v4 200; VPS `189.72.154.215` v4 200; VPS v6
   `2a02:4780:63:daeb::1` **403**. The gate line has the IPv4 addresses only; `.env` has `HSP_IP_FAMILY=4`;

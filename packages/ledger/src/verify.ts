@@ -212,6 +212,30 @@ export async function verifyReceipt(ctx: VerifyContext, input: { receiptHash: He
   return { ok: failed === undefined, ...(failed !== undefined ? { failedStep: failed } : {}), steps, facts };
 }
 
+/** True when a result is UNVERIFIED only because an RPC call errored (429, timeout, …): some step is "error", none "fail". */
+export const isTransientVerify = (v: VerifyResult): boolean => !v.ok && v.steps.some((s) => s.status === "error") && !v.steps.some((s) => s.status === "fail");
+
+/**
+ * `verifyReceipt` for node-side runners on PUBLIC RPCs (attacks, cron, verify-export, e2e). `RpcPool` deliberately never
+ * retries (the browser shows "UNVERIFIED" honestly), but a throttled public RPC (testnet has ONE HSK RPC; mainnet.hsk.xyz
+ * answered 429 to ~32 % of a burst, ADR-017 / ADR-021 F16) must not turn a genuine receipt into a failed run. Re-runs ONLY
+ * the transient case, with exponential back-off; a "fail" is returned at once and never retried.
+ */
+export async function verifyReceiptRetrying(
+  ctx: VerifyContext,
+  input: { receiptHash: Hex; receipt: Receipt; anchorTx?: Hex },
+  o: { retries?: number; baseMs?: number; onRetry?: (attempt: number, v: VerifyResult) => void } = {},
+): Promise<VerifyResult> {
+  const retries = o.retries ?? 4;
+  let v = await verifyReceipt(ctx, input);
+  for (let i = 0; i < retries && isTransientVerify(v); i++) {
+    o.onRetry?.(i + 1, v);
+    await new Promise((r) => setTimeout(r, (o.baseMs ?? 2_000) * 2 ** i));
+    v = await verifyReceipt(ctx, input);
+  }
+  return v;
+}
+
 /**
  * ADR-012 R1: the payment-chain check behind "payment-backed" reputation — the receipt's payment tx succeeded and carries
  * Transfer(payer → payTo, amount) by the mandate's token AND AuthorizationUsed(payer, the reservation's authNonce).

@@ -17,7 +17,7 @@ import { blockAtOrBefore, getEventsChunked, IDENTITY_REGISTRY_ABI, RECEIPT_REGIS
 import { chainTiming } from "@chainpe/node-kit";
 import {
   auditExport, collectCard, collectMandateExport, type AccountabilityCard, type CosignApproval, type VerifyResult,
-  buildRows, countersOf, labelOf, paymentVerifier, RpcPool, toReceipt, verifyReceipt, emptyHskIndex, indexHsk, indexPaymentChain, mergeRefusals, reconcile, reputationOf, reservationRecords, summarizeHsp, watchedPayers,
+  buildRows, countersOf, labelOf, paymentVerifier, RpcPool, toReceipt, verifyReceiptRetrying, emptyHskIndex, indexHsk, indexPaymentChain, mergeRefusals, reconcile, reputationOf, reservationRecords, summarizeHsp, watchedPayers,
   type AttackEvidence, type CosignerRefusal, type LedgerNetwork, type PaymentChainIndex,
 } from "@chainpe/ledger";
 import { newGenerationId, readSnapshotStore, writeFileAtomic, writeSnapshotGeneration } from "@chainpe/ledger/node";
@@ -152,7 +152,7 @@ export async function runCron(): Promise<{ dir: string; counters: unknown }> {
     }
     try {
       const [raw] = (await hsk.readContract({ address: net.hsk.receipts, abi: RECEIPT_REGISTRY_ABI, functionName: "getReceipt", args: [r.receiptHash] })) as unknown as readonly [Record<string, unknown>];
-      const v = await verifyReceipt(vctx, { receiptHash: r.receiptHash, receipt: toReceipt(raw), anchorTx: r.anchorTx });
+      const v = await verifyReceiptRetrying(vctx, { receiptHash: r.receiptHash, receipt: toReceipt(raw), anchorTx: r.anchorTx }, { retries: 2, baseMs: 1_000 }); // ADR-025
       verifiedBy.set(r.receiptHash.toLowerCase(), v);
       const l = labelOf({ network: net.name, rail: r.rail, ...(r.hsp ? { hsp: r.hsp } : {}), ...(v.facts.paymentTxFrom ? { paymentTxFrom: v.facts.paymentTxFrom } : {}), mockRelayers: net.mockRelayers, ...(v.facts.hspStatus !== undefined && v.facts.cartHash && v.facts.paymentHash ? { anchored: { hspStatus: v.facts.hspStatus, cartHash: v.facts.cartHash, paymentHash: v.facts.paymentHash } } : {}), verified: v.ok });
       rows.push({ ...r, label: l.label, countsAs: l.countsAs, verified: v.ok, ...(v.facts.paymentTxFrom ? { paymentTxFrom: v.facts.paymentTxFrom } : {}) });

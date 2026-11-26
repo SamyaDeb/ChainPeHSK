@@ -20,11 +20,11 @@ const ROADMAP: { phase: string; title: string; status: "done" | "now" | "next" }
   { phase: "0", title: "MPC 2-of-2 spike (DKLs23)", status: "done" },
   { phase: "1", title: "Contracts + HSP mock", status: "done" },
   { phase: "2", title: "Core payment flow (reserve → co-sign → pay → receipt)", status: "done" },
-  { phase: "3", title: "HSK testnet + live-ready HSP", status: "done" },
+  { phase: "3", title: "HSK testnet + live HSP (first payment-safe payment Nov 25)", status: "done" },
   { phase: "4", title: "Accountability layer: /proof, rogue alarm, attacks A1–A5", status: "done" },
   { phase: "5", title: "Accountability Card, audit export, disputes, profiles", status: "done" },
-  { phase: "6", title: "Judge sandbox /try, open registry, OKX, Claude MCP, A2A; contract freeze", status: "now" },
-  { phase: "7", title: "HSK mainnet deploy (Dec 1)", status: "next" },
+  { phase: "6", title: "Judge sandbox /try, open registry, OKX, Claude MCP, A2A; contract freeze", status: "done" },
+  { phase: "7", title: "HSK mainnet deploy + final evidence batch (Dec 1)", status: "now" },
   { phase: "8", title: "Submission (Dec 2)", status: "next" },
 ];
 

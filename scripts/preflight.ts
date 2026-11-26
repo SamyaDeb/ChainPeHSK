@@ -21,7 +21,7 @@ import {
 } from "./lib/profile.js";
 import { defaultStackConfig, ensureKeys, mpcAddress, mpcKeygen, paths, ports, profileName } from "./lib/stack.js";
 import { SpendLedger } from "@chainpe/node-kit";
-import { familyFetch, parseIpFamily } from "@chainpe/hsp";
+import { familyFetch, parseEgressProxy, parseIpFamily, type EgressProxy } from "@chainpe/hsp";
 
 const args = process.argv.slice(2);
 const init = args.includes("--init");
@@ -111,10 +111,11 @@ export function decideGate(ips: string[], egress: Egress, pinned?: 4 | 6): { ipM
   return { ipMatch: true, reason: `egress ${seen.map(([f, ip]) => `${f} ${ip}`).join(", ")} on the line` };
 }
 
-/** One plain GET per family to api64.ipify.org (dual-stack) — nothing else is contacted. */
-async function egressOf(family: 4 | 6): Promise<string | undefined> {
+/** One plain GET per family to api64.ipify.org (dual-stack) — nothing else is contacted. ADR-026: through the egress
+ * proxy when one is set (the same path every live HSP call takes), so the IP checked is the IP HSP sees. */
+async function egressOf(family: 4 | 6, proxy?: EgressProxy): Promise<string | undefined> {
   try {
-    const r = await familyFetch(family)("https://api64.ipify.org", { signal: AbortSignal.timeout(5000) });
+    const r = await familyFetch(family, proxy)("https://api64.ipify.org", { signal: AbortSignal.timeout(proxy ? 10_000 : 5000) });
     const t = (await r.text()).trim();
     return /^[0-9a-f.:]+$/i.test(t) ? t : undefined;
   } catch {
@@ -136,11 +137,16 @@ export async function gateState(env: Record<string, string> = loadEnv()): Promis
   if (process.env.HSP_IP_FAMILY !== undefined && process.env.HSP_IP_FAMILY !== env.HSP_IP_FAMILY) {
     return { allowlistLine: true, ips, ipMatch: false, cloudflareLatched: latched, open: false, reason: "HSP_IP_FAMILY is set in the shell but differs from .env — put it in .env (the services read only .env)" };
   }
+  if ((process.env.HSP_EGRESS_PROXY ?? "") !== "" && process.env.HSP_EGRESS_PROXY !== env.HSP_EGRESS_PROXY) {
+    return { allowlistLine: true, ips, ipMatch: false, cloudflareLatched: latched, open: false, reason: "HSP_EGRESS_PROXY is set in the shell but differs from .env — put it in .env (the services read only .env)" };
+  }
+  const proxy = parseEgressProxy(env.HSP_EGRESS_PROXY);
   const egress: Egress = {};
-  const [v4, v6] = await Promise.all([egressOf(4), egressOf(6)]);
+  const [v4, v6] = await Promise.all([egressOf(4, proxy), egressOf(6, proxy)]);
   if (v4) egress.v4 = v4;
   if (v6) egress.v6 = v6;
-  const d = decideGate(ips, egress, pinned);
+  const d0 = decideGate(ips, egress, pinned);
+  const d = proxy ? { ...d0, reason: `${d0.reason} — via egress proxy ${proxy.host}:${proxy.port}${!egress.v4 && !egress.v6 ? " (unreachable: start scripts/hsp-tunnel.sh)" : ""}` } : d0;
   const open = d.ipMatch && !latched;
   const egressIp = [egress.v4, egress.v6].filter(Boolean).join(", ");
   return { allowlistLine: true, ips, ...(egressIp ? { egressIp } : {}), ipMatch: d.ipMatch, cloudflareLatched: latched, open, reason: open ? `open — ${d.reason}` : !d.ipMatch ? d.reason : "Cloudflare latch tripped (.data/hsp-cloudflare-latch.json)" };

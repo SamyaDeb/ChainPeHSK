@@ -30,6 +30,7 @@ import { formatEther, getAddress, type Address, type Hex, type PublicClient } fr
 import { privateKeyToAccount } from "viem/accounts";
 import { CHAINPE_TYPES, mandateDomain } from "@chainpe/core";
 import { saveDisputeReason } from "@chainpe/buyer";
+import { LiveGuard } from "@chainpe/hsp";
 import { ROOT, BASE_SEPOLIA, ETH_SEPOLIA, HSK_TESTNET, ROLES, loadEnv, mainnet, rehearsal, roleAddress, roleKey } from "./lib/profile.js";
 import { mpcAddress, paths, profileName } from "./lib/stack.js";
 import { budget, countEvidence, expandPlan, latestByUnit, measureGas, requirementGaps, TIERS, validatePlan, costKey, type GasTable, type JournalRow, type JournalTx, type Label, type Plan, type PlanMandate, type Tier, type Unit } from "./lib/evidence-plan.js";
@@ -194,6 +195,10 @@ async function main(): Promise<void> {
   const stackLabel: Label = c.stack.hspMode === "live" ? "HSP live" : "HSP mock";
   const signer = loadEnv().CHAINPE_SIGNER === "local" || process.env.CHAINPE_SIGNER === "local" ? "local" : "mpc";
   console.log(`evidence:batch — ${profileName()} · tier ${TIER}${SCALE < 1 ? ` × ${SCALE}` : ""} · HSP ${c.stack.hspMode}${c.stack.hspMode === "mock" ? ` (labelled "HSP mock", never counted; --hsp-mock ${HSP_MOCK})` : ""} · signer ${signer}${signer === "local" ? " (DETECTION ONLY)" : " (Prevention)"} · ${units.length} units · journal ${journalFile()}`);
+  // ADR-025: the LiveGuard counter (shared with the Guardian / sellers, cwd ROOT) refuses at submit_payment — i.e. AFTER the
+  // HSK reserve and the co-signature (≈ 0.48 HSK on 177). Check it BEFORE each live HSP unit instead and stop cleanly.
+  const liveGuard = c.stack.hspMode === "live" ? new LiveGuard({}, { ...env, ...process.env, HSP_GUARD_DIR: process.env.HSP_GUARD_DIR ?? env.HSP_GUARD_DIR ?? join(ROOT, ".data") }) : undefined;
+  if (liveGuard) console.log(`  live HSP: ${liveGuard.livePayments()}/${liveGuard.paymentCap} live payments used this session (${join(liveGuard.dir, "hsp-live-payments.json")})`);
 
   // ---------------------------------------------------------------- fee guard (mainnet) + the tier cap
   const hsk = c.hsk;
@@ -213,7 +218,10 @@ async function main(): Promise<void> {
     const b = budget({ plan, tier: TIER, units, gas: JSON.parse(readFileSync(GAS_FILE, "utf8")) as GasTable, baseFeeWei: startBase, setupKeys: [] });
     if (b.totalWithHeadroom > 0n && b.totalWithHeadroom < capWei) capWei = b.totalWithHeadroom;
   }
-  const batchStart = Date.now();
+  // ADR-025: the tier cap spans the whole batch SESSION (every resumed run of this tier on this profile), not one process —
+  // a Stop + resume must not grant the tier's budget again. The session starts at this tier's first journal row.
+  const firstRow = readJournal().filter((r) => r.tier === TIER && r.profile === profileName()).map((r) => Date.parse(r.startedAt ?? r.at)).filter(Number.isFinite);
+  const batchStart = firstRow.length ? Math.min(...firstRow) : Date.now();
   const spentWei = (): bigint => {
     const f = paths().spendFile;
     if (!existsSync(f)) return 0n;
@@ -226,7 +234,7 @@ async function main(): Promise<void> {
     for (const x of eff.values()) if (x.kind === "gas" && x.phase !== "void" && x.chainId === HSK_TESTNET && Date.parse(x.at) >= batchStart && !/^fund /.test(x.label)) s += BigInt(x.amount);
     return s;
   };
-  if (mainnet()) console.log(`  fee guard: start base fee ${startBase / 10n ** 9n} gwei · tier cap ${formatEther(capWei)} HSK (this run)`);
+  if (mainnet()) console.log(`  fee guard: start base fee ${startBase / 10n ** 9n} gwei · tier cap ${formatEther(capWei)} HSK for the batch session since ${new Date(batchStart).toISOString()} (already spent ${formatEther(spentWei())} HSK)`);
 
   // ---------------------------------------------------------------- mandates (lazy, journalled, reused)
   const hspSellers = c.stack.sellers.filter((s) => s.settlement === "hsp");
@@ -295,6 +303,7 @@ async function main(): Promise<void> {
     // a network the running stack does not serve (e.g. no Eth Sepolia funds yet) is SKIPPED with the reason — never a failure
     const pm = plan.mandates.find((x) => x.id === it.mandate)!;
     if (pm.chain === ETH_SEPOLIA && !c.stack.sepoliaSellers?.length) return { status: "skipped", retry: true, note: "Eth Sepolia is not served by the running stack (no Sepolia USDC / RPC, or CHAINPE_SEPOLIA=off) — fund it (npm run fund:roles -- --send --sepolia) and re-run" };
+    if (liveGuard && it.kind === "hsp" && liveGuard.livePayments() >= liveGuard.paymentCap) throw new Stop(`live HSP payment cap reached (${liveGuard.livePayments()}/${liveGuard.paymentCap}) — stopping BEFORE reserving (nothing spent). Start the next session on purpose (mainnet-day.md "HSP"), then re-run: finished units are skipped`);
     const mandateId = await mandateFor(it.mandate!);
     const m = plan.mandates.find((x) => x.id === it.mandate)!;
     const { chain } = usdcOf(m);
@@ -367,6 +376,7 @@ async function main(): Promise<void> {
   const outside = async (u: Unit): Promise<Partial<JournalRow>> => {
     const ids = outsideIds();
     if (!ids.length) return { status: "skipped", note: "no bound outside seller (not ours, not self-test) — the fallback item keeps the HSP count" };
+    if (liveGuard && liveGuard.livePayments() >= liveGuard.paymentCap) throw new Stop(`live HSP payment cap reached (${liveGuard.livePayments()}/${liveGuard.paymentCap}) before the outside-seller payment — stopping BEFORE reserving (nothing spent)`);
     const mandateId = await mandateFor(u.item.mandate!);
     const { sellers } = await c.buyer.discover();
     const reg = sellers.find((x) => ids.includes(x.agentId.toString()) && x.settlement === "hsp");

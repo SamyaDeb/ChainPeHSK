@@ -35,6 +35,7 @@ rest is headroom. The preflight floors under `CHAINPE_NETWORK=mainnet` are the f
 | ≥ 5 Bridged USDC | on the payer the topology uses: the **new mainnet MPC payer** for (b), the `PAYER_PRIVATE_KEY` address for (c). `CHAINPE_NETWORK=mainnet npm run preflight` prints "Direct-rail payer ✓" | the direct rail is skipped. Then the HSP-mock rail is the only mainnet payment path: run the batch with `--hsp-mock all` (labelled, never counted; ADR-023 D2 exception) |
 | Smoke | `docs/evidence/mainnet-smoke.md` exists | `npm run mainnet:smoke` first |
 | HSP | `ALLOWLIST: CONFIRMED` covering **every** egress IP family (the VPS has IPv4 and IPv6) | HSP stays **mock**; see "HSP" below |
+| HSP egress (if the services run on the Mac) | `npm run hsp:tunnel` running in its own terminal; `scripts/hsp-tunnel.sh --check` prints `189.72.154.215` (ADR-026) | gate closed → HSP **mock** |
 
 ## 08:00: unlock (a reviewed code change, never configuration; the owner runs it)
 ```bash
@@ -140,6 +141,10 @@ units do not replace them.
   - switch only at a step boundary, after a drain (`testnet:up` refuses otherwise);
   - follow `go-live-merge.md`;
   - then run `npm run evidence:batch -- --tier $EVIDENCE_TIER --hsp-mock all` as its own step;
+  - **before session 1, start a fresh LiveGuard counter:** `.data/hsp-live-payments.json` already holds the 3 testnet
+    go-live payments of Nov 25, so without this session 1 stops after 7. Move it aside on purpose
+    (`mv .data/hsp-live-payments.json .data/hsp-live-payments.testnet-2026-11-25.json`) and confirm
+    `npm run evidence:batch -- --budget` (or the batch's start line) shows `0/10 live payments used`;
   - session 1 is ≤ 10 live payments on Base Sepolia; the owner then moves the LiveGuard counter file aside;
   - session 2 is ≤ 10 on Eth Sepolia;
   - any Cloudflare latch stops HSP for the day;

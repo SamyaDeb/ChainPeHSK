@@ -162,7 +162,7 @@ export function writeServiceEnvs(s: StackConfig): void {
     ...(env.COSIGNER_REMOTE_URL
       ? { COSIGNER_URL: env.COSIGNER_REMOTE_URL, COSIGNER_CERT_SHA256: env.COSIGNER_REMOTE_CERT_SHA256, GUARDIAN_TLS_CERT: env.GUARDIAN_TLS_CERT || t.client.cert, GUARDIAN_TLS_KEY: env.GUARDIAN_TLS_KEY || t.client.key, GUARDIAN_TLS_CA: env.GUARDIAN_TLS_CA || t.client.ca }
       : { COSIGNER_URL: `wss://${fork() ? forkCosignerHost() : "127.0.0.1"}:${P.cosigner}`, GUARDIAN_TLS_CERT: t.client.cert, GUARDIAN_TLS_KEY: t.client.key, GUARDIAN_TLS_CA: t.client.ca, COSIGNER_CERT_SHA256: t.serverFingerprint }),
-    HSP_MODE: s.hspMode, HSP_MOCK_URL: `http://127.0.0.1:${P.mock}/`, HSP_MCP_URL: env.HSP_MCP_URL || "https://mcp-qa.hashkeymerchant.com/", HSP_MERCHANT_NAME: env.HSP_MERCHANT_NAME || "ChainPe", ...(env.HSP_IP_FAMILY ? { HSP_IP_FAMILY: env.HSP_IP_FAMILY } : {}),
+    HSP_MODE: s.hspMode, HSP_MOCK_URL: `http://127.0.0.1:${P.mock}/`, HSP_MCP_URL: env.HSP_MCP_URL || "https://mcp-qa.hashkeymerchant.com/", HSP_MERCHANT_NAME: env.HSP_MERCHANT_NAME || "ChainPe", ...(env.HSP_IP_FAMILY ? { HSP_IP_FAMILY: env.HSP_IP_FAMILY } : {}), ...(env.HSP_EGRESS_PROXY ? { HSP_EGRESS_PROXY: env.HSP_EGRESS_PROXY } : {}),
     // ADR-012 C2: the canonical variant go-live reports must reach the Guardian (it reads only this file); C1: one explicit
     // snapshot-store path, read by ledger:cron (hspSnapshotFile())
     ...(env.HSP_CANONICAL ? { HSP_CANONICAL: env.HSP_CANONICAL } : {}), HSP_SNAPSHOT_FILE: hspSnapshotFile(),
@@ -187,7 +187,7 @@ export function sellerEnvFile(slug: string, envName: string, s: StackConfig): st
   writeEnvFile(file, {
     SELLER_KEY: roleKey(env, envName), HSK_RPC_URL: r.hsk[0], HSK_CHAIN_ID: HSK_TESTNET, IDENTITY_REGISTRY: c.IdentityRegistry?.address, MANDATE_REGISTRY: c.MandateRegistry?.address,
     RECEIPT_REGISTRY: c.ReceiptRegistry?.address, HSK_USDC: c.BridgedUSDC?.address, PAYMENT_RPC_URLS: `${BASE_SEPOLIA}=${r.base[0]}${r.sepolia[0] ? `,${ETH_SEPOLIA}=${r.sepolia[0]}` : ""}`,
-    HSP_MODE: s.hspMode, HSP_MOCK_URL: `http://127.0.0.1:${ports().mock}/`, HSP_MCP_URL: env.HSP_MCP_URL || "https://mcp-qa.hashkeymerchant.com/", HSP_MERCHANT_NAME: env.HSP_MERCHANT_NAME || "ChainPe", ...(env.HSP_IP_FAMILY ? { HSP_IP_FAMILY: env.HSP_IP_FAMILY } : {}),
+    HSP_MODE: s.hspMode, HSP_MOCK_URL: `http://127.0.0.1:${ports().mock}/`, HSP_MCP_URL: env.HSP_MCP_URL || "https://mcp-qa.hashkeymerchant.com/", HSP_MERCHANT_NAME: env.HSP_MERCHANT_NAME || "ChainPe", ...(env.HSP_IP_FAMILY ? { HSP_IP_FAMILY: env.HSP_IP_FAMILY } : {}), ...(env.HSP_EGRESS_PROXY ? { HSP_EGRESS_PROXY: env.HSP_EGRESS_PROXY } : {}),
     ...(env.HSP_CANONICAL ? { HSP_CANONICAL: env.HSP_CANONICAL } : {}),
     SELLER_RETRY_WAIT_MS: 60_000,
   }, `seller ${slug}`);

@@ -5,7 +5,7 @@
  */
 import { createPublicClient, http, type Hex } from "viem";
 import { RECEIPT_REGISTRY_ABI } from "@chainpe/core";
-import { emptyHskIndex, indexHsk, RpcPool, toReceipt, verifyReceipt } from "@chainpe/ledger";
+import { emptyHskIndex, indexHsk, RpcPool, toReceipt, verifyReceipt, verifyReceiptRetrying } from "@chainpe/ledger";
 import { buildLedgerNetwork } from "../../scripts/lib/ledger-net.js";
 import { check, main, recordAttack, setup, short, step, summary } from "./lib.js";
 
@@ -22,8 +22,9 @@ await main(title, async () => {
   const genuine = toReceipt(raw);
   const pays = new Map(net.paymentChains.map((p) => [p.chainId, new RpcPool(p.chainId, p.rpcs)]));
   const ctx = { hskChainId: net.hsk.chainId, receiptRegistry: net.hsk.receipts, mandateRegistry: net.hsk.mandates, identityRegistry: net.hsk.identity, hsk: new RpcPool(net.hsk.chainId, net.hsk.rpcs), payment: (id: number) => pays.get(id) };
-  const ok = await verifyReceipt(ctx, { receiptHash: anchor!.receiptHash, receipt: genuine, anchorTx: anchor!.anchorTx });
-  check(ok.ok, `genuine receipt verifies (${ok.steps.map((s) => `${s.n}:${s.status}`).join(" ")})`);
+  // a throttled public RPC makes a step "error" (UNVERIFIED), never "fail": only that case is retried (ADR-025)
+  const ok = await verifyReceiptRetrying(ctx, { receiptHash: anchor!.receiptHash, receipt: genuine, anchorTx: anchor!.anchorTx }, { onRetry: (i, v) => console.log(`  … transient RPC error (${v.steps.filter((s) => s.status === "error").map((s) => `${s.n}: ${s.detail.slice(0, 90)}`).join("; ")}) — retry ${i}/4`) });
+  check(ok.ok, `genuine receipt verifies (${ok.steps.map((s) => `${s.n}:${s.status}${s.status === "pass" ? "" : ` ${s.detail.slice(0, 120)}`}`).join(" ")})`);
   step("genuine receipt", `${short(anchor!.receiptHash)} — all 5 steps ${ok.steps.map((s) => s.status).join("/")}`);
   const bad1 = await verifyReceipt(ctx, { receiptHash: anchor!.receiptHash, receipt: { ...genuine, amount: genuine.amount + 1n }, anchorTx: anchor!.anchorTx });
   const bad2 = await verifyReceipt(ctx, { receiptHash: anchor!.receiptHash, receipt: { ...genuine, deliveryHash: `0x${"11".repeat(32)}` as Hex }, anchorTx: anchor!.anchorTx });

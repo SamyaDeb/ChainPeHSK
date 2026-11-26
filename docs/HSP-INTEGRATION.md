@@ -10,7 +10,7 @@ Everything here is sourced. Live tool schemas are saved in `reference/hsp-mcp-li
 | Health | `GET /health` → `{"status":"ok"}` (process is up; says nothing about your access) | [V] |
 | Credentials | None for us. "App Key and App Secret are centrally managed by the HSP server" | [V] |
 | Allowlist | Send the real public egress IP to HSP Ops and **wait for confirmation**; contact HSP again if the IP changes. Blocked = Cloudflare 403 "Sorry, you have been blocked" — **stop, do not retry** | [V] |
-| Our IPs | VPS `189.72.154.215`, IPv6 `2a02:4780:63:daeb::1`; home `223.185.33.100` (dynamic) | [V] |
+| Our IPs | VPS `189.72.154.215`, IPv6 `2a02:4780:63:daeb::1`; home `223.185.33.100` (dynamic; changed to `223.185.29.124` on 2026-11-26 → live HSP goes through the VPS, ADR-026) | [V] |
 | Channels | India-edition allowlist Google Form (see REFERENCES.md); Telegram @w3frances; dingyunpeng@hashkey.com; Seoul group `t.me/+o8jNDBE_cf44NWFl` | [V]/[T] |
 | Protocol version | `2025-06-18`; server advertises `tools.listChanged` | [T] fixture |
 | Client | `@modelcontextprotocol/sdk` `StreamableHTTPClientTransport`; match tool names by suffix (clients may prefix them) | [T] |

@@ -17,7 +17,9 @@ Each item says: what · why · how (command / link) · deadline · what it unblo
 Part B (mainnet) did **not** run: none of the Phase 7 gate lines exist and nothing is committed. Readiness report:
 docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/runbooks/mainnet-day.md (rewritten).
 
-- [ ] **(today, Nov 25) Commit everything + tag the freeze.** This blocks the mainnet gate and the rollback.
+- [x] **(today, Nov 25) Commit everything + tag the freeze.** Done: committed (main = origin/main); 2026-11-26
+  `freeze:check --onchain` OK (8 contracts, 7/7) and the **local** annotated tag `contracts-frozen-2026-11-30` on a4e0207
+  (not pushed: `git push origin contracts-frozen-2026-11-30` when you want it on GitHub).
   - How: `git add -A && git status` (no `.env*` except the two `.example`, no `.data/`, `packages/*/.data/`, `apps/web/dist/`,
     `.playwright-mcp/`, `*.bak-*`, `*.key`), then `git commit`. Then `npm run freeze:check -- --onchain` (OK, 7/7) and
     `git tag contracts-frozen-2026-11-30`.
@@ -72,6 +74,17 @@ docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/ru
 - [ ] **(by Nov 30) `MAINNET_OWNER: 0x…`** on its own line: a cold wallet you control. Contract ownership goes there.
 - [ ] **(Dec 1, morning) `MAINNET_DEPLOY: APPROVED`** on its own line, after the unlock commit (mainnet-day.md 08:00: the
   three commands, run by you on `phase7-mainnet`).
+- [x] **(2026-11-26) Your home IP changed** (`223.185.29.124`, allowlist has `223.185.33.100`). **Fixed via the VPS
+  (ADR-026):** live HSP now leaves from `189.72.154.215` through an SSH tunnel; `.env` has
+  `HSP_EGRESS_PROXY=socks5://127.0.0.1:1080` (+ `HSP_IP_FAMILY=4`). **Before any live HSP run: `npm run hsp:tunnel`** in
+  its own terminal (check: `scripts/hsp-tunnel.sh --check` → `189.72.154.215`). Tunnel down = gate closed = HSP mock.
+  Verified: gate OPEN through the tunnel, closed without it. Nothing changes on the VPS.
+- [ ] **🔴 NEW (2026-11-26): a keyed HSK mainnet RPC is now REQUIRED, not optional.** The fork rehearsal measured the
+  services' own read load at up to **23 req/s**; replaying that against `mainnet.hsk.xyz` gave 57 % HTTP 429 and then a
+  **temporary Cloudflare ban of the IP (error 1015)**. On Dec 1 that would stall the Guardian and, worse, the co-signer
+  (it reads the official RPC only, so it would refuse to sign). Get a keyed 177 RPC (any provider with chain 177), put it
+  in `.env` as `HSK_MAINNET_RPC_URL` (primary) and in the co-signer env as `COSIGNER_HSK_RPC_URL`; keep `mainnet.hsk.xyz`
+  as the fallback. ADR-025 O7.
 - [ ] **A second 177 RPC (optional):** `HSK_MAINNET_RPC_FALLBACK_URL` is now `https://hashkey.drpc.org` by default.
   Checked: chain 177 and the same block hash as the official RPC. Set a keyed one if you have it. The co-signer always
   uses the official RPC alone.
@@ -80,7 +93,7 @@ docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/ru
 
 
 ## Now (Nov 25–26)
-- [ ] **Commit everything** (nothing has been committed in six phases).
+- [x] **Commit everything** (done; see the Phase 7 item above).
   - How: `git add -A && git status`. No `.env*` (except the two `.example`), `.data/`, `packages/*/.data/`,
     `apps/web/dist/`, `.playwright-mcp/`, `*.bak-*`, `*.key`. Then `git commit`.
   - Deadline: today. Unblocks: the freeze tag and every review.
@@ -119,7 +132,7 @@ docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/ru
   answer, outside sellers settle through the HSP mock (labelled).
 
 ## Nov 30
-- [ ] **Commit + tag the freeze:** `git tag contracts-frozen-2026-11-30` (after the commit). First run
+- [x] **Commit + tag the freeze:** `git tag contracts-frozen-2026-11-30` (done 2026-11-26, local tag). First run
   `npm run freeze:check -- --onchain` and expect "OK — 8 contracts" and 7/7 testnet deployments.
 - [ ] **≥ 5 Bridged USDC on HSK mainnet** (`0x054ed45810DbBAb8B27668922D110669c9D88D0a`) on the direct-rail payer.
   - **Critical path:** the fork rehearsal found no holder in 60 000 blocks, so the token is thinly traded. Buy or bridge
@@ -157,11 +170,14 @@ ALLOWLIST: CONFIRMED 189.72.154.215, 223.185.33.100; merchant_name=ChainPe
 ## Ongoing / any time
 - [ ] **DKLs licence** (ADR-001): the Silence Laboratories *Non-Commercial* licence. Decide or ask
   info@silencelaboratories.com. If "no": `SIGNER_BACKEND=local` (detection-only claims).
+- [ ] **Make the GitHub repo public before submitting** (`SamyaDeb/ChainPeHSK` is PRIVATE today; the BUIDL text links it).
 - [ ] **DoraHacks BUIDL registration + the X account / domain** (judging Q13/Q17). The drafts are in `docs/submission/`;
   fill the ⟨…⟩ after Dec 1.
 - [ ] **In-person presenter decision** for Dec 5 (Seoul).
-- [ ] **Clean-ups:** `rm -rf .playwright-mcp`, the old `.env.bak-*` files once you trust `.env`, and the spike files
-  listed in History.
+- [ ] **Clean-ups:** the old `.env.bak-*` files once you trust `.env`, and the spike files listed in History
+  (`.playwright-mcp` is already gone). The spike shares are a throwaway key `0x452080E1…842b`, NOT the testnet payer —
+  checked 2026-11-26; Claude's delete was blocked by the permission classifier:
+  `rm -f spikes/mpc/.data/*.passphrase spikes/mpc/.data/*.share.enc.json spikes/mpc/.data/cosigner.signed.jsonl`.
 - [ ] **MetaMask for the demo:** HSK testnet (133, `https://testnet.hsk.xyz`) / mainnet (177).
 
 ## Notes / results (fill in)

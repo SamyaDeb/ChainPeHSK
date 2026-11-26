@@ -9,6 +9,8 @@ export const PLAYWRIGHT_SPECS = {
   phase6: "e2e/phase6.spec.ts",
   /** Part C1: clean browser profile against the testnet static build (run by scripts/clean-browser.ts) */
   clean: "e2e/clean-browser.spec.ts",
+  /** Phase 7 A4: the judge run against the mainnet-fork build (run by scripts/fork-mainnet.ts --services, ADR-025) */
+  fork: "e2e/fork.spec.ts",
 } as const;
 
 export type PlaywrightStage = keyof typeof PLAYWRIGHT_SPECS;

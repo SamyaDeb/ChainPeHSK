@@ -1,5 +1,5 @@
 /** HSP configuration from env (docs/ROADMAP.md §5). Switching mock ↔ live is configuration only. */
-import { parseIpFamily, type IpFamily } from "./family-fetch.js";
+import { parseEgressProxy, parseIpFamily, type EgressProxy, type IpFamily } from "./family-fetch.js";
 
 export type HspMode = "mock" | "live";
 
@@ -13,6 +13,8 @@ export interface HspConfig {
   merchantName: string;
   /** ADR-010 B18: pin every live HSP connection to IPv4 or IPv6 (`HSP_IP_FAMILY`); unset = the OS chooses. */
   ipFamily?: IpFamily;
+  /** ADR-026: send every live HSP call through this SOCKS5 proxy (`HSP_EGRESS_PROXY`, e.g. an ssh -D tunnel to the VPS). */
+  egressProxy?: EgressProxy;
 }
 
 export const DEFAULT_LIVE_URL = "https://mcp-qa.hashkeymerchant.com/";
@@ -29,5 +31,6 @@ export function loadHspConfig(env: Record<string, string | undefined> = process.
     mockUrl: env.HSP_MOCK_URL || DEFAULT_MOCK_URL,
     merchantName: env.HSP_MERCHANT_NAME || "ChainPe",
     ...(parseIpFamily(env.HSP_IP_FAMILY) ? { ipFamily: parseIpFamily(env.HSP_IP_FAMILY)! } : {}),
+    ...(parseEgressProxy(env.HSP_EGRESS_PROXY) ? { egressProxy: parseEgressProxy(env.HSP_EGRESS_PROXY)! } : {}),
   };
 }

@@ -55,7 +55,7 @@ await main(title, async () => {
 
   // the same 5-step verification + Card the /try page runs in the browser
   const { buildLedgerNetwork } = await import("../scripts/lib/ledger-net.js");
-  const { collectCard, emptyHskIndex, indexHsk, RpcPool, toReceipt, verifyReceipt } = await import("@chainpe/ledger");
+  const { collectCard, emptyHskIndex, indexHsk, RpcPool, toReceipt, verifyReceiptRetrying } = await import("@chainpe/ledger");
   const { RECEIPT_REGISTRY_ABI } = await import("@chainpe/core");
   const net = buildLedgerNetwork();
   const ix = await indexHsk(c.hsk, { mandates: net.hsk.mandates, receipts: net.hsk.receipts, index: emptyHskIndex(BigInt(net.hsk.fromBlock)) });
@@ -63,7 +63,7 @@ await main(title, async () => {
   const vctx = { hskChainId: net.hsk.chainId, receiptRegistry: net.hsk.receipts, mandateRegistry: net.hsk.mandates, identityRegistry: net.hsk.identity, hsk: new RpcPool(net.hsk.chainId, net.hsk.rpcs), payment: (id: number) => pools.get(id), expect: { guardians: net.guardians, tokens: net.paymentChains.map((p) => p.token) } };
   const rh = end.receiptHash as `0x${string}`;
   const [raw] = (await c.hsk.readContract({ address: net.hsk.receipts, abi: RECEIPT_REGISTRY_ABI, functionName: "getReceipt", args: [rh] })) as unknown as readonly [Record<string, unknown>];
-  const v = await verifyReceipt(vctx, { receiptHash: rh, receipt: toReceipt(raw), anchorTx: tx("anchorTx") as `0x${string}` });
+  const v = await verifyReceiptRetrying(vctx, { receiptHash: rh, receipt: toReceipt(raw), anchorTx: tx("anchorTx") as `0x${string}` });
   check(v.ok, `the sandbox receipt verifies (5 steps: ${v.steps.map((s) => `${s.n}:${s.status}`).join(" ")})`);
   const { card } = await collectCard({ client: c.hsk, net, ix, hsp: new Map(), verify: async () => v }, rh);
   check(card.label.includes("mock") === (label === "HSP mock"), `Card label "${card.label}" matches ${label}`);

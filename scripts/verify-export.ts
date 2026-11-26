@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createPublicClient, http, type Hex, type PublicClient } from "viem";
 import { RECEIPT_REGISTRY_ABI, sha256Hex } from "@chainpe/core";
-import { parseExportCsv, parseExportJson, RpcPool, toReceipt, verifyReceipt, type LedgerNetwork } from "@chainpe/ledger";
+import { parseExportCsv, parseExportJson, RpcPool, toReceipt, verifyReceiptRetrying, type LedgerNetwork } from "@chainpe/ledger";
 import { ROOT, rehearsal, mainnet } from "./lib/profile.js";
 
 const file = process.argv.slice(2).find((a) => /\.(json|csv)$/.test(a));
@@ -32,7 +32,7 @@ export async function verifyExportFile(path: string, net: LedgerNetwork): Promis
       if (!/^0x[0-9a-f]{64}$/.test(rh)) throw new Error("receiptHash is not 0x + 64 hex");
       const [raw, , disputed] = (await hsk.readContract({ address: net.hsk.receipts, abi: RECEIPT_REGISTRY_ABI, functionName: "getReceipt", args: [rh] })) as unknown as readonly [Record<string, unknown>, boolean, boolean, bigint];
       const receipt = toReceipt(raw);
-      const v = await verifyReceipt(ctx, { receiptHash: rh, receipt, anchorTx: String(r.anchorTx) as Hex });
+      const v = await verifyReceiptRetrying(ctx, { receiptHash: rh, receipt, anchorTx: String(r.anchorTx) as Hex }); // ADR-025: a 429 is not a failed row
       const diff: string[] = [];
       if (String(receipt.paymentTxHash).toLowerCase() !== String(r.paymentTx).toLowerCase()) diff.push("paymentTx");
       if (receipt.amount.toString() !== String(r.tokenRaw)) diff.push("tokenRaw");

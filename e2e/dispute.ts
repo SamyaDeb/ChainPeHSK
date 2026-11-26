@@ -19,7 +19,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { CHAINPE_TYPES, MANDATE_REGISTRY_ABI, RECEIPT_REGISTRY_ABI, receiptDomain } from "@chainpe/core";
 import { buildDisputeReason, offlinePlanner, planCheapestEligible, saveDisputeReason, type BuyerSdk, type SellerCandidate } from "@chainpe/buyer";
 import {
-  auditExport, parseExportCsv, collectCard, collectMandateExport, emptyHskIndex, indexHsk, paymentBackedScore, reputationInputs, RpcPool, summarizeHsp, toReceipt, verifyReceipt,
+  auditExport, parseExportCsv, collectCard, collectMandateExport, emptyHskIndex, indexHsk, paymentBackedScore, reputationInputs, RpcPool, summarizeHsp, toReceipt, verifyReceiptRetrying,
   type LedgerNetwork, type PaymentRow,
 } from "@chainpe/ledger";
 
@@ -153,7 +153,7 @@ async function flow(io: Io): Promise<void> {
   const verify = async (r: PaymentRow) => {
     if (!r.receiptHash || !r.anchorTx) return undefined;
     const [raw] = (await hsk.readContract({ address: net.hsk.receipts, abi: RECEIPT_REGISTRY_ABI, functionName: "getReceipt", args: [r.receiptHash] })) as unknown as readonly [Record<string, unknown>];
-    return verifyReceipt(vctx, { receiptHash: r.receiptHash, receipt: toReceipt(raw), anchorTx: r.anchorTx });
+    return verifyReceiptRetrying(vctx, { receiptHash: r.receiptHash, receipt: toReceipt(raw), anchorTx: r.anchorTx });
   };
   const ctx = { client: hsk, net, ix, hsp: summarizeHsp([]), verify };
   const { card, row } = await collectCard(ctx, receiptHash);

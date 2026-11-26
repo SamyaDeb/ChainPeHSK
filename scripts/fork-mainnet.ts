@@ -18,7 +18,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createServer } from "node:http";
 import { appendFileSync, copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createPublicClient, createWalletClient, encodeFunctionData, formatEther, getAddress, http, keccak256, parseEventLogs, stringToBytes, type Abi, type Address, type Hex, type PublicClient } from "viem";
+import { createPublicClient, createWalletClient, encodeFunctionData, fallback, formatEther, getAddress, http, keccak256, parseEventLogs, stringToBytes, type Abi, type Address, type Hex, type PublicClient } from "viem";
 import { generatePrivateKey, mnemonicToAccount, privateKeyToAccount } from "viem/accounts";
 import {
   buildTransferWithAuthorization, CHAINPE_TYPES, hashOpenMandate, idHash, IDENTITY_REGISTRY_ABI, mandateDomain, MANDATE_REGISTRY_ABI, MOCK_USDC_ABI, randomBytes32, receiptDomain, RECEIPT_REGISTRY_ABI, ZERO_HASH, type ClosedMandate, type OpenMandate, type Receipt,
@@ -27,8 +27,9 @@ import { assertMainnetForkRpc, TxSender } from "@chainpe/node-kit";
 import { anchorTx, hskChain, reserveTx, settleTx, sigParts } from "@chainpe/guardian";
 import { registerAgent, registrationFile, dataUri, signBind, signRegisterRequest, verifyRegisterRequest } from "@chainpe/seller";
 import { auditExport, collectMandateExport, emptyHskIndex, indexHsk, RpcPool, toReceipt, verifyReceipt, type LedgerNetwork } from "@chainpe/ledger";
-import { ENV_FILE, ROOT } from "./lib/profile.js";
+import { ENV_FILE, MAINNET_FALLBACK_RPC, ROOT } from "./lib/profile.js";
 import { parseEnvFile } from "./lib/envfile.js";
+import { playwrightArgs } from "./lib/playwright-specs.js";
 
 const MAINNET_RPC = process.env.HSK_MAINNET_RPC_URL_READONLY || "https://mainnet.hsk.xyz";
 const FORK_PORT = 8755;
@@ -111,9 +112,9 @@ function readProxy(port: number, upstream: string): Promise<void> {
   return new Promise((r) => server.listen(port, "127.0.0.1", () => r()));
 }
 
-function node(port: number, chainId: number, fork?: { url: string; block: bigint }): Promise<ChildProcess> {
+function node(port: number, chainId: number, fork?: { url: string; block: bigint }, o: { realChain?: boolean } = {}): Promise<ChildProcess> {
   const args = ["hardhat", "node", "--hostname", "127.0.0.1", "--port", String(port), ...(fork ? ["--fork", fork.url, "--fork-block-number", fork.block.toString()] : [])];
-  const p = spawn("npx", args, { cwd: join(ROOT, "contracts"), env: { PATH: process.env.PATH, HOME: process.env.HOME, HARDHAT_CHAIN_ID: String(chainId), CHAINPE_NO_DOTENV: "1" }, stdio: ["ignore", "pipe", "pipe"] });
+  const p = spawn("npx", args, { cwd: join(ROOT, "contracts"), env: { PATH: process.env.PATH, HOME: process.env.HOME, HARDHAT_CHAIN_ID: String(chainId), CHAINPE_NO_DOTENV: "1", ...(o.realChain ? { HARDHAT_REAL_CHAIN_SEMANTICS: "1" } : {}) }, stdio: ["ignore", "pipe", "pipe"] });
   procs.push(p);
   return new Promise((res, rej) => {
     const t = setTimeout(() => rej(new Error(`hardhat node ${port} not ready`)), 180_000);
@@ -431,7 +432,7 @@ async function main(): Promise<void> {
  *     written on the fork only → sandbox mandate → testnet:up with the co-signer on a NON-loopback address over mTLS (the
  *     Guardian's ADR-007 D7 gate is then checked for real: a loopback co-signer on 177 is refused) → evidence:batch
  *     (minimum tier, scaled, --hsp-mock smoke — the Dec 1 shape) → ledger:cron → verify-export --latest → web build
- *     (fork data, /try → the sandbox) → Playwright phase6.spec (/try + /proof) → the 429 re-check (the measured read rate
+ *     (fork data, /try → the sandbox) → Playwright fork.spec (/try → Card verified in the browser + /proof) → the 429 re-check (the measured read rate
  *     replayed, READ-ONLY, against the public 177 RPC) → the guard proof (no role address has a nonce on the real 177).
  * Output: docs/evidence/mainnet-fork-services.md (+ .data/mainnet-fork-services/report.json).
  */
@@ -465,12 +466,16 @@ async function services(): Promise<void> {
   log.splice(-2);
 
   // ---------------------------------------------------------------- the fork + the counting proxy
-  const mainnetPub = createPublicClient({ transport: http(MAINNET_RPC, { timeout: 20_000 }) }) as PublicClient;
+  // ADR-025 O7: the 429 re-check below can get THIS IP rate-limited by mainnet.hsk.xyz (Cloudflare 1015); the read-only
+  // checks (chain id, fork block, the final guard proof) fail over to the second 177 RPC instead of failing the run
+  const mainnetPub = createPublicClient({ transport: fallback([http(MAINNET_RPC, { timeout: 20_000 }), http(process.env.HSK_MAINNET_RPC_FALLBACK_URL || MAINNET_FALLBACK_RPC, { timeout: 20_000 })]) }) as PublicClient;
   if ((await mainnetPub.getChainId()) !== 177) throw new Error(`${MAINNET_RPC} is not chain 177`);
   const forkBlock = (await mainnetPub.getBlockNumber()) - 32n;
   const upstream = upstreamStats;
   await readProxy(8757, MAINNET_RPC);
-  await node(8655, 177, { url: "http://127.0.0.1:8757", block: forkBlock });
+  // the services send real txs (A2's deliberately reverting reserve): mine reverts like a real chain, as the rehearsal
+  // nodes do (HARDHAT_REAL_CHAIN_SEMANTICS) — otherwise eth_sendRawTransaction throws and the Guardian retries (ADR-025 O5)
+  await node(8655, 177, { url: "http://127.0.0.1:8757", block: forkBlock }, { realChain: true });
   const reads = await countingProxy(8645, "http://127.0.0.1:8655");
   const guard = await assertMainnetForkRpc("http://127.0.0.1:8645");
   say(`fork of 177 at block ${forkBlock} (via the counting proxy :8645 → fork :8655 → read-only upstream proxy) · fork guard OK (${guard.forkBlockNumber})`);
@@ -512,7 +517,7 @@ async function services(): Promise<void> {
   await step("ledger:cron (cards, exports, snapshots)", tsx, ["scripts/ledger-cron.ts"]);
   await step("verify-export --latest (every published row, 5 steps)", tsx, ["scripts/verify-export.ts", "--latest", "--network", "rehearsal"]);
   await step("web build (the fork's network.json, /try → the sandbox) + secret scan", tsx, ["scripts/web-build.ts", "--network", "rehearsal"]);
-  await step("Playwright phase6.spec (/try from a clean context → Card, /proof row)", "npx", ["playwright", "test", "e2e/phase6.spec.ts"], { cwd: join(ROOT, "apps/web"), allowFail: true });
+  await step("Playwright fork.spec (/try from a clean context → Card verified in the browser, /proof row)", "npx", playwrightArgs("fork"), { cwd: join(ROOT, "apps/web"), allowFail: true });
 
   // ---------------------------------------------------------------- the 429 re-check: the services' measured read rate, replayed READ-ONLY
   const window = (Date.now() - reads.since) / 1000;
@@ -572,6 +577,17 @@ async function services(): Promise<void> {
 function countingProxy(port: number, target: string): Promise<{ total: number; since: number; perMinute: Map<number, number>; methods: Map<string, number> }> {
   const st = { total: 0, since: Date.now(), perMinute: new Map<number, number>(), methods: new Map<string, number>() };
   const server = createServer((req, res) => {
+    // the /try + /proof page (vite preview :4174) reads the chain from the BROWSER through this proxy: answer the CORS
+    // preflight and allow the origin, as the Hardhat node behind it does. Without this every browser read fails and the
+    // Card says "no public RPC reachable" (ADR-025). Loopback-only listener in front of a local fork: `*` exposes nothing.
+    res.setHeader("access-control-allow-origin", "*");
+    res.setHeader("access-control-allow-headers", "content-type");
+    res.setHeader("access-control-allow-methods", "POST, OPTIONS");
+    if (req.method === "OPTIONS") {
+      res.statusCode = 204;
+      res.end();
+      return;
+    }
     let body = "";
     req.on("data", (c) => (body += c));
     req.on("end", async () => {

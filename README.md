@@ -5,7 +5,8 @@ Your agent hires other agents under a budget you signed once. The payer key cann
 
 Built for the **HSK Chain Horizon Hackathon · Seoul — Track 2: Agent Payments & A2A Settlement** (deadline Dec 3, 2026, 13:00 KST).
 
-> Status (Nov 24): **Phase 0 (MPC spike) GO** and **Phase 1 (foundation + HSP mock) built** — see [docs/PROGRESS.md](./docs/PROGRESS.md), [docs/decisions/](./docs/decisions) and [docs/MANUAL-TASKS.md](./docs/MANUAL-TASKS.md). All design documents are in [`docs/`](./docs).
+> Status (Nov 26): **Phases 0–6 done**, contracts **frozen** (tag `contracts-frozen-2026-11-30`), **live HSP payments on
+> HSP QA** (first payment-safe payment Nov 25, ADR-024). Next: the HSK mainnet deploy and the final evidence batch (Dec 1). See [docs/PROGRESS.md](./docs/PROGRESS.md), [docs/decisions/](./docs/decisions) and [docs/MANUAL-TASKS.md](./docs/MANUAL-TASKS.md). All design documents are in [`docs/`](./docs).
 > Plan: Phase 0 MPC spike Nov 24 · local build Nov 25–26 · HSK testnet + live HSP from Nov 27 · code freeze Nov 30 · **HSK mainnet deploy + final evidence batch Dec 1** · submit Dec 2. See [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 ## Judge quickstart (2 minutes, no wallet)
@@ -71,7 +72,7 @@ npm run rehearsal:all         # the whole pipeline above on local chains that im
 ```
 
 On testnet the co-signer runs as a separate **local** process: both MPC shares are on one machine, so this is **not
-2-of-2 security** (ADR-007 D7); mainnet refuses that setup. HSP payments are **HSP mock** until the allowlist gate opens.
+2-of-2 security** (ADR-007 D7); mainnet refuses that setup. HSP payments are **HSP mock** unless the allowlist gate is open (it is open since Nov 25 for our IPv4 egress; ADR-024).
 
 ## Develop (Phases 1–2)
 

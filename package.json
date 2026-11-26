@@ -74,7 +74,8 @@
     "fork:mainnet": "npm run build --silent && tsx scripts/fork-mainnet.ts",
     "clean-browser": "npm run build --silent && tsx scripts/clean-browser.ts",
     "e2e:mainnet": "npm run build --silent && tsx scripts/e2e-mainnet.ts",
-    "evidence:batch": "npm run build --silent && tsx scripts/evidence-batch.ts"
+    "evidence:batch": "npm run build --silent && tsx scripts/evidence-batch.ts",
+    "hsp:tunnel": "bash scripts/hsp-tunnel.sh"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

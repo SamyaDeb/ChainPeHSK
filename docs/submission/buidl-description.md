@@ -3,7 +3,10 @@
 
 ## The problem
 AI agents can now pay. Nobody can yet answer four questions about an agent's payment: **Who allowed it? Did the seller
-deserve it? What was delivered? Who is liable?** In Korea this is not theoretical: <⟨SAGE / FSC context, 1–2 lines⟩>.
+deserve it? What was delivered? Who is liable?** This is not theoretical: in September 2026 KakaoPay tested AI agents paying API and data sellers in stablecoin, and Korea's
+Electronic Financial Transactions Act still assumes a human starts every payment. In Hong Kong, HKMA's Project SAGE (Nov 2026)
+asks how to verify an agent's identity and delegated authority ("Know Your Agent"), and who is liable. **The rails exist. The
+accountability doesn't.**
 
 ## What ChainPe does
 Every payment an agent makes through HSP:
@@ -11,7 +14,7 @@ Every payment an agent makes through HSP:
    threshold);
 2. is **co-signed only if that reservation exists**. The payer key is a 2-of-2 MPC key (DKLs23), so a compromised agent
    or Guardian cannot pay anyone else. This is **Prevention mode**, not just detection;
-3. settles through **HSP** (all 8 MCP tools, `payment-safe`, `attribution_verified`, merchant `⟨merchant_name⟩`);
+3. settles through **HSP** (all 8 MCP tools, `payment-safe`, `attribution_verified`, merchant `ChainPe`);
 4. ends in a **receipt anchored on HSK** with the seller's signed delivery hash, and an **Accountability Card** with a
    liability line;
 5. is **re-verified by anyone in the browser** in 5 steps from public RPCs, on `/proof`.
@@ -42,7 +45,9 @@ Contracts are frozen (`contracts/FROZEN.json`): the deployed runtime equals the 
 
 ## Honest scope
 - HSP payments settle on Base / Eth Sepolia via **HSP QA**. Contracts, identity, reservations, receipts and a direct rail
-  are on HSK mainnet. ⟨If the allowlist did not arrive: "HSP rows are labelled HSP mock and not counted."⟩
+  are on HSK mainnet. HSP QA access is live for our egress IPs (first live payment-safe payment on Nov 25, golden
+  `cart_hash` / `payment_hash` matched). Any row made through our local HSP mock (development, tests) is labelled
+  "HSP mock" and never counted.
 - The Guardian and the co-signer are both run by us (separate services and key shares). Roadmap: a TEE or an independent
   operator.
 - AP2-aligned (EIP-712 profile), not SD-JWT-conformant.
@@ -51,7 +56,15 @@ Contracts are frozen (`contracts/FROZEN.json`): the deployed runtime equals the 
   ran⟩.
 
 ## Built during the hackathon vs reused
-⟨list: reused pieces per docs/REUSE-MAP.md (seller proxy shape, SDK shape) — everything else built Nov 2026⟩
+Everything in this repo was written Nov 24 – Dec 2, 2026 as a new standalone project. Earlier ChainPe work (Avalanche and
+Arbitrum x402 editions) was used only as a reference, copied and adapted (docs/REUSE-MAP.md):
+- **Patterns adapted:** network/token config model, ERC-8004 registration-file loader, the seller reverse-proxy and CLI
+  command shape, the buyer agent/planner structure, amount-weighted reputation scoring, receipt-verification reason codes,
+  the UUPS deploy pattern, web UI primitives.
+- **New for this hackathon:** the HSP MCP adapter + mock, the Guardian state machine and both rails, MandateRegistry +
+  ReceiptRegistry (with disputes), ERC-8004 v2.0.0 refresh, the 2-of-2 MPC co-signer (Prevention mode), the ledger
+  (reconciliation, rogue alarm, 5-step browser verification), `/proof`, `/try`, attacks A1–A5, the Accountability Card,
+  the audit export, the open registry, the Claude Desktop MCP server, A2A, the OKX signer backend.
 
 ## Links
-Repo ⟨…⟩ · `/proof` ⟨…⟩ · `/try` ⟨…⟩ · demo video ⟨…⟩ · teaser ⟨…⟩ · X ⟨…⟩ · roadmap: the landing page
+Repo https://github.com/SamyaDeb/ChainPeHSK (make it public before submitting) · `/proof` ⟨…⟩ · `/try` ⟨…⟩ · demo video ⟨…⟩ · teaser ⟨…⟩ · X ⟨…⟩ · roadmap: the landing page
