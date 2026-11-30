@@ -13,6 +13,25 @@ without the backticks):
 
 Each item says: what · why · how (command / link) · deadline · what it unblocks.
 
+Owner approvals (2026-11-30, given in chat for the Phase 7 mainnet deploy session):
+
+MAINNET_SMOKE: APPROVED
+MAINNET_DEPLOY: APPROVED
+MAINNET_OWNER: 0x34557D84775E5bb74ce92450eBe8ac6E104506c6
+
+## ✅ After the mainnet deploy (2026-11-30) — what is next, in order
+Done: smoke, unlock (`fe87b65`), deploy + owner = cold wallet, sellers 0 and 1. Evidence: docs/evidence/mainnet-deploy.md.
+Left on 177: smoke 0.140 · deployer 0.663 · writer 12.88 · principal 2.18 · agent 0.77.
+- [ ] **Top up the deployer ≈ 1.3 HSK**, then `CHAINPE_NETWORK=mainnet SELLER_BASE_URL=https://sellers.chainpe.tech npm run register:testnet`
+  (resumes sanctions-screen on agentId 2: setAgentURI ≈ 0.45 + setAgentWallet ≈ 0.03; the rest covers the outside seller 0.23).
+  The sender needs ≈ 1.15 HSK *available* (gas limit × 1000 gwei max fee) even though it spends ≈ 0.45.
+- [ ] **Finish source verification** when Blockscout stops rate-limiting: `CHAINPE_NETWORK=mainnet npm run verify:testnet`
+  (no gas; idempotent). Status per contract: docs/evidence/mainnet-deploy.md.
+- [ ] **DNS:** A record `sellers` → the VPS (`189.72.154.215`) in Hostinger for `chainpe.tech`, before the VPS session.
+- [ ] Later sessions: co-signer second host + production keygen → new mainnet MPC payer → USDC.e ≥ 5 + Base/Eth Sepolia
+  test USDC · keyed 177 RPC · VPS deploy + domains + Turnstile · mandates, lean evidence batch, HSP live sessions, /try,
+  OKX (docs/OKX-PLAN-2026-11-30.md) · gaps G1–G12 (branch claude/nice-ellis-233b9e, merge is yours).
+
 ## 💰 Mainnet funding sheet: the `lean` tier, ≤ 24 HSK in all (ADR-027, 2026-11-30)
 Use this instead of the 46.6 HSK figures below.
 - Each address is derived from the matching key in `.env`, and the same keys are used on mainnet.
@@ -25,9 +44,9 @@ Use this instead of the 46.6 HSK figures below.
 | 1 | smoke (`MAINNET_SMOKE_KEY`) | `0x272f1E7d8D0e65062C72a1D61CaA2bd0B6eAf5C4` | **0.20 HSK** | `npm run mainnet:smoke` (**do this first, Nov 30**) |
 | 2 | deployer (`DEPLOYER_PRIVATE_KEY`) | `0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9` | **7.94 HSK** | deploy 6.12 · 3 sellers 1.42 · 1 outside seller 0.23 |
 | 3 | Guardian HSK writer (`GUARDIAN_HSK_WRITER_KEY`) | `0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF` | **12.88 HSK** | every reserve / settle / anchor: 8 direct + 10 HSP + refusals + A2 + 3 public `/try`, plus about 1.7 margin |
-| 4 | principal (`PRINCIPAL_KEY`) | `0x476410BeD24520F0649530204E9B6f6B9c34bee0` | **2.01 HSK** | 7 mandates (incl. the `/try` sandbox) + A1–A3 + refusals |
+| 4 | principal (`PRINCIPAL_KEY`) | `0x476410BeD24520F0649530204E9B6f6B9c34bee0` | **2.18 HSK** (sent; sheet said 2.01, +0.17 for OKX) | 7 mandates (incl. the `/try` sandbox) + A1–A3 + refusals |
 | 5 | agent (`AGENT_KEY`) | `0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1` | **0.77 HSK** | 6 reviews, 1 dispute, A5 |
-| | **Total** | | **23.80 HSK** | expected spend 21.6; the rest is margin and stays in the wallets |
+| | **Total** | | **23.97 HSK** (as sent) | expected spend 21.6; the rest is margin and stays in the wallets |
 
 Not HSK, but needed for the same plan:
 - **Bridged USDC (USDC.e) on 177: ≥ 5** to the direct-rail payer. Under topology (b) that is the **new mainnet MPC
@@ -110,8 +129,8 @@ docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/ru
   - plus the smoke key 0.2.
   - Total ≈ 46.6 HSK, under the unlock patch's 50 HSK session cap. With HSP still mock, 31.5 is enough.
   - `EVIDENCE_TIER=target` needs 59.6 HSK, above the cap. That means a second session ledger, which is your decision.
-- [ ] **(by Nov 30) `MAINNET_OWNER: 0x…`** on its own line: a cold wallet you control. Contract ownership goes there.
-- [ ] **(Dec 1, morning) `MAINNET_DEPLOY: APPROVED`** on its own line, after the unlock commit (mainnet-day.md 08:00: the
+- [x] **(by Nov 30) `MAINNET_OWNER: 0x…`** (done 2026-11-30: `0x34557D84775E5bb74ce92450eBe8ac6E104506c6`, owns both proxies) on its own line: a cold wallet you control. Contract ownership goes there.
+- [x] **(Dec 1, morning) `MAINNET_DEPLOY: APPROVED`** (done 2026-11-30: unlock `fe87b65`, contracts deployed, docs/evidence/mainnet-deploy.md) on its own line, after the unlock commit (mainnet-day.md 08:00: the
   three commands, run by you on `phase7-mainnet`).
 - [x] **(2026-11-26) Your home IP changed** (`223.185.29.124`, allowlist has `223.185.33.100`). **Fixed via the VPS
   (ADR-026):** live HSP now leaves from `189.72.154.215` through an SSH tunnel; `.env` has

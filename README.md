@@ -5,9 +5,22 @@ Your agent hires other agents under a budget you signed once. The payer key cann
 
 Built for the **HSK Chain Horizon Hackathon · Seoul — Track 2: Agent Payments & A2A Settlement** (deadline Dec 3, 2026, 13:00 KST).
 
-> Status (Nov 26): **Phases 0–6 done**, contracts **frozen** (tag `contracts-frozen-2026-11-30`), **live HSP payments on
+> Status (Nov 30): **contracts live on HSK mainnet** (above). Nov 26: **Phases 0–6 done**, contracts **frozen** (tag `contracts-frozen-2026-11-30`), **live HSP payments on
 > HSP QA** (first payment-safe payment Nov 25, ADR-024). Next: the HSK mainnet deploy and the final evidence batch (Dec 1). See [docs/PROGRESS.md](./docs/PROGRESS.md), [docs/decisions/](./docs/decisions) and [docs/MANUAL-TASKS.md](./docs/MANUAL-TASKS.md). All design documents are in [`docs/`](./docs).
 > Plan: Phase 0 MPC spike Nov 24 · local build Nov 25–26 · HSK testnet + live HSP from Nov 27 · code freeze Nov 30 · **HSK mainnet deploy + final evidence batch Dec 1** · submit Dec 2. See [docs/ROADMAP.md](./docs/ROADMAP.md).
+
+## Live on HSK mainnet (chain 177, deployed 2026-11-30)
+
+| Contract | Address |
+|---|---|
+| IdentityRegistry (ERC-8004) | [`0xC4893c235699E8Eb071972fC21DEba81131c2783`](https://hsk.blockscout.com/address/0xC4893c235699E8Eb071972fC21DEba81131c2783) |
+| ReputationRegistry (ERC-8004) | [`0xC025cf92b31Dd7a313F269a4f711d6baE54663b6`](https://hsk.blockscout.com/address/0xC025cf92b31Dd7a313F269a4f711d6baE54663b6) |
+| MandateRegistry | [`0x84120F91F829A8328ace664D0dB0a4093e21849f`](https://hsk.blockscout.com/address/0x84120F91F829A8328ace664D0dB0a4093e21849f) |
+| ReceiptRegistry | [`0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0`](https://hsk.blockscout.com/address/0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0) |
+
+The frozen contracts (`contracts-frozen-2026-11-30`, runtime bytecode matches `FROZEN.json` on-chain). Both ERC-8004 proxies
+are owned by a cold wallet. Seller agents 0 and 1 are registered; 2 is pending. No mainnet payments have run yet.
+Every address, tx and HSK spent: [docs/evidence/mainnet-deploy.md](./docs/evidence/mainnet-deploy.md).
 
 ## Judge quickstart (2 minutes, no wallet)
 1. Open **⟨url⟩/try** → pick a task → solve the captcha → **Hire**. Watch the timeline. Every step has an explorer link:

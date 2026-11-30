@@ -2,6 +2,24 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Phase 7: HSK mainnet deploy (2026-11-30, interactive session) — DONE except sanctions-screen + some verification (branch phase7-mainnet, not pushed)
+- **Gates:** `MAINNET_SMOKE: APPROVED`, `MAINNET_DEPLOY: APPROVED`, `MAINNET_OWNER: 0x34557D84775E5bb74ce92450eBe8ac6E104506c6`
+  (cold wallet, given in chat; not any `.env` key). Role balances re-checked first: all 5 matched their `.env` keys and the sheet.
+- **Smoke:** SmokeTest `0x07172c850cC15110D6c64FD2a7B082AbDB9004E4`, verified, 0.060 HSK (docs/evidence/mainnet-smoke.md).
+- **Unlock committed** (`fe87b65`): 177 in both allowlist twins, 50 HSK cap. Five tests that asserted the *pre*-unlock state
+  (unlock-patch ×2, smoke-guard ×2, contracts Guard ×1) now assert the unlocked state (owner OK'd). Vitest 96/96, contracts 113.
+- **Preflight (mainnet, lean):** GO deploy + the 4 HSK roles. NO-GO as expected: MPC payer (no production keygen), co-signer,
+  Eth Sepolia gas, live HSP gate (tunnel down). Lean budget 23.58 HSK with headroom.
+- **Deploy:** IdentityRegistry `0xC4893c…2783`, ReputationRegistry `0xC025cf…63b6`, MandateRegistry `0x84120F…849f`,
+  ReceiptRegistry `0xeF5736…15D0`; both proxies' `owner()` = cold wallet (read on-chain); verify-deployment 23/23;
+  `freeze check --onchain mainnet` OK 6/6. Deployer spent 6.16 HSK.
+- **Sellers** (`https://sellers.chainpe.tech/<slug>`, not served yet): agentId 0 kr-market-data, 1 translate-en-kr complete;
+  **2 sanctions-screen partial** — setAgentURI refused by the RPC (upfront gas×maxFee ≈ 1.15 HSK > 0.663 balance; real cost
+  ≈ 0.45). agentId 2 recorded in the manifest so a re-run resumes. Owner chose to skip for now. Sellers cost ≈ 0.54 HSK each
+  (sheet assumed 0.47).
+- **Verification:** Blockscout rate-limited this IP (HTTP 429). See docs/evidence/mainnet-deploy.md for which are verified.
+- **Next sessions:** see MANUAL-TASKS "After the mainnet deploy".
+
 ## Phase 7 open items closed (2026-11-26, interactive session) — DONE (ADR-025; not committed)
 - **Final `npm run regress`: ALL 8 STAGES GREEN** (17 m 25 s): contracts 113 · Vitest 460 · e2e:all · rehearsal:all ·
   e2e:phase4/5/6 (Playwright 5 / 5 / 3; judge run 16.5 s). `regress.test.ts` 6/6 (was 2 red).
