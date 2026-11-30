@@ -1,5 +1,5 @@
 {
-  "source": "measured by evidence:batch on rehearsal (2026-11-24) + ADR-017 fork (deploy, sellers)",
+  "source": "measured by evidence:batch on rehearsal (2026-11-24) + ADR-017 fork (deploy, sellers) · setup mandate:m-outside = mandate:m-base (the same MandateRegistry.register call and struct; not measured separately, ADR-027) · perUnit outside = hsp (an HSP-rail payment to an outside seller: the same reserve/settle/anchor txs, ADR-027)",
   "perUnit": {
     "hsp": {
       "guardianHskWriter": 936820
@@ -45,6 +45,9 @@
     },
     "script:try": {
       "guardianHskWriter": 935237
+    },
+    "outside": {
+      "guardianHskWriter": 936820
     }
   },
   "setup": {
@@ -74,6 +77,9 @@
     },
     "mandate:m-direct-approval": {
       "principal": 334031
+    },
+    "mandate:m-outside": {
+      "principal": 334055
     }
   }
 }

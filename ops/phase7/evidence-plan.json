@@ -43,6 +43,21 @@
       "about": "HSK short — REPORTED AS BELOW ROADMAP §4",
       "drops": "5 of the 11 direct payments (11 → 6), 6 of the 9 reviews (≥ 1 per seller kept), the cancel, the /try headroom and the live-HSP reserve",
       "judgeTryHeadroom": 0
+    },
+    "lean": {
+      "about": "ADR-027: the whole funding ≤ 24 HSK incl. the 0.2 smoke. Every §4 CATEGORY stays (HSP on 2 networks, direct rail, approval on both rails, HSP cancel/release, dispute, 2 reviews per seller, A1–A5, refusals, rogue, outside seller, /try); volume is cut. 10 live HSP = exactly one LiveGuard session. The 3 /try runs are the PUBLIC judge runs (budgeted via judgeTryHeadroom, not batch units)",
+      "judgeTryHeadroom": 3,
+      "headroom": {
+        "all": 1.15,
+        "deployer": 1.02
+      },
+      "drops": "HSP 20 → 10, direct 11 → 8, reviews 3 → 2 per seller, the 3 batch API /try units (the public judge runs count instead), the deployer's redeploy reserve (the Nov 30 smoke test proves deploy + verify on 177)",
+      "requirements": {
+        "hspPayments": 10,
+        "directPayments": 8,
+        "reviewsPerSeller": 2,
+        "tryRuns": 0
+      }
     }
   },
   "mandates": [
@@ -110,12 +125,14 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       },
       "reviews": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       },
       "gate": true,
       "about": "first payment, direct rail: verify 5/5 in the browser before the batch"
@@ -128,7 +145,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       },
       "gate": true,
       "about": "first HSP-rail payment on Base Sepolia (labelled HSP mock unless live; never counted as HSP when mock)"
@@ -141,7 +159,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       },
       "gate": true,
       "about": "first HSP-rail payment on Eth Sepolia (labelled HSP mock unless live)"
@@ -158,7 +177,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       },
       "about": "NO_RESERVATION, AMOUNT (then released, never signed), PRINCIPAL"
     },
@@ -172,7 +192,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       }
     },
     {
@@ -185,7 +206,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       },
       "about": "a real mined, reverted reserve (OverBudget)"
     },
@@ -199,7 +221,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       }
     },
     {
@@ -212,7 +235,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       }
     },
     {
@@ -225,7 +249,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       }
     },
     {
@@ -238,7 +263,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       },
       "about": "single-key transfer of <= 0.05 test-USDC on Base Sepolia; its missing reservation is checked against the HSK chain"
     },
@@ -250,12 +276,14 @@
       "count": {
         "minimum": 3,
         "target": 3,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 2
       },
       "reviews": {
         "minimum": 3,
         "target": 3,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 2
       }
     },
     {
@@ -266,12 +294,14 @@
       "count": {
         "minimum": 2,
         "target": 2,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       },
       "reviews": {
         "minimum": 2,
         "target": 2,
-        "reduced": 0
+        "reduced": 0,
+        "lean": 1
       }
     },
     {
@@ -282,12 +312,14 @@
       "count": {
         "minimum": 3,
         "target": 3,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 2
       },
       "reviews": {
         "minimum": 3,
         "target": 3,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 2
       }
     },
     {
@@ -299,7 +331,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       },
       "about": "above the approval threshold: the principal signs the Approval (the mandate page's flow)"
     },
@@ -312,7 +345,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       }
     },
     {
@@ -323,7 +357,8 @@
       "count": {
         "minimum": 4,
         "target": 4,
-        "reduced": 0
+        "reduced": 0,
+        "lean": 1
       }
     },
     {
@@ -334,7 +369,8 @@
       "count": {
         "minimum": 4,
         "target": 4,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       }
     },
     {
@@ -345,7 +381,8 @@
       "count": {
         "minimum": 3,
         "target": 3,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 2
       }
     },
     {
@@ -357,7 +394,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       }
     },
     {
@@ -369,7 +407,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 0
+        "reduced": 0,
+        "lean": 1
       },
       "about": "the 30043 path: first attempt rejected, its authorization cancelled on-chain (co-signed), the reservation released, the retry pays (HSP mock fault injection; skipped when live)"
     },
@@ -381,7 +420,8 @@
       "count": {
         "minimum": 4,
         "target": 4,
-        "reduced": 1
+        "reduced": 1,
+        "lean": 1
       },
       "about": "Eth Sepolia charges the payer the network fee (HSP field notes; the mock's 0.01 USD): only the 0.50 seller fits the Guardian's unchanged 3% fee cap there (ADR-021 F3)"
     },
@@ -392,7 +432,8 @@
       "count": {
         "minimum": 1,
         "target": 1,
-        "reduced": 0
+        "reduced": 0,
+        "lean": 1
       },
       "fallbackItem": "hsp-base-kr",
       "about": "a bound outside seller (not ours, never the self-test seller); none bound → skipped and one extra hsp-base-kr payment keeps the 20"
@@ -407,7 +448,8 @@
       "count": {
         "minimum": 3,
         "target": 3,
-        "reduced": 3
+        "reduced": 3,
+        "lean": 0
       },
       "about": "API /try runs through the real sandbox; ROADMAP §4's 3 clean-browser runs on the PUBLISHED site are Part B step 7"
     }

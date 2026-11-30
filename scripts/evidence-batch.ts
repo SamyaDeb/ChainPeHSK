@@ -1,5 +1,5 @@
 /**
- * `npm run evidence:batch -- [--tier minimum|target|reduced] [--scale 0.25] [--dry-run] [--budget] [--only <item>]
+ * `npm run evidence:batch -- [--tier minimum|target|reduced|lean] [--scale 0.25] [--dry-run] [--budget] [--only <item>]
  *                            [--hsp-mock all|smoke|none] [--write-gas-table] [--base-fee-gwei 500]`
  *
  * Phase 7 A2 — the FINAL EVIDENCE BATCH (ROADMAP §4) on the running stack (`testnet:up`; rehearsal, testnet or, after the
@@ -33,7 +33,7 @@ import { saveDisputeReason } from "@chainpe/buyer";
 import { LiveGuard } from "@chainpe/hsp";
 import { ROOT, BASE_SEPOLIA, ETH_SEPOLIA, HSK_TESTNET, ROLES, loadEnv, mainnet, rehearsal, roleAddress, roleKey } from "./lib/profile.js";
 import { mpcAddress, paths, profileName } from "./lib/stack.js";
-import { budget, countEvidence, expandPlan, latestByUnit, measureGas, requirementGaps, TIERS, validatePlan, costKey, type GasTable, type JournalRow, type JournalTx, type Label, type Plan, type PlanMandate, type Tier, type Unit } from "./lib/evidence-plan.js";
+import { budget, headroomOf, tierRequirements, countEvidence, expandPlan, latestByUnit, measureGas, requirementGaps, TIERS, validatePlan, costKey, type GasTable, type JournalRow, type JournalTx, type Label, type Plan, type PlanMandate, type Tier, type Unit } from "./lib/evidence-plan.js";
 
 const arg = (k: string) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : undefined);
 const PLAN_FILE = arg("--plan") ?? join(ROOT, "ops/phase7/evidence-plan.json");
@@ -112,7 +112,9 @@ const unitKeyOf = (r: JournalRow): string | undefined => {
 };
 function setupKeys(units: Unit[]): string[] {
   const ms = new Set(units.map((u) => u.item.mandate).filter((x): x is string => !!x));
-  return ["deploy", "sellers", "sandboxMandate", ...[...ms].map((m) => `mandate:${m}`)];
+  // ADR-027: an outside unit also needs the outside seller's registration (our gas, the deployer)
+  const outside = units.some((u) => u.item.kind === "outside") ? ["outsideSeller"] : [];
+  return ["deploy", "sellers", "sandboxMandate", ...outside, ...[...ms].map((m) => `mandate:${m}`)];
 }
 function filterUnits(units: Unit[], hspMode: "mock" | "live"): Unit[] {
   return units.filter((u) => (!ONLY || u.item.id === ONLY) && !(hspMode === "mock" && (u.item.kind === "hsp" || u.item.kind === "outside") && (HSP_MOCK === "none" || (HSP_MOCK === "smoke" && !u.item.gate))));
@@ -122,7 +124,8 @@ function printBudget(units: Unit[], baseFeeGwei: bigint): void {
   const gas = JSON.parse(readFileSync(GAS_FILE, "utf8")) as GasTable;
   const b = budget({ plan, tier: TIER, units, gas, baseFeeWei: baseFeeGwei * 10n ** 9n, setupKeys: setupKeys(units) });
   console.log(`\nHSK budget — tier ${TIER}${SCALE < 1 ? ` × scale ${SCALE}` : ""}, ${units.length} units, base fee ${baseFeeGwei} gwei (gas: ${gas.source})`);
-  console.log("  role                  gas          HSK      with headroom (×1.5; deployer ×2)");
+  const h = headroomOf(plan, TIER);
+  console.log(`  role                  gas          HSK      with headroom (×${h.all}; deployer ×${h.deployer})`);
   for (const r of b.rows) console.log(`  ${r.role.padEnd(20)} ${r.gas.toString().padStart(11)} ${Number(formatEther(r.hsk)).toFixed(3).padStart(9)} ${Number(formatEther(r.withHeadroom)).toFixed(3).padStart(10)}`);
   console.log(`  ${"TOTAL".padEnd(20)} ${"".padStart(11)} ${Number(formatEther(b.total)).toFixed(3).padStart(9)} ${Number(formatEther(b.totalWithHeadroom)).toFixed(3).padStart(10)}`);
   if (b.unmeasured.length) console.log(`  UNMEASURED (not in the total): ${b.unmeasured.join(", ")}`);
@@ -483,7 +486,7 @@ async function main(): Promise<void> {
 function report(ran: number): void {
   const rows = readJournal();
   const cnt = countEvidence(rows);
-  const gaps = requirementGaps(plan.requirements, cnt);
+  const gaps = requirementGaps(tierRequirements(plan, TIER), cnt);
   console.log(`\n━━ evidence:batch report (${profileName()}, tier ${TIER}${SCALE < 1 ? ` × ${SCALE}` : ""}; ${ran} units run this time)`);
   console.log(`  HSP payments (live, counted): ${cnt.hsp} · HSP mock rows (labelled, never counted): ${cnt.hspMock} · direct-rail: ${cnt.direct}`);
   console.log(`  reviews per seller: ${JSON.stringify(cnt.reviewsBySeller)} · disputes ${cnt.disputes} · attacks ${cnt.attacks.join(",") || "—"} · refusals ${cnt.refusals} · rogue ${cnt.rogue} · /try ${cnt.tryRuns}`);

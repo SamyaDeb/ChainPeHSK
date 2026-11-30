@@ -13,6 +13,45 @@ without the backticks):
 
 Each item says: what · why · how (command / link) · deadline · what it unblocks.
 
+## 💰 Mainnet funding sheet: the `lean` tier, ≤ 24 HSK in all (ADR-027, 2026-11-30)
+Use this instead of the 46.6 HSK figures below.
+- Each address is derived from the matching key in `.env`, and the same keys are used on mainnet.
+- On Nov 30 every one of them held **0 HSK on 177** (checked on `mainnet.hsk.xyz`).
+- Put `export EVIDENCE_TIER=lean` in the shell before `preflight`, `fund:roles` and `evidence:batch`. The preflight floors
+  are then exactly these amounts.
+
+| # | Role (`.env` key) | Address on HSK mainnet 177 | Send | Pays for |
+|---|---|---|---|---|
+| 1 | smoke (`MAINNET_SMOKE_KEY`) | `0x272f1E7d8D0e65062C72a1D61CaA2bd0B6eAf5C4` | **0.20 HSK** | `npm run mainnet:smoke` (**do this first, Nov 30**) |
+| 2 | deployer (`DEPLOYER_PRIVATE_KEY`) | `0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9` | **7.94 HSK** | deploy 6.12 · 3 sellers 1.42 · 1 outside seller 0.23 |
+| 3 | Guardian HSK writer (`GUARDIAN_HSK_WRITER_KEY`) | `0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF` | **12.88 HSK** | every reserve / settle / anchor: 8 direct + 10 HSP + refusals + A2 + 3 public `/try`, plus about 1.7 margin |
+| 4 | principal (`PRINCIPAL_KEY`) | `0x476410BeD24520F0649530204E9B6f6B9c34bee0` | **2.01 HSK** | 7 mandates (incl. the `/try` sandbox) + A1–A3 + refusals |
+| 5 | agent (`AGENT_KEY`) | `0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1` | **0.77 HSK** | 6 reviews, 1 dispute, A5 |
+| | **Total** | | **23.80 HSK** | expected spend 21.6; the rest is margin and stays in the wallets |
+
+Not HSK, but needed for the same plan:
+- **Bridged USDC (USDC.e) on 177: ≥ 5** to the direct-rail payer. Under topology (b) that is the **new mainnet MPC
+  payer** printed by the production keygen; under (c) it is the `PAYER_PRIVATE_KEY` address
+  `0xE870Ee80a9F04232A2e0c343cd14aF409c6ed02d`. Lean spends about 3 USDC; preflight checks ≥ 5.
+- **Test USDC for the HSP payments, on the same MPC payer:** ≈ 6 USDC on **Base Sepolia** (8 batch payments + the
+  `/try` sandbox ≤ 1) and ≈ 2 USDC on **Eth Sepolia** (2 payments). Free from faucet.circle.com.
+- **Sepolia gas:**
+  - Guardian payment writer `0x5E242a2c57C176648E77eC6013488B2d9453ff54`: 0.002 Base Sepolia ETH and 0.005 Eth Sepolia
+    ETH (cancelAuthorization);
+  - local payer `0xE870…d02d`: 0.05 Base Sepolia USDC (the rogue demo).
+
+**Order:**
+1. Smoke key, then `npm run mainnet:smoke`.
+2. Deployer.
+3. The other three roles, after `CHAINPE_NETWORK=mainnet EVIDENCE_TIER=lean npm run preflight` prints them.
+
+**Send a small test transfer to each address first.**
+
+**HSP live sessions under lean** (the LiveGuard caps 10 live payments per session; `/try` counts too):
+- **Session 1** is the batch's 10.
+- Then move `.data/hsp-live-payments.json` aside on purpose.
+- **Session 2** is the 3 public `/try` runs + up to 7 judge hires Dec 3–5.
+
 ## ⚡ Phase 7 — mainnet readiness (added by the Phase 7 Part A session, 2026-11-25; deadline order)
 Part B (mainnet) did **not** run: none of the Phase 7 gate lines exist and nothing is committed. Readiness report:
 docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/runbooks/mainnet-day.md (rewritten).

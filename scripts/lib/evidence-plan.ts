@@ -12,8 +12,8 @@
  *   budget                    units × measured gas per (kind, role) × base fee × headroom → HSK per role
  */
 
-export type Tier = "minimum" | "target" | "reduced";
-export const TIERS: readonly Tier[] = ["minimum", "target", "reduced"];
+export type Tier = "minimum" | "target" | "reduced" | "lean";
+export const TIERS: readonly Tier[] = ["minimum", "target", "reduced", "lean"];
 export type ItemKind = "hsp" | "direct" | "outside" | "script";
 export const KINDS: readonly ItemKind[] = ["hsp", "direct", "outside", "script"];
 
@@ -43,7 +43,17 @@ export interface Requirements {
 export interface Plan {
   schema: 1;
   requirements: Requirements;
-  tiers: Record<Tier, { about: string; judgeTryHeadroom: number; drops?: string; /** live-HSP payments reserved in the budget only (D4) */ liveHspReserve?: number }>;
+  tiers: Record<Tier, {
+    about: string;
+    judgeTryHeadroom: number;
+    drops?: string;
+    /** live-HSP payments reserved in the budget only (D4) */
+    liveHspReserve?: number;
+    /** budget multipliers (default ×1.5 every role, ×2 the deployer). ADR-027: the lean tier funds ×1.0 + an explicit margin */
+    headroom?: { all: number; deployer: number };
+    /** this tier's own §4 targets (ADR-027): merged over `requirements`, so the report's gaps match what the tier plans */
+    requirements?: Partial<Requirements>;
+  }>;
   mandates: PlanMandate[];
   items: PlanItem[];
 }
@@ -59,6 +69,11 @@ export function validatePlan(raw: unknown): Plan {
   };
   if (!p || p.schema !== 1) bad("schema must be 1");
   for (const t of TIERS) if (!p.tiers?.[t] || !Number.isInteger(p.tiers[t].judgeTryHeadroom) || p.tiers[t].judgeTryHeadroom < 0) bad(`tier ${t} missing or bad judgeTryHeadroom`);
+  for (const t of TIERS) {
+    const h = p.tiers[t].headroom;
+    if (h && !(h.all >= 1 && h.all <= 3 && h.deployer >= 1 && h.deployer <= 3)) bad(`tier ${t}: headroom multipliers must be within 1…3`);
+    for (const k of Object.keys(p.tiers[t].requirements ?? {})) if (!(k in (p.requirements ?? {}))) bad(`tier ${t}: unknown requirement ${k}`);
+  }
   const mids = new Set<string>();
   for (const m of p.mandates ?? []) {
     if (!ID.test(m.id) || mids.has(m.id)) bad(`mandate id ${m.id} invalid or duplicated`);
@@ -259,6 +274,16 @@ export function costKey(u: { item: PlanItem; review: boolean }): string {
   return [it.kind, it.approval ? "approval" : "", it.cancel ? "cancel" : "", it.dispute ? "dispute" : "", u.review ? "review" : ""].filter(Boolean).join("+");
 }
 
+/** The tier's budget multipliers: ×1.5 every role and ×2 the deployer unless the tier sets its own (ADR-027). */
+export function headroomOf(p: Plan, tier: Tier): { all: number; deployer: number } {
+  return p.tiers[tier].headroom ?? { all: 1.5, deployer: 2 };
+}
+
+/** The §4 targets a tier is measured against: the plan's requirements with the tier's own overrides (ADR-027). */
+export function tierRequirements(p: Plan, tier: Tier): Requirements {
+  return { ...p.requirements, ...(p.tiers[tier].requirements ?? {}) };
+}
+
 export interface BudgetRow { role: string; gas: bigint; hsk: bigint; withHeadroom: bigint }
 export interface Budget { tier: Tier; baseFeeWei: bigint; rows: BudgetRow[]; total: bigint; totalWithHeadroom: bigint; unmeasured: string[] }
 
@@ -281,9 +306,11 @@ export function budget(p: { plan: Plan; tier: Tier; units: Unit[]; gas: GasTable
   // D4 (ADR-023): the target tier reserves a live-HSP segment (budget only; it runs only if the allowlist lands)
   const live = BigInt(p.plan.tiers[p.tier].liveHspReserve ?? 0);
   if (live > 0n) add(p.gas.perUnit.hsp, "hsp (live reserve)", live);
+  const h = headroomOf(p.plan, p.tier);
+  const pct = (x: number) => BigInt(Math.round(x * 100));
   const rows: BudgetRow[] = [...per].map(([role, gas]) => {
     const hsk = gas * p.baseFeeWei;
-    return { role, gas, hsk, withHeadroom: (hsk * (role === "deployer" ? 20n : 15n)) / 10n };
+    return { role, gas, hsk, withHeadroom: (hsk * pct(role === "deployer" ? h.deployer : h.all)) / 100n };
   }).sort((a, b) => a.role.localeCompare(b.role));
   return { tier: p.tier, baseFeeWei: p.baseFeeWei, rows, total: rows.reduce((a, r) => a + r.hsk, 0n), totalWithHeadroom: rows.reduce((a, r) => a + r.withHeadroom, 0n), unmeasured: [...unmeasured].sort() };
 }
