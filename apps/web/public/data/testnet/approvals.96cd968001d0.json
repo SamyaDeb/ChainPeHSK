@@ -1,0 +1,54 @@
+{
+ "schema": 1,
+ "generationId": "20261124185550-ff9986",
+ "network": "testnet",
+ "headBlocks": {
+  "133": "36179916",
+  "84532": "63123092"
+ },
+ "generatedAt": "2026-11-24T18:55:58.902Z",
+ "mode": "mock",
+ "labels": [
+  "HSK testnet",
+  "HSP mock rows are labelled and never counted as HSP payments"
+ ],
+ "kind": "approvals",
+ "data": [
+  {
+   "at": "2026-11-24T18:19:53.187Z",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0xd1645501d888fd006b75102f31b880e955336e78a829443cc35f814e2f2732ae",
+   "reservationKey": "0xb6cee00a357cbd788eb02c3f7d72fd0e8936d058cb238882abe83ad227251121",
+   "paymentChainId": 84532,
+   "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "digest": "0x388afe446279e6498b72a874ec9e12feb38f34845924af7f5c93944a3bc09700",
+   "rulesPassed": 11,
+   "rulesetVersion": "chainpe-cosigner rules 1-11 (DATA-FORMATS §11)"
+  },
+  {
+   "at": "2026-11-24T18:18:25.013Z",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0x31bdaa09e52fa97efb45945b3a94952585303c24f6920f5e81673ebb8abf634e",
+   "reservationKey": "0xff9bd2f0e60a48e8aa4d2dd4e16d0ef71508cc62aee1008aa63ded6d8adefbf5",
+   "paymentChainId": 133,
+   "token": "0x204407D9abaF3bFD8C5e6b89721Fb035f8B5f87d",
+   "digest": "0x4827589fd74fb71901d29cb4fc655cb9eaa2dece080e31dbb287f930958bc92c",
+   "rulesPassed": 11,
+   "rulesetVersion": "chainpe-cosigner rules 1-11 (DATA-FORMATS §11)"
+  },
+  {
+   "at": "2026-11-24T18:16:12.919Z",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0x3d12dc24f7efe5f47e5510c3f888d3abdf3f306423fdd1b3802e059a24750f3f",
+   "reservationKey": "0x190fe0045c5121b85d3f00577adf54304a85a6c371665fd0e9555f3081925e42",
+   "paymentChainId": 84532,
+   "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "digest": "0x1f37bb5572d1762eedc72f18b979f713e21b49bafa2ffef18720deaecf0e83d8",
+   "rulesPassed": 11,
+   "rulesetVersion": "chainpe-cosigner rules 1-11 (DATA-FORMATS §11)"
+  }
+ ]
+}

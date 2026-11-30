@@ -1,0 +1,31 @@
+{
+ "schema": 1,
+ "generationId": "20261125104535-dab418",
+ "network": "testnet",
+ "headBlocks": {
+  "133": "36208122",
+  "84532": "63405207",
+  "11155111": "12209031"
+ },
+ "generatedAt": "2026-11-25T10:46:10.595Z",
+ "mode": "mixed",
+ "labels": [
+  "HSK testnet",
+  "HSP mock rows are labelled and never counted as HSP payments"
+ ],
+ "kind": "counters",
+ "data": {
+  "hspPaymentsByNetwork": {
+   "Base Sepolia": 3
+  },
+  "hspPayments": 3,
+  "directHsk": 10,
+  "outsideSellers": 0,
+  "selfTestSellers": 1,
+  "attacksRefused": 7,
+  "cosignerRefusals": 12,
+  "violations": 4,
+  "mockRehearsal": 20,
+  "rows": 33
+ }
+}

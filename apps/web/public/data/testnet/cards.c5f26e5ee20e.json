@@ -1,0 +1,1344 @@
+{
+ "schema": 1,
+ "generationId": "20261124185550-ff9986",
+ "network": "testnet",
+ "headBlocks": {
+  "133": "36179916",
+  "84532": "63123092"
+ },
+ "generatedAt": "2026-11-24T18:55:58.902Z",
+ "mode": "mock",
+ "labels": [
+  "HSK testnet",
+  "HSP mock rows are labelled and never counted as HSP payments"
+ ],
+ "kind": "cards",
+ "data": {
+  "0x525c96f587b7f062812c5ae3ab5455d7c8a31d9532f366222fb099e35a5b33b1": {
+   "receiptHash": "0x525c96f587b7f062812c5ae3ab5455d7c8a31d9532f366222fb099e35a5b33b1",
+   "rail": "hsp",
+   "label": "HSP mock",
+   "authorized": {
+    "principal": "0x476410BeD24520F0649530204E9B6f6B9c34bee0",
+    "mandateId": "0xa622922b3f0e34b7925aa462f4e0dc9160c8b41f991a59813dd5bea4ab78ae2e",
+    "mandateTx": "0x6278e9e8d036831729376aca3a285fda54482eb2bd5a9608b69119cb44a207fb",
+    "budget": "2.00",
+    "approval": "mandate"
+   },
+   "requested": {
+    "agentKey": "0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1",
+    "closedMandate": "0x8c5aec5601c03c9d462dc0594d3068eadb35a31268d89114949363dd54b7d622"
+   },
+   "reserved": {
+    "guardian": "0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF",
+    "reserveTx": "0xe4b105a360422cfd51f997bd4cf861a7143fdf83d85518d758a0f3408616bcad"
+   },
+   "cosigned": {
+    "mode": "mpc",
+    "status": "co-signed (chain-proven)",
+    "cosigner": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+    "rulesPassed": null,
+    "rulesSource": "none",
+    "scope": "co-signer runs as a separate local process on this machine — not 2-of-2 security (testnet / rehearsal)"
+   },
+   "paid": {
+    "hsp": {
+     "paymentRequestId": "cp-95a5c3a9612aa53f2ec701bd",
+     "flowId": "941e055d-f5a6-4b36-82ae-43fb35db4e6c",
+     "status": "payment-safe",
+     "attributionVerified": true,
+     "label": "HSP mock"
+    },
+    "tx": "0x109b388c8536e157d35ee24b2b6993b011befe25f11cd22b30f66890ba8b7789",
+    "paymentChainId": 84532,
+    "amount": "0.20006"
+   },
+   "delivered": {
+    "sellerAgentId": "0",
+    "deliveryHash": "0x4fc69ab8d888f53c89f17a17a46467f3efffa7155fc65cdeedd82a9bd0ab3462",
+    "acknowledged": true,
+    "disputed": false
+   },
+   "anchored": {
+    "anchorTx": "0xdaf9d31f44cf63e56551277719a02d46529f7346b40bfa171acacdc60528d46a"
+   },
+   "verified": true,
+   "liability": "Authorized by principal 0x476410BeD24520F0649530204E9B6f6B9c34bee0 up to 2.00 USDC; payment pre-committed against a reservation on HSK and co-signed by the 2-of-2 MPC payer against that reservation; 0.20006 USDC settled through the HSP mock (not an HSP payment); seller agent #0 signed delivery 0x4fc69ab8d888f53c89f17a17a46467f3efffa7155fc65cdeedd82a9bd0ab3462 and is accountable for its content (it signed that delivery hash — not a legal finding). All 5 verification steps passed.",
+   "provenance": {
+    "authorized.principal": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.mandateId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179928",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "authorized.mandateTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.budget": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.approval": {
+     "source": "chain",
+     "note": "amount vs the mandate's approval threshold: above it reserve() requires and checks the principal's signature"
+    },
+    "requested.agentKey": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "requested.closedMandate": {
+     "source": "chain",
+     "note": "EIP-712 digest of the ClosedMandate in the reserve() calldata"
+    },
+    "reserved.guardian": {
+     "source": "chain",
+     "note": "the mandate's guardian — one of ours (network config)"
+    },
+    "reserved.reserveTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "cosigned.mode": {
+     "source": "config",
+     "note": "payer signer mode from the network configuration"
+    },
+    "cosigned.status": {
+     "source": "chain-verified",
+     "step": 4,
+     "note": "an EIP-3009 signature by the MPC payer, bound to the reserved nonce"
+    },
+    "cosigned.cosigner": {
+     "source": "config"
+    },
+    "cosigned.rulesPassed": {
+     "source": "records",
+     "note": "unknown — no matching co-signer approval record"
+    },
+    "paid.tx": {
+     "source": "chain-verified",
+     "step": 4,
+     "block": "63123228",
+     "rpcHost": "sepolia.base.org"
+    },
+    "paid.hsp": {
+     "source": "records",
+     "note": "from our records (not verified in this browser): our HSP status snapshot store — HSP mock"
+    },
+    "delivered.sellerAgentId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179928",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.deliveryHash": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179928",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.acknowledged": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179929",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.disputed": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179928",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "anchored.anchorTx": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179929",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "receiptHash": {
+     "source": "chain-verified",
+     "step": 1
+    }
+   }
+  },
+  "0xae6d8f71757763092fa4922157e61da6be5279f4144996671fbbd78e3d478b97": {
+   "receiptHash": "0xae6d8f71757763092fa4922157e61da6be5279f4144996671fbbd78e3d478b97",
+   "rail": "hsp",
+   "label": "HSP mock",
+   "authorized": {
+    "principal": "0x476410BeD24520F0649530204E9B6f6B9c34bee0",
+    "mandateId": "0x3f73949bf2b048a780efc6e8947b83bbb431e89d1debf08fd1508b819a2a0487",
+    "mandateTx": "0xf9ed3415c0162b2d8121fdde5ab3c70a84ebc34c3539eba3888bac1a11f7ba5f",
+    "budget": "1.00",
+    "approval": "mandate"
+   },
+   "requested": {
+    "agentKey": "0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1",
+    "closedMandate": "0x2e2f10f5e3acfdbde04010c4ead6f91de0a209fbac3eca43417427d09d4e214e"
+   },
+   "reserved": {
+    "guardian": "0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF",
+    "reserveTx": "0xe11e86c4d80d411f54541e05a9b3fb604d951dbeb92c5524f28b7a7abeee61e0"
+   },
+   "cosigned": {
+    "mode": "mpc",
+    "status": "co-signed (chain-proven)",
+    "cosigner": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+    "rulesPassed": null,
+    "rulesSource": "none",
+    "scope": "co-signer runs as a separate local process on this machine — not 2-of-2 security (testnet / rehearsal)"
+   },
+   "paid": {
+    "hsp": {
+     "paymentRequestId": "unknown (no HSP status snapshot published)",
+     "label": "HSP mock"
+    },
+    "tx": "0xc5589e43abb35f6512b966eec4cf6452f7337d2306856e604a3044f8b6a1c8db",
+    "paymentChainId": 84532,
+    "amount": "0.20006"
+   },
+   "delivered": {
+    "sellerAgentId": "0",
+    "deliveryHash": "0xe6a923b2798e6a1e8114b98a4a8c09546520a4b0fbd977ab2dabb5aab10713e2",
+    "acknowledged": true,
+    "disputed": false
+   },
+   "anchored": {
+    "anchorTx": "0xfc4e7eaf16cf16289e27b0afcdd085767f7438949daa3bd3c9ce3d2de52e4754"
+   },
+   "verified": true,
+   "liability": "Authorized by principal 0x476410BeD24520F0649530204E9B6f6B9c34bee0 up to 1.00 USDC; payment pre-committed against a reservation on HSK and co-signed by the 2-of-2 MPC payer against that reservation; 0.20006 USDC settled through the HSP mock (not an HSP payment); seller agent #0 signed delivery 0xe6a923b2798e6a1e8114b98a4a8c09546520a4b0fbd977ab2dabb5aab10713e2 and is accountable for its content (it signed that delivery hash — not a legal finding). All 5 verification steps passed.",
+   "provenance": {
+    "authorized.principal": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.mandateId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179930",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "authorized.mandateTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.budget": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.approval": {
+     "source": "chain",
+     "note": "amount vs the mandate's approval threshold: above it reserve() requires and checks the principal's signature"
+    },
+    "requested.agentKey": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "requested.closedMandate": {
+     "source": "chain",
+     "note": "EIP-712 digest of the ClosedMandate in the reserve() calldata"
+    },
+    "reserved.guardian": {
+     "source": "chain",
+     "note": "the mandate's guardian — one of ours (network config)"
+    },
+    "reserved.reserveTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "cosigned.mode": {
+     "source": "config",
+     "note": "payer signer mode from the network configuration"
+    },
+    "cosigned.status": {
+     "source": "chain-verified",
+     "step": 4,
+     "note": "an EIP-3009 signature by the MPC payer, bound to the reserved nonce"
+    },
+    "cosigned.cosigner": {
+     "source": "config"
+    },
+    "cosigned.rulesPassed": {
+     "source": "records",
+     "note": "unknown — no matching co-signer approval record"
+    },
+    "paid.tx": {
+     "source": "chain-verified",
+     "step": 4,
+     "block": "63123241",
+     "rpcHost": "sepolia.base.org"
+    },
+    "paid.hsp": {
+     "source": "records",
+     "note": "from our records (not verified in this browser): our HSP status snapshot store — HSP mock"
+    },
+    "delivered.sellerAgentId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179930",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.deliveryHash": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179929",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.acknowledged": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179930",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.disputed": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179929",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "anchored.anchorTx": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179930",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "receiptHash": {
+     "source": "chain-verified",
+     "step": 1
+    }
+   }
+  },
+  "0xf234aaecbcf21ca0f85d88d1d5c673b4d29446ae3cf678fa525a185903ce259b": {
+   "receiptHash": "0xf234aaecbcf21ca0f85d88d1d5c673b4d29446ae3cf678fa525a185903ce259b",
+   "rail": "direct-hsk",
+   "label": "direct HSK rail (not HSP)",
+   "authorized": {
+    "principal": "0x476410BeD24520F0649530204E9B6f6B9c34bee0",
+    "mandateId": "0x5903b574485be94ef1ac44d2b478c755c14ff36842294f567b6fab95d34bdda4",
+    "mandateTx": "0xe2a404287070399463705cda3dedaac7be434a7b5459e8763a1fdeef18a067bc",
+    "budget": "2.00",
+    "approval": "mandate"
+   },
+   "requested": {
+    "agentKey": "0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1",
+    "closedMandate": "0x7d7483b4f7dd97b55f6dbf3d3758b7bc3ae05c2588a0e4d64cd08f76dc0517ab"
+   },
+   "reserved": {
+    "guardian": "0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF",
+    "reserveTx": "0xd7cf552277b98d222e3474e39447bf198f169712ca24df7b2cd03bbfc8620c8b"
+   },
+   "cosigned": {
+    "mode": "mpc",
+    "status": "co-signed (chain-proven)",
+    "cosigner": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+    "rulesPassed": 11,
+    "rulesSource": "co-signer records",
+    "scope": "co-signer runs as a separate local process on this machine — not 2-of-2 security (testnet / rehearsal)"
+   },
+   "paid": {
+    "tx": "0x2da0e4a7a24e1485c84c52874422a5489fe143953101f416fc27024cbe4b996f",
+    "paymentChainId": 133,
+    "amount": "0.50"
+   },
+   "delivered": {
+    "sellerAgentId": "1",
+    "deliveryHash": "0xfc59349ad7e6c06548645fb6827a0cbc0ebbdf3c3418ff1f9572f02851804bc0",
+    "acknowledged": true,
+    "disputed": false
+   },
+   "anchored": {
+    "anchorTx": "0x45614d90d28950068fb346d08af5542f44a9678bd0b22a946f752898b049f7d9"
+   },
+   "verified": true,
+   "liability": "Authorized by principal 0x476410BeD24520F0649530204E9B6f6B9c34bee0 up to 2.00 USDC; payment pre-committed against a reservation on HSK and co-signed by the 2-of-2 MPC payer against that reservation; 0.50 USDC paid on the direct HSK rail (not HSP); seller agent #1 signed delivery 0xfc59349ad7e6c06548645fb6827a0cbc0ebbdf3c3418ff1f9572f02851804bc0 and is accountable for its content (it signed that delivery hash — not a legal finding). All 5 verification steps passed.",
+   "provenance": {
+    "authorized.principal": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.mandateId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179931",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "authorized.mandateTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.budget": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.approval": {
+     "source": "chain",
+     "note": "amount vs the mandate's approval threshold: above it reserve() requires and checks the principal's signature"
+    },
+    "requested.agentKey": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "requested.closedMandate": {
+     "source": "chain",
+     "note": "EIP-712 digest of the ClosedMandate in the reserve() calldata"
+    },
+    "reserved.guardian": {
+     "source": "chain",
+     "note": "the mandate's guardian — one of ours (network config)"
+    },
+    "reserved.reserveTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "cosigned.mode": {
+     "source": "config",
+     "note": "payer signer mode from the network configuration"
+    },
+    "cosigned.status": {
+     "source": "chain-verified",
+     "step": 4,
+     "note": "an EIP-3009 signature by the MPC payer, bound to the reserved nonce"
+    },
+    "cosigned.cosigner": {
+     "source": "config"
+    },
+    "cosigned.rulesPassed": {
+     "source": "records",
+     "note": "from the co-signer's records (chainpe-cosigner rules 1-11 (DATA-FORMATS §11)), matched to the verified payment by payer + nonce + reservation"
+    },
+    "paid.tx": {
+     "source": "chain-verified",
+     "step": 4,
+     "block": "36179931",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.sellerAgentId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179931",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.deliveryHash": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179931",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.acknowledged": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179931",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.disputed": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179931",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "anchored.anchorTx": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179931",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "receiptHash": {
+     "source": "chain-verified",
+     "step": 1
+    }
+   }
+  },
+  "0x20952922ecdfb785e375464d06c880d7ffe9fca73e65aa0a8ded95d0c6e36d70": {
+   "receiptHash": "0x20952922ecdfb785e375464d06c880d7ffe9fca73e65aa0a8ded95d0c6e36d70",
+   "rail": "hsp",
+   "label": "HSP mock",
+   "authorized": {
+    "principal": "0x476410BeD24520F0649530204E9B6f6B9c34bee0",
+    "mandateId": "0x256c372139badacdf8a5a0e78f6de558d901351752fa878b6e7345a0ea9842bb",
+    "mandateTx": "0x8f78f7106a36e4cd80dc7123dc6111f1fd81170b1cb7d0c068406dc0f4b906b2",
+    "budget": "2.00",
+    "approval": "mandate"
+   },
+   "requested": {
+    "agentKey": "0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1",
+    "closedMandate": "0x94d223652c880ad9dff6f6959b2fd1a69bb835ff5212419274ebc4304cbd01c2"
+   },
+   "reserved": {
+    "guardian": "0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF",
+    "reserveTx": "0xa8de982f5acd1141daf536c50f4d3db27d40372e60eae3bc471272845acdef67"
+   },
+   "cosigned": {
+    "mode": "mpc",
+    "status": "co-signed (chain-proven)",
+    "cosigner": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+    "rulesPassed": 11,
+    "rulesSource": "co-signer records",
+    "scope": "co-signer runs as a separate local process on this machine — not 2-of-2 security (testnet / rehearsal)"
+   },
+   "paid": {
+    "hsp": {
+     "paymentRequestId": "cp-963c96d63975fef1943f1b90",
+     "flowId": "3181bb06-ea2a-4d7e-9f97-6b6d058ff16b",
+     "status": "payment-safe",
+     "attributionVerified": true,
+     "label": "HSP mock"
+    },
+    "tx": "0x3c65f9292ebcfbbc44d2f1106c81c4c33a1625bddc2d5077c32a0c34c9c59293",
+    "paymentChainId": 84532,
+    "amount": "0.20006"
+   },
+   "delivered": {
+    "sellerAgentId": "0",
+    "deliveryHash": "0x4fc69ab8d888f53c89f17a17a46467f3efffa7155fc65cdeedd82a9bd0ab3462",
+    "acknowledged": true,
+    "disputed": false
+   },
+   "anchored": {
+    "anchorTx": "0x3d469591281a327ec2a6e0a27913022dbc7a0d55da4c15e30a2ad081914dc8af"
+   },
+   "verified": true,
+   "liability": "Authorized by principal 0x476410BeD24520F0649530204E9B6f6B9c34bee0 up to 2.00 USDC; payment pre-committed against a reservation on HSK and co-signed by the 2-of-2 MPC payer against that reservation; 0.20006 USDC settled through the HSP mock (not an HSP payment); seller agent #0 signed delivery 0x4fc69ab8d888f53c89f17a17a46467f3efffa7155fc65cdeedd82a9bd0ab3462 and is accountable for its content (it signed that delivery hash — not a legal finding). All 5 verification steps passed.",
+   "provenance": {
+    "authorized.principal": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.mandateId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179932",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "authorized.mandateTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.budget": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.approval": {
+     "source": "chain",
+     "note": "amount vs the mandate's approval threshold: above it reserve() requires and checks the principal's signature"
+    },
+    "requested.agentKey": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "requested.closedMandate": {
+     "source": "chain",
+     "note": "EIP-712 digest of the ClosedMandate in the reserve() calldata"
+    },
+    "reserved.guardian": {
+     "source": "chain",
+     "note": "the mandate's guardian — one of ours (network config)"
+    },
+    "reserved.reserveTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "cosigned.mode": {
+     "source": "config",
+     "note": "payer signer mode from the network configuration"
+    },
+    "cosigned.status": {
+     "source": "chain-verified",
+     "step": 4,
+     "note": "an EIP-3009 signature by the MPC payer, bound to the reserved nonce"
+    },
+    "cosigned.cosigner": {
+     "source": "config"
+    },
+    "cosigned.rulesPassed": {
+     "source": "records",
+     "note": "from the co-signer's records (chainpe-cosigner rules 1-11 (DATA-FORMATS §11)), matched to the verified payment by payer + nonce + reservation"
+    },
+    "paid.tx": {
+     "source": "chain-verified",
+     "step": 4,
+     "block": "63123262",
+     "rpcHost": "sepolia.base.org"
+    },
+    "paid.hsp": {
+     "source": "records",
+     "note": "from our records (not verified in this browser): our HSP status snapshot store — HSP mock"
+    },
+    "delivered.sellerAgentId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179932",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.deliveryHash": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179932",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.acknowledged": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179932",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.disputed": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179932",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "anchored.anchorTx": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179932",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "receiptHash": {
+     "source": "chain-verified",
+     "step": 1
+    }
+   }
+  },
+  "0x1e87cf0b402d562461ff785afd3992c3afaf63053bbac0a47f5c763b9983bd68": {
+   "receiptHash": "0x1e87cf0b402d562461ff785afd3992c3afaf63053bbac0a47f5c763b9983bd68",
+   "rail": "direct-hsk",
+   "label": "direct HSK rail (not HSP)",
+   "authorized": {
+    "principal": "0x476410BeD24520F0649530204E9B6f6B9c34bee0",
+    "mandateId": "0x62b2e040305fed47dbfc511a45b43d2fd29a54ae37fdd0e8538638f16a846e5f",
+    "mandateTx": "0x7cc098062b9741caf87db613bbe3365b67b53ea2db18ace21c0aab3e02aab73d",
+    "budget": "2.00",
+    "approval": "mandate"
+   },
+   "requested": {
+    "agentKey": "0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1",
+    "closedMandate": "0x00b96b5b8c09302f25356e0d38c922b1819ea422f0ae095b9ddc55cab1af078c"
+   },
+   "reserved": {
+    "guardian": "0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF",
+    "reserveTx": "0x94eac63eb8c519fd7993bbc22990508d736870e031fd27ea1a84229328906a09"
+   },
+   "cosigned": {
+    "mode": "mpc",
+    "status": "co-signed (chain-proven)",
+    "cosigner": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+    "rulesPassed": null,
+    "rulesSource": "none",
+    "scope": "co-signer runs as a separate local process on this machine — not 2-of-2 security (testnet / rehearsal)"
+   },
+   "paid": {
+    "tx": "0xf541ccf6dbd6fd3810e9492df0442c14e13d6f75c7ba5886f2213b96142935de",
+    "paymentChainId": 133,
+    "amount": "0.50"
+   },
+   "delivered": {
+    "sellerAgentId": "1",
+    "deliveryHash": "0xfc59349ad7e6c06548645fb6827a0cbc0ebbdf3c3418ff1f9572f02851804bc0",
+    "acknowledged": true,
+    "disputed": false
+   },
+   "anchored": {
+    "anchorTx": "0x2e504194d1ee9d143f0bce8c1a84f5725b77d1a8e2d793e98984e1ab316f8d83"
+   },
+   "verified": true,
+   "liability": "Authorized by principal 0x476410BeD24520F0649530204E9B6f6B9c34bee0 up to 2.00 USDC; payment pre-committed against a reservation on HSK and co-signed by the 2-of-2 MPC payer against that reservation; 0.50 USDC paid on the direct HSK rail (not HSP); seller agent #1 signed delivery 0xfc59349ad7e6c06548645fb6827a0cbc0ebbdf3c3418ff1f9572f02851804bc0 and is accountable for its content (it signed that delivery hash — not a legal finding). All 5 verification steps passed.",
+   "provenance": {
+    "authorized.principal": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.mandateId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179933",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "authorized.mandateTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.budget": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.approval": {
+     "source": "chain",
+     "note": "amount vs the mandate's approval threshold: above it reserve() requires and checks the principal's signature"
+    },
+    "requested.agentKey": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "requested.closedMandate": {
+     "source": "chain",
+     "note": "EIP-712 digest of the ClosedMandate in the reserve() calldata"
+    },
+    "reserved.guardian": {
+     "source": "chain",
+     "note": "the mandate's guardian — one of ours (network config)"
+    },
+    "reserved.reserveTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "cosigned.mode": {
+     "source": "config",
+     "note": "payer signer mode from the network configuration"
+    },
+    "cosigned.status": {
+     "source": "chain-verified",
+     "step": 4,
+     "note": "an EIP-3009 signature by the MPC payer, bound to the reserved nonce"
+    },
+    "cosigned.cosigner": {
+     "source": "config"
+    },
+    "cosigned.rulesPassed": {
+     "source": "records",
+     "note": "unknown — no matching co-signer approval record"
+    },
+    "paid.tx": {
+     "source": "chain-verified",
+     "step": 4,
+     "block": "36179933",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.sellerAgentId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179933",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.deliveryHash": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179933",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.acknowledged": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179933",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.disputed": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179933",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "anchored.anchorTx": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179933",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "receiptHash": {
+     "source": "chain-verified",
+     "step": 1
+    }
+   }
+  },
+  "0x3a83fbdce9f9f25e80de8d1440276069a6f0c1c1540065cd8d802da3fe6ab887": {
+   "receiptHash": "0x3a83fbdce9f9f25e80de8d1440276069a6f0c1c1540065cd8d802da3fe6ab887",
+   "rail": "hsp",
+   "label": "HSP mock",
+   "authorized": {
+    "principal": "0x476410BeD24520F0649530204E9B6f6B9c34bee0",
+    "mandateId": "0x34a9e9ce169c0fa10b34c6f84ef1e667b8e37287f03c9186601218efc0415952",
+    "mandateTx": "0x123a3f098c731668551911db84d01b9a49aff499bdacb9892b45308dac59da16",
+    "budget": "0.25",
+    "approval": "mandate"
+   },
+   "requested": {
+    "agentKey": "0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1",
+    "closedMandate": "0x6f5608142f5b4b09e0a81da6fbe25209cee040061b13622eac91d1c5268050b0"
+   },
+   "reserved": {
+    "guardian": "0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF",
+    "reserveTx": "0x81ddb96c489c0a530317a0025b96c71835cbad5d0499406937184ae86f05a615"
+   },
+   "cosigned": {
+    "mode": "mpc",
+    "status": "co-signed (chain-proven)",
+    "cosigner": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+    "rulesPassed": null,
+    "rulesSource": "none",
+    "scope": "co-signer runs as a separate local process on this machine — not 2-of-2 security (testnet / rehearsal)"
+   },
+   "paid": {
+    "hsp": {
+     "paymentRequestId": "cp-9f117ca10ef8703cee3c765e",
+     "flowId": "a119c2ea-3881-424f-b50a-b74017c08eb7",
+     "status": "payment-safe",
+     "attributionVerified": true,
+     "label": "HSP mock"
+    },
+    "tx": "0x78492f401aafe5b12ddfd689966163b6e59276063ad7f7a70523229bbee69484",
+    "paymentChainId": 84532,
+    "amount": "0.20006"
+   },
+   "delivered": {
+    "sellerAgentId": "0",
+    "deliveryHash": "0xe6a923b2798e6a1e8114b98a4a8c09546520a4b0fbd977ab2dabb5aab10713e2",
+    "acknowledged": true,
+    "disputed": false
+   },
+   "anchored": {
+    "anchorTx": "0xb7b9b9c18b9e79ae02e1386b848adc132c9d1cd5eb07e5be9960274bedab2d9f"
+   },
+   "verified": true,
+   "liability": "Authorized by principal 0x476410BeD24520F0649530204E9B6f6B9c34bee0 up to 0.25 USDC; payment pre-committed against a reservation on HSK and co-signed by the 2-of-2 MPC payer against that reservation; 0.20006 USDC settled through the HSP mock (not an HSP payment); seller agent #0 signed delivery 0xe6a923b2798e6a1e8114b98a4a8c09546520a4b0fbd977ab2dabb5aab10713e2 and is accountable for its content (it signed that delivery hash — not a legal finding). All 5 verification steps passed.",
+   "provenance": {
+    "authorized.principal": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.mandateId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179934",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "authorized.mandateTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.budget": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.approval": {
+     "source": "chain",
+     "note": "amount vs the mandate's approval threshold: above it reserve() requires and checks the principal's signature"
+    },
+    "requested.agentKey": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "requested.closedMandate": {
+     "source": "chain",
+     "note": "EIP-712 digest of the ClosedMandate in the reserve() calldata"
+    },
+    "reserved.guardian": {
+     "source": "chain",
+     "note": "the mandate's guardian — one of ours (network config)"
+    },
+    "reserved.reserveTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "cosigned.mode": {
+     "source": "config",
+     "note": "payer signer mode from the network configuration"
+    },
+    "cosigned.status": {
+     "source": "chain-verified",
+     "step": 4,
+     "note": "an EIP-3009 signature by the MPC payer, bound to the reserved nonce"
+    },
+    "cosigned.cosigner": {
+     "source": "config"
+    },
+    "cosigned.rulesPassed": {
+     "source": "records",
+     "note": "unknown — no matching co-signer approval record"
+    },
+    "paid.tx": {
+     "source": "chain-verified",
+     "step": 4,
+     "block": "63123283",
+     "rpcHost": "sepolia.base.org"
+    },
+    "paid.hsp": {
+     "source": "records",
+     "note": "from our records (not verified in this browser): our HSP status snapshot store — HSP mock"
+    },
+    "delivered.sellerAgentId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179934",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.deliveryHash": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179934",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.acknowledged": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179935",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.disputed": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179934",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "anchored.anchorTx": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179935",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "receiptHash": {
+     "source": "chain-verified",
+     "step": 1
+    }
+   }
+  },
+  "0x85a072582d4170c6a32ee286c573ef7fd50d5fee861f4cbcfa13417bb172fc92": {
+   "receiptHash": "0x85a072582d4170c6a32ee286c573ef7fd50d5fee861f4cbcfa13417bb172fc92",
+   "rail": "direct-hsk",
+   "label": "direct HSK rail (not HSP)",
+   "authorized": {
+    "principal": "0x476410BeD24520F0649530204E9B6f6B9c34bee0",
+    "mandateId": "0x536f4285fdad2602822605b093e7ac04f4007594b25b42914a7f180bd3aba640",
+    "mandateTx": "0x997c0ca1efe02740025054844e9c22bccf1aabe42152156de235b739324b8981",
+    "budget": "2.00",
+    "approval": "mandate"
+   },
+   "requested": {
+    "agentKey": "0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1",
+    "closedMandate": "0xe17a6e3166d819d9afcc075053316380cdd20c5ccd1cf0583a39b9b420a62276"
+   },
+   "reserved": {
+    "guardian": "0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF",
+    "reserveTx": "0x5a5c1fa2ad7172309cc0f919a9d116e530d591ec8cd5a0a5e42fe080ca060471"
+   },
+   "cosigned": {
+    "mode": "mpc",
+    "status": "co-signed (chain-proven)",
+    "cosigner": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+    "rulesPassed": null,
+    "rulesSource": "none",
+    "scope": "co-signer runs as a separate local process on this machine — not 2-of-2 security (testnet / rehearsal)"
+   },
+   "paid": {
+    "tx": "0x7fa022cb6be08d13052b97699ed7d6c370c4cd371ae805d0207cc984e08af8c0",
+    "paymentChainId": 133,
+    "amount": "0.50"
+   },
+   "delivered": {
+    "sellerAgentId": "1",
+    "deliveryHash": "0xfc59349ad7e6c06548645fb6827a0cbc0ebbdf3c3418ff1f9572f02851804bc0",
+    "acknowledged": true,
+    "disputed": false
+   },
+   "anchored": {
+    "anchorTx": "0x772d83fa3c23067c6782db7107678db0769d9ca43e8a9dbcb00a01a89a731315"
+   },
+   "verified": true,
+   "liability": "Authorized by principal 0x476410BeD24520F0649530204E9B6f6B9c34bee0 up to 2.00 USDC; payment pre-committed against a reservation on HSK and co-signed by the 2-of-2 MPC payer against that reservation; 0.50 USDC paid on the direct HSK rail (not HSP); seller agent #1 signed delivery 0xfc59349ad7e6c06548645fb6827a0cbc0ebbdf3c3418ff1f9572f02851804bc0 and is accountable for its content (it signed that delivery hash — not a legal finding). All 5 verification steps passed.",
+   "provenance": {
+    "authorized.principal": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.mandateId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179935",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "authorized.mandateTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.budget": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.approval": {
+     "source": "chain",
+     "note": "amount vs the mandate's approval threshold: above it reserve() requires and checks the principal's signature"
+    },
+    "requested.agentKey": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "requested.closedMandate": {
+     "source": "chain",
+     "note": "EIP-712 digest of the ClosedMandate in the reserve() calldata"
+    },
+    "reserved.guardian": {
+     "source": "chain",
+     "note": "the mandate's guardian — one of ours (network config)"
+    },
+    "reserved.reserveTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "cosigned.mode": {
+     "source": "config",
+     "note": "payer signer mode from the network configuration"
+    },
+    "cosigned.status": {
+     "source": "chain-verified",
+     "step": 4,
+     "note": "an EIP-3009 signature by the MPC payer, bound to the reserved nonce"
+    },
+    "cosigned.cosigner": {
+     "source": "config"
+    },
+    "cosigned.rulesPassed": {
+     "source": "records",
+     "note": "unknown — no matching co-signer approval record"
+    },
+    "paid.tx": {
+     "source": "chain-verified",
+     "step": 4,
+     "block": "36179935",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.sellerAgentId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179935",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.deliveryHash": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179935",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.acknowledged": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179935",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.disputed": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179935",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "anchored.anchorTx": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179935",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "receiptHash": {
+     "source": "chain-verified",
+     "step": 1
+    }
+   }
+  },
+  "0x7457c8d86835bbec4080d0c307f214e59ad654b54642c8b1ad93f831734045a7": {
+   "receiptHash": "0x7457c8d86835bbec4080d0c307f214e59ad654b54642c8b1ad93f831734045a7",
+   "rail": "hsp",
+   "label": "HSP mock",
+   "authorized": {
+    "principal": "0x476410BeD24520F0649530204E9B6f6B9c34bee0",
+    "mandateId": "0x6d101970f62d39550932c15ac9538b2befc5410a51339fd325667a06f54e1d6a",
+    "mandateTx": "0xac9412af65a2a0c60bf331551dbf516529e5a559a4fc78af18a56f1f679f733e",
+    "budget": "2.00",
+    "approval": "mandate"
+   },
+   "requested": {
+    "agentKey": "0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1",
+    "closedMandate": "0x6b7aa8257260b4799d43005fd03b18ab4560754a5f5d29bda0a5890ba2390cff"
+   },
+   "reserved": {
+    "guardian": "0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF",
+    "reserveTx": "0x4fdb427197b7707774dd53a3c101a9833446b3ec7362387bf709d155b749eef4"
+   },
+   "cosigned": {
+    "mode": "mpc",
+    "status": "co-signed (chain-proven)",
+    "cosigner": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+    "rulesPassed": null,
+    "rulesSource": "none",
+    "scope": "co-signer runs as a separate local process on this machine — not 2-of-2 security (testnet / rehearsal)"
+   },
+   "paid": {
+    "hsp": {
+     "paymentRequestId": "unknown (no HSP status snapshot published)",
+     "label": "HSP mock"
+    },
+    "tx": "0xf67a042dd858d1c5cbffb0aa437e7389bd661ea9471262b07b796c1767f1f05b",
+    "paymentChainId": 84532,
+    "amount": "0.20006"
+   },
+   "delivered": {
+    "sellerAgentId": "0",
+    "deliveryHash": "0x4fc69ab8d888f53c89f17a17a46467f3efffa7155fc65cdeedd82a9bd0ab3462",
+    "acknowledged": true,
+    "disputed": false
+   },
+   "anchored": {
+    "anchorTx": "0x10d4ceac5603fed5c5e2f0bec5eaffbd78f90cb683d7942fa1a9a6a9ef6a1b35"
+   },
+   "verified": true,
+   "liability": "Authorized by principal 0x476410BeD24520F0649530204E9B6f6B9c34bee0 up to 2.00 USDC; payment pre-committed against a reservation on HSK and co-signed by the 2-of-2 MPC payer against that reservation; 0.20006 USDC settled through the HSP mock (not an HSP payment); seller agent #0 signed delivery 0x4fc69ab8d888f53c89f17a17a46467f3efffa7155fc65cdeedd82a9bd0ab3462 and is accountable for its content (it signed that delivery hash — not a legal finding). All 5 verification steps passed.",
+   "provenance": {
+    "authorized.principal": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.mandateId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179936",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "authorized.mandateTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.budget": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.approval": {
+     "source": "chain",
+     "note": "amount vs the mandate's approval threshold: above it reserve() requires and checks the principal's signature"
+    },
+    "requested.agentKey": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "requested.closedMandate": {
+     "source": "chain",
+     "note": "EIP-712 digest of the ClosedMandate in the reserve() calldata"
+    },
+    "reserved.guardian": {
+     "source": "chain",
+     "note": "the mandate's guardian — one of ours (network config)"
+    },
+    "reserved.reserveTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "cosigned.mode": {
+     "source": "config",
+     "note": "payer signer mode from the network configuration"
+    },
+    "cosigned.status": {
+     "source": "chain-verified",
+     "step": 4,
+     "note": "an EIP-3009 signature by the MPC payer, bound to the reserved nonce"
+    },
+    "cosigned.cosigner": {
+     "source": "config"
+    },
+    "cosigned.rulesPassed": {
+     "source": "records",
+     "note": "unknown — no matching co-signer approval record"
+    },
+    "paid.tx": {
+     "source": "chain-verified",
+     "step": 4,
+     "block": "63123302",
+     "rpcHost": "sepolia.base.org"
+    },
+    "paid.hsp": {
+     "source": "records",
+     "note": "from our records (not verified in this browser): our HSP status snapshot store — HSP mock"
+    },
+    "delivered.sellerAgentId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179936",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.deliveryHash": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179936",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.acknowledged": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179937",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.disputed": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179936",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "anchored.anchorTx": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179937",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "receiptHash": {
+     "source": "chain-verified",
+     "step": 1
+    }
+   }
+  },
+  "0x2baabfc8cbe099a6372612ce795c60b5821fb5f185c527bc97cb7bb279335aae": {
+   "receiptHash": "0x2baabfc8cbe099a6372612ce795c60b5821fb5f185c527bc97cb7bb279335aae",
+   "rail": "hsp",
+   "label": "HSP mock",
+   "authorized": {
+    "principal": "0x476410BeD24520F0649530204E9B6f6B9c34bee0",
+    "mandateId": "0x5612e3c51b3774dc11693e22215bc6a59c9ade5875ebe4044ed843d1f05156f8",
+    "mandateTx": "0xa920f5ccb35944d03b41e78811e28de1b1fc9dd0e232498335cfcfd2a157033e",
+    "budget": "2.00",
+    "approval": "mandate"
+   },
+   "requested": {
+    "agentKey": "0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1",
+    "closedMandate": "0x45ef58fbcd7405a6af9bb03bdd96826ba26a17d37ea2e872b89025031c7981d2"
+   },
+   "reserved": {
+    "guardian": "0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF",
+    "reserveTx": "0x43416a1f4cb134c6a4568e08df9021294f59e9c489e4208a027bde8ca55be0e3"
+   },
+   "cosigned": {
+    "mode": "mpc",
+    "status": "co-signed (chain-proven)",
+    "cosigner": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+    "rulesPassed": 11,
+    "rulesSource": "co-signer records",
+    "scope": "co-signer runs as a separate local process on this machine — not 2-of-2 security (testnet / rehearsal)"
+   },
+   "paid": {
+    "hsp": {
+     "paymentRequestId": "cp-7e09adb718530b38d56be3bc",
+     "flowId": "93103080-d846-460e-9a95-a5c421ecde55",
+     "status": "payment-safe",
+     "attributionVerified": true,
+     "label": "HSP mock"
+    },
+    "tx": "0x0d4aafa528ac0f96b1a333ce79bdf3619b6ea4ce61efd469739cf5f46fa83f0d",
+    "paymentChainId": 84532,
+    "amount": "0.20006"
+   },
+   "delivered": {
+    "sellerAgentId": "0",
+    "deliveryHash": "0xe6a923b2798e6a1e8114b98a4a8c09546520a4b0fbd977ab2dabb5aab10713e2",
+    "acknowledged": true,
+    "disputed": true,
+    "disputeTx": "0x23e91ad85fa628c765c1d0eb58a752b1bfd78b090cec52fe0052d4aa157355d6",
+    "reasonHash": "0x928abc7c92293500dbc4b9e005ba5ec94505b07446ddc83487d868d3bb969f12"
+   },
+   "anchored": {
+    "anchorTx": "0x7ad966659f34229ee64782b0ddfb1d53fa5405eaffe226139d63547295087cf4"
+   },
+   "verified": true,
+   "liability": "Authorized by principal 0x476410BeD24520F0649530204E9B6f6B9c34bee0 up to 2.00 USDC; payment pre-committed against a reservation on HSK and co-signed by the 2-of-2 MPC payer against that reservation; 0.20006 USDC settled through the HSP mock (not an HSP payment); seller agent #0 signed delivery 0xe6a923b2798e6a1e8114b98a4a8c09546520a4b0fbd977ab2dabb5aab10713e2 and is accountable for its content (it signed that delivery hash — not a legal finding). The buyer's agent key disputed this receipt on HSK (tx 0x23e91ad85fa628c765c1d0eb58a752b1bfd78b090cec52fe0052d4aa157355d6); the dispute counts against the seller's payment-backed score. All 5 verification steps passed.",
+   "provenance": {
+    "authorized.principal": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.mandateId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179937",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "authorized.mandateTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.budget": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "authorized.approval": {
+     "source": "chain",
+     "note": "amount vs the mandate's approval threshold: above it reserve() requires and checks the principal's signature"
+    },
+    "requested.agentKey": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "requested.closedMandate": {
+     "source": "chain",
+     "note": "EIP-712 digest of the ClosedMandate in the reserve() calldata"
+    },
+    "reserved.guardian": {
+     "source": "chain",
+     "note": "the mandate's guardian — one of ours (network config)"
+    },
+    "reserved.reserveTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "cosigned.mode": {
+     "source": "config",
+     "note": "payer signer mode from the network configuration"
+    },
+    "cosigned.status": {
+     "source": "chain-verified",
+     "step": 4,
+     "note": "an EIP-3009 signature by the MPC payer, bound to the reserved nonce"
+    },
+    "cosigned.cosigner": {
+     "source": "config"
+    },
+    "cosigned.rulesPassed": {
+     "source": "records",
+     "note": "from the co-signer's records (chainpe-cosigner rules 1-11 (DATA-FORMATS §11)), matched to the verified payment by payer + nonce + reservation"
+    },
+    "paid.tx": {
+     "source": "chain-verified",
+     "step": 4,
+     "block": "63123315",
+     "rpcHost": "sepolia.base.org"
+    },
+    "paid.hsp": {
+     "source": "records",
+     "note": "from our records (not verified in this browser): our HSP status snapshot store — HSP mock"
+    },
+    "delivered.sellerAgentId": {
+     "source": "chain-verified",
+     "step": 3,
+     "block": "36179937",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.deliveryHash": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179937",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.acknowledged": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179938",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.disputed": {
+     "source": "chain-verified",
+     "step": 2,
+     "block": "36179937",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "delivered.disputeTx": {
+     "source": "chain",
+     "note": "chain events (index)"
+    },
+    "anchored.anchorTx": {
+     "source": "chain-verified",
+     "step": 5,
+     "block": "36179938",
+     "rpcHost": "testnet.hsk.xyz"
+    },
+    "receiptHash": {
+     "source": "chain-verified",
+     "step": 1
+    }
+   }
+  }
+ }
+}

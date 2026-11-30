@@ -1,0 +1,162 @@
+{
+ "schema": 1,
+ "generationId": "20261124222227-4e208f",
+ "network": "testnet",
+ "headBlocks": {
+  "133": "36186000",
+  "84532": "63184466"
+ },
+ "generatedAt": "2026-11-24T22:22:40.826Z",
+ "mode": "mock",
+ "labels": [
+  "HSK testnet",
+  "HSP mock rows are labelled and never counted as HSP payments"
+ ],
+ "kind": "hsp",
+ "data": [
+  {
+   "paymentRequestId": "cp-95a5c3a9612aa53f2ec701bd",
+   "mode": "mock",
+   "lastAt": "2026-11-24T15:54:55.392Z",
+   "records": 16,
+   "lastResponseSha256": "26996bc146b3875eebfe28f19ac434b92e7e88004ccdfc67aab7c376639a968b",
+   "flowId": "941e055d-f5a6-4b36-82ae-43fb35db4e6c",
+   "cartHash": "4bf5278a997a58634c184a2a560baf3d459af84f50990f506e9b94720dfbe803",
+   "status": "payment-safe",
+   "attributionVerified": true,
+   "network": "base-sepolia",
+   "txHash": "0x109b388c8536e157d35ee24b2b6993b011befe25f11cd22b30f66890ba8b7789"
+  },
+  {
+   "paymentRequestId": "cp-9f117ca10ef8703cee3c765e",
+   "mode": "mock",
+   "lastAt": "2026-11-24T16:02:33.043Z",
+   "records": 15,
+   "lastResponseSha256": "5d7ccc6764abfce4e4ecdedfc95654d6280d87e53e7d9e4c2acc91e00feada20",
+   "flowId": "a119c2ea-3881-424f-b50a-b74017c08eb7",
+   "cartHash": "9d5b4afaacdd1c815d2e300eb3babbfa191b22330ab6ca2bedf6bc07e6796ef9",
+   "status": "payment-safe",
+   "attributionVerified": true,
+   "network": "base-sepolia",
+   "txHash": "0x78492f401aafe5b12ddfd689966163b6e59276063ad7f7a70523229bbee69484"
+  },
+  {
+   "paymentRequestId": "cp-950f82e50c102de0623c6ac8",
+   "mode": "mock",
+   "lastAt": "2026-11-24T16:03:15.424Z",
+   "records": 2,
+   "lastResponseSha256": "9452f7482ec521703df0b1a2312e0c6e2c176c8e2ebaad4c955c3b8ba32f9a9b",
+   "flowId": "073e4bd6-2636-43e1-b0d2-79801d23130f",
+   "cartHash": "55270b7f351109540df3b046bbbc1025eb598a7902d2df4e92cffbccb73ffa26"
+  },
+  {
+   "paymentRequestId": "cp-963c96d63975fef1943f1b90",
+   "mode": "mock",
+   "lastAt": "2026-11-24T18:16:41.111Z",
+   "records": 14,
+   "lastResponseSha256": "4deab7866ad4143c9abc15687b161e0e8878e7dac61748ced95f7ef8a3097240",
+   "flowId": "3181bb06-ea2a-4d7e-9f97-6b6d058ff16b",
+   "cartHash": "e4e81d793afa8d1a9a91b05c73ed48e312150fedde9a2b3786ebbfe8c30ab333",
+   "status": "payment-safe",
+   "attributionVerified": true,
+   "network": "base-sepolia",
+   "txHash": "0x3c65f9292ebcfbbc44d2f1106c81c4c33a1625bddc2d5077c32a0c34c9c59293"
+  },
+  {
+   "paymentRequestId": "cp-7e09adb718530b38d56be3bc",
+   "mode": "mock",
+   "lastAt": "2026-11-24T18:20:13.709Z",
+   "records": 13,
+   "lastResponseSha256": "7e21696326e337b844c5aed6f5b0d90e1b43c85371ff4a9404f3945ec722333c",
+   "flowId": "93103080-d846-460e-9a95-a5c421ecde55",
+   "cartHash": "df6409dd41234afa7426ae380cac9f01381386b0a18bf1fe6362ee29cf38937f",
+   "status": "payment-safe",
+   "attributionVerified": true,
+   "network": "base-sepolia",
+   "txHash": "0x0d4aafa528ac0f96b1a333ce79bdf3619b6ea4ce61efd469739cf5f46fa83f0d"
+  },
+  {
+   "paymentRequestId": "cp-b545ba7ef968332725d8001a",
+   "mode": "mock",
+   "lastAt": "2026-11-24T22:06:32.376Z",
+   "records": 16,
+   "lastResponseSha256": "500c02b03d681f41e83ecb68b3d331be049dcc265074dbc0198c1b3c188f1816",
+   "flowId": "ca20d4f5-e7b3-4ca7-bab9-8d1614762232",
+   "cartHash": "d106b85cec0ee09cd9207bb93a541b2932d98d51fb0cfa30377095bc3040a4d8",
+   "status": "payment-safe",
+   "attributionVerified": true,
+   "network": "base-sepolia",
+   "txHash": "0xca50b801cc1e80204a6a8994deb069725eef43cc4144d3057f57f615f09461ff"
+  },
+  {
+   "paymentRequestId": "cp-c2aec7df4bbf4cecfa457bae",
+   "mode": "mock",
+   "lastAt": "2026-11-24T22:08:19.619Z",
+   "records": 15,
+   "lastResponseSha256": "4eea43b814274113ba43c18946e9e6981980255951c5034b3b389c399e8eaba3",
+   "flowId": "2e5133f4-11f7-4741-a5c0-d2b80884e5b6",
+   "cartHash": "fff6f6bd137489e73bfb3e343a860dc985672af407ea826b7781554fdc124082",
+   "status": "payment-safe",
+   "attributionVerified": true,
+   "network": "base-sepolia",
+   "txHash": "0x0dde93648e9aac44950b37d5acb25f0457ea8a9a7ee910706dc1cc214731db23"
+  },
+  {
+   "paymentRequestId": "cp-e38a1a33fe303d610a466e3e",
+   "mode": "mock",
+   "lastAt": "2026-11-24T22:07:36.981Z",
+   "records": 2,
+   "lastResponseSha256": "bfe6d5311d29f33aadd90f40f7df0756f306443212d83e4d984a684c731b6e41",
+   "flowId": "567d8891-647e-4582-990c-2c3c3d56c34a",
+   "cartHash": "f32091bb3dd64e7d63773f31cd4b52b9588937e05c679d13dd9325e0fc68d6d9"
+  },
+  {
+   "paymentRequestId": "cp-e8f4f0a437bd463d98bfd433",
+   "mode": "mock",
+   "lastAt": "2026-11-24T22:07:36.986Z",
+   "records": 2,
+   "lastResponseSha256": "5f4fc8cc9d7e02dcd40cfa4881672d6f2769082f559a9cdc91ec1825738f8168",
+   "flowId": "a8c516cc-e8f6-40ed-b178-f25e6a74a9c3",
+   "cartHash": "1f37a6ac2a24fee0437edca076633d9a0915d5c6c3e277dbf9fa59bd920cb171"
+  },
+  {
+   "paymentRequestId": "cp-da198ca36bd77e364e6d76a1",
+   "mode": "mock",
+   "lastAt": "2026-11-24T22:11:58.805Z",
+   "records": 15,
+   "lastResponseSha256": "6eab41c64ee1220103c6dea367bfb6aa2b74b277e0d7276d41196b055eb9e122",
+   "flowId": "ec43beca-188a-469f-b992-fbeb0501ba57",
+   "cartHash": "0db769b0071be8a9b4ca13d0eb98e29153e16a080bf248776aa565255265e642",
+   "status": "payment-safe",
+   "attributionVerified": true,
+   "network": "base-sepolia",
+   "txHash": "0x85cbff3658b048347439ac2a98d249e4c293f99a47aa8ede98c2d9d268da1eb2"
+  },
+  {
+   "paymentRequestId": "cp-4b769997c69450dbf0628006",
+   "mode": "mock",
+   "lastAt": "2026-11-24T22:13:40.356Z",
+   "records": 15,
+   "lastResponseSha256": "c4c74ba77d9a63a8f3377de49b5297e016c61bf13c7009741d8044532f2ace66",
+   "flowId": "e5fb5334-333b-409b-b268-9a187f7808b7",
+   "cartHash": "fcec149ae18690e625b3069513f1776acee227e5fdadf86277ece6d506c95edd",
+   "status": "payment-safe",
+   "attributionVerified": true,
+   "network": "base-sepolia",
+   "txHash": "0xc8db52e1f06f7598f267c7d0d4aa6db9ad1369e7577d6b0d638c5863699ce97b"
+  },
+  {
+   "paymentRequestId": "cp-d8bfe66ebb91d4f382165bca",
+   "mode": "mock",
+   "lastAt": "2026-11-24T22:15:31.893Z",
+   "records": 13,
+   "lastResponseSha256": "1a39f06c629b325ee8f8c7fcf51419fc17e316ce2c05e7e837735aa50d8161fc",
+   "flowId": "20d5d3cc-b3ec-4b48-9876-02e8e2195070",
+   "cartHash": "89450b0ae9d1da1a6f9d68b34b5294041f3168cd89b3c788acd069fc01639999",
+   "status": "payment-safe",
+   "attributionVerified": true,
+   "network": "base-sepolia",
+   "txHash": "0xd4ba96d6a9000940d1a9dc6c1ed5b0808ce0765933e43fe02bc6d84ab8e1c4a4"
+  }
+ ]
+}

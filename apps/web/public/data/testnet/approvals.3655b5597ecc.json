@@ -1,0 +1,114 @@
+{
+ "schema": 1,
+ "generationId": "20261124222227-4e208f",
+ "network": "testnet",
+ "headBlocks": {
+  "133": "36186000",
+  "84532": "63184466"
+ },
+ "generatedAt": "2026-11-24T22:22:40.826Z",
+ "mode": "mock",
+ "labels": [
+  "HSK testnet",
+  "HSP mock rows are labelled and never counted as HSP payments"
+ ],
+ "kind": "approvals",
+ "data": [
+  {
+   "at": "2026-11-24T22:15:11.439Z",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0xa469d7206b6ebb8548c696d28457cf94371831ac4667b19e2637615aa1fd3e6a",
+   "reservationKey": "0x230e7249a12be52a14ae2df7ae1587fc6a7d46b1df5d7d6a173dbf1db4363b3c",
+   "paymentChainId": 84532,
+   "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "digest": "0xbc7c7fce08e29e356da8bb76bd21be8f67b894a414cdfe43432f11b0c517f795",
+   "rulesPassed": 11,
+   "rulesetVersion": "chainpe-cosigner rules 1-11 (DATA-FORMATS §11)"
+  },
+  {
+   "at": "2026-11-24T22:13:15.871Z",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0x338a24265f90ea394d2e9f8626c68cd200916b198b96d6ccddc375f4abf42eda",
+   "reservationKey": "0xf66b30fdba4928f0756c0c38b005259c4a2fb450fdca10801f3e8e794227e35c",
+   "paymentChainId": 84532,
+   "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "digest": "0x105c0f9dac9596c0993e50c136285429006753dbeac0c8fd5cc5f2280cdab4e8",
+   "rulesPassed": 11,
+   "rulesetVersion": "chainpe-cosigner rules 1-11 (DATA-FORMATS §11)"
+  },
+  {
+   "at": "2026-11-24T22:11:34.062Z",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0x387beb8afe10f7caa186632187a63b1d8fee45885092bf7a03d62b636a649c47",
+   "reservationKey": "0xad79869a823dba5d4e384780a2fa2feabfb6ce7c51fa70007e7cf1fe19f3dc22",
+   "paymentChainId": 84532,
+   "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "digest": "0x9295f556281dea698d1b9fa624439d2d7bce6f1f2fc3562e8b7ccb0857fa2abe",
+   "rulesPassed": 11,
+   "rulesetVersion": "chainpe-cosigner rules 1-11 (DATA-FORMATS §11)"
+  },
+  {
+   "at": "2026-11-24T22:07:55.112Z",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0xca7f2f34eecc83835b10cbefd1a0a86d8b7561c1225aec71d6335ab40ee6aa14",
+   "reservationKey": "0x3c5b4d9348a112387bfb919ac6756b1a587c19635e022c70b99aa292b678d6dd",
+   "paymentChainId": 84532,
+   "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "digest": "0x048084248c22bc50d1bc3b4ee2629938cf945c07adcbdb5eb6ab5ac9ee547810",
+   "rulesPassed": 11,
+   "rulesetVersion": "chainpe-cosigner rules 1-11 (DATA-FORMATS §11)"
+  },
+  {
+   "at": "2026-11-24T22:06:05.861Z",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0x8593761f7e5d7437af8a01736aec551ca55ba7eb73d1fe89baa6add283458a10",
+   "reservationKey": "0x20857dc8fa99110f6f9dd951b18140ddf05ad72eea6137523a6864b92882cbbd",
+   "paymentChainId": 84532,
+   "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "digest": "0xab0db99b0bdb871d8a2cf3f75b833ee97dc979dd976e3bd1b4b7577977bdf5c0",
+   "rulesPassed": 11,
+   "rulesetVersion": "chainpe-cosigner rules 1-11 (DATA-FORMATS §11)"
+  },
+  {
+   "at": "2026-11-24T18:19:53.187Z",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0xd1645501d888fd006b75102f31b880e955336e78a829443cc35f814e2f2732ae",
+   "reservationKey": "0xb6cee00a357cbd788eb02c3f7d72fd0e8936d058cb238882abe83ad227251121",
+   "paymentChainId": 84532,
+   "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "digest": "0x388afe446279e6498b72a874ec9e12feb38f34845924af7f5c93944a3bc09700",
+   "rulesPassed": 11,
+   "rulesetVersion": "chainpe-cosigner rules 1-11 (DATA-FORMATS §11)"
+  },
+  {
+   "at": "2026-11-24T18:18:25.013Z",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0x31bdaa09e52fa97efb45945b3a94952585303c24f6920f5e81673ebb8abf634e",
+   "reservationKey": "0xff9bd2f0e60a48e8aa4d2dd4e16d0ef71508cc62aee1008aa63ded6d8adefbf5",
+   "paymentChainId": 133,
+   "token": "0x204407D9abaF3bFD8C5e6b89721Fb035f8B5f87d",
+   "digest": "0x4827589fd74fb71901d29cb4fc655cb9eaa2dece080e31dbb287f930958bc92c",
+   "rulesPassed": 11,
+   "rulesetVersion": "chainpe-cosigner rules 1-11 (DATA-FORMATS §11)"
+  },
+  {
+   "at": "2026-11-24T18:16:12.919Z",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0x3d12dc24f7efe5f47e5510c3f888d3abdf3f306423fdd1b3802e059a24750f3f",
+   "reservationKey": "0x190fe0045c5121b85d3f00577adf54304a85a6c371665fd0e9555f3081925e42",
+   "paymentChainId": 84532,
+   "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "digest": "0x1f37bb5572d1762eedc72f18b979f713e21b49bafa2ffef18720deaecf0e83d8",
+   "rulesPassed": 11,
+   "rulesetVersion": "chainpe-cosigner rules 1-11 (DATA-FORMATS §11)"
+  }
+ ]
+}

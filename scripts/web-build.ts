@@ -11,11 +11,10 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { COSIGNER_ENV_FILE, ENV_FILE, ROOT } from "./lib/profile.js";
-import { parseEnvFile } from "./lib/envfile.js";
-import { isSecretKey } from "@chainpe/node-kit";
+import { ROOT } from "./lib/profile.js";
+import { collectSecretValues, findSecrets } from "./lib/secret-scan.js";
 
 const i = process.argv.indexOf("--network");
 // ADR-021 F14: the default follows the profile (CHAINPE_NETWORK=mainnet → mainnet), never silently the testnet build
@@ -30,43 +29,7 @@ execFileSync("npx", ["vite", "build"], { cwd: web, env: { ...env, VITE_NETWORK_S
 const dataDir = join(web, "dist/data");
 if (existsSync(dataDir)) for (const d of readdirSync(dataDir)) if (d !== network) rmSync(join(dataDir, d), { recursive: true, force: true });
 
-export function findSecrets(dir: string, secrets: string[]): string[] {
-  const hits: string[] = [];
-  const walk = (d: string) => {
-    for (const f of readdirSync(d)) {
-      const p = join(d, f);
-      if (statSync(p).isDirectory()) walk(p);
-      else {
-        const text = readFileSync(p, "utf8");
-        for (const s of secrets) if (text.includes(s)) hits.push(`${p}: contains a secret value (${s.slice(0, 4)}…)`);
-        if (/"apiToken"\s*:/.test(text)) hits.push(`${p}: contains an "apiToken" field`);
-      }
-    }
-  };
-  walk(dir);
-  return hits;
-}
-
-const envFiles = [ENV_FILE, COSIGNER_ENV_FILE, join(ROOT, ".data/rehearsal/env"), join(ROOT, ".data/rehearsal/env.cosigner"),
-  ...readdirSync(ROOT).filter((f) => /^\.env(\.cosigner)?\.bak-/.test(f)).map((f) => join(ROOT, f)),
-  ...readdirSync(web).filter((f) => f.startsWith(".env")).map((f) => join(web, f))];
-const keyedUrl = (v: string) => /^https?:\/\//.test(v) && (() => { try { const u = new URL(v); return !!(u.username || u.password || u.search); } catch { return false; } })();
-const raw = envFiles.flatMap((f) => Object.entries(parseEnvFile(f))).filter(([k, v]) => (isSecretKey(k) || keyedUrl(v)) && v.length >= 12).map(([, v]) => v);
-for (const st of ["testnet", "rehearsal"]) {
-  const f = join(ROOT, ".data", st, "stack.json");
-  if (existsSync(f)) {
-    const tok = (JSON.parse(readFileSync(f, "utf8")) as { guardian?: { apiToken?: string } }).guardian?.apiToken;
-    if (tok) raw.push(tok);
-  }
-}
-// Phase 6: the OKX recorded-contract mock's TEST key and the self-test outside seller's key (never in the bundle either)
-for (const st of ["testnet", "rehearsal"]) {
-  const okx = join(ROOT, ".data", st, "okx-mock.json");
-  if (existsSync(okx)) raw.push(String((JSON.parse(readFileSync(okx, "utf8")) as { key?: string }).key ?? ""));
-  const sk = join(ROOT, ".data", st, "sellers/selftest-outside/seller.key");
-  if (existsSync(sk)) raw.push(readFileSync(sk, "utf8").trim());
-}
-const secretValues = raw.filter((v) => v.length >= 12).flatMap((v) => [v, v.replace(/^0x/, ""), Buffer.from(v).toString("base64")]).filter((v) => v.length >= 12);
+const { raw, forms: secretValues, envFiles } = collectSecretValues(ROOT);
 const hits = findSecrets(join(web, "dist"), [...new Set(secretValues)]);
 if (hits.length) {
   console.error(`web:build REFUSED — secrets in the public build:\n${hits.join("\n")}`);

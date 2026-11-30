@@ -27,10 +27,17 @@ contracts/deployments/hardhat.json
 .playwright-mcp/
 *.log
 
-# Phase 4 — generated web artifacts (the testnet snapshot under apps/web/public/data/testnet is regenerable: npm run ledger:cron)
+# Phase 4 — generated web artifacts
 apps/web/test-results/
 apps/web/playwright-report/
 apps/web/public/data/rehearsal/
+# G7: the published ledger snapshots ARE tracked, so a fresh clone's /proof shows data (testnet now, mainnet from Dec 1).
+# `data/` above ignores the whole directory: re-include it, ignore its children, then re-include only these two networks.
+# Scan before committing a new snapshot (scripts/lib/secret-scan.ts; web:build runs the same scan on dist/).
+!apps/web/public/data/
+apps/web/public/data/*
+!apps/web/public/data/testnet/
+!apps/web/public/data/mainnet/
 # landing (Next.js static export)
 apps/landing/.next/
 apps/landing/out/

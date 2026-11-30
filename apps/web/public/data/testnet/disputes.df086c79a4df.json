@@ -1,0 +1,33 @@
+{
+ "schema": 1,
+ "generationId": "20261125104535-dab418",
+ "network": "testnet",
+ "headBlocks": {
+  "133": "36208122",
+  "84532": "63405207",
+  "11155111": "12209031"
+ },
+ "generatedAt": "2026-11-25T10:46:10.595Z",
+ "mode": "mixed",
+ "labels": [
+  "HSK testnet",
+  "HSP mock rows are labelled and never counted as HSP payments"
+ ],
+ "kind": "disputes",
+ "data": [
+  {
+   "receiptHash": "0x2baabfc8cbe099a6372612ce795c60b5821fb5f185c527bc97cb7bb279335aae",
+   "reasonHash": "0x928abc7c92293500dbc4b9e005ba5ec94505b07446ddc83487d868d3bb969f12",
+   "reasonJson": "{\"code\":\"wrong_content\",\"note\":\"dispute e2e: the deliverable did not match the request <b>(test)</b>\",\"receiptHash\":\"0x2baabfc8cbe099a6372612ce795c60b5821fb5f185c527bc97cb7bb279335aae\"}",
+   "disputeTx": "0x23e91ad85fa628c765c1d0eb58a752b1bfd78b090cec52fe0052d4aa157355d6",
+   "at": "2026-11-24T18:21:12.276Z"
+  },
+  {
+   "receiptHash": "0xf278232e201f5ea83a91e044b465900557deaf4cc8547163b3d3e5765e0adf8f",
+   "reasonHash": "0xa5d2af3bb47727bb8ca4ef8452fe471608afa68c008d7000336ab1146e4becb7",
+   "reasonJson": "{\"code\":\"other\",\"note\":\"Phase 7 evidence batch: a deliberate dispute by the buyer (ROADMAP §4)\",\"receiptHash\":\"0xf278232e201f5ea83a91e044b465900557deaf4cc8547163b3d3e5765e0adf8f\"}",
+   "disputeTx": "0x1cc59efb3b7c6c081ced3c96b760e36f4b40f005ce06d1d7e1b41f96104c53a0",
+   "at": "2026-11-25T00:20:00.346Z"
+  }
+ ]
+}

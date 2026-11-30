@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "generationId": "20261124222227-4e208f",
+ "network": "testnet",
+ "headBlocks": {
+  "133": "36186000",
+  "84532": "63184466"
+ },
+ "generatedAt": "2026-11-24T22:22:40.826Z",
+ "mode": "mock",
+ "labels": [
+  "HSK testnet",
+  "HSP mock rows are labelled and never counted as HSP payments"
+ ],
+ "kind": "registry",
+ "data": [
+  {
+   "at": "2026-11-24T22:09:05.865Z",
+   "network": "testnet",
+   "status": "refused",
+   "agentWallet": "0xe3FA3eCF2F06E0ddfb847cC6f5bEeA8635F0158B"
+  },
+  {
+   "at": "2026-11-24T22:10:30.739Z",
+   "network": "testnet",
+   "status": "unbound",
+   "agentWallet": "0xe3FA3eCF2F06E0ddfb847cC6f5bEeA8635F0158B",
+   "agentId": "3",
+   "name": "Self-test outside seller (EN→KR glossary)",
+   "registerTx": "0x2876e531d4deae75260624ff8af0d3eff64e1bd999109dfb15f44ddec79768e7",
+   "selfTest": true
+  },
+  {
+   "at": "2026-11-24T22:10:44.648Z",
+   "network": "testnet",
+   "status": "bound",
+   "agentWallet": "0xe3FA3eCF2F06E0ddfb847cC6f5bEeA8635F0158B",
+   "agentId": "3",
+   "bindTx": "0xe1a56c1ccc08de00342d62f526bd1fefdd5fdcd963ae3ca29d9876cb440ddc4d",
+   "selfTest": true
+  }
+ ]
+}

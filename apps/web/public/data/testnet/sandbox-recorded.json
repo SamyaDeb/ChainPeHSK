@@ -1,0 +1,142 @@
+{
+  "checkoutHash": "0x60baefa98017fff50e469e14d55af57c55cf35f08316b9fdf252d15516a54f69",
+  "taskId": "market-brief",
+  "sellerAgentId": "0",
+  "label": "HSP mock",
+  "signer": "mpc",
+  "startedAt": "2026-11-25T00:30:55.575Z",
+  "events": [
+    {
+      "id": 1,
+      "at": "2026-11-25T00:30:55.638Z",
+      "kind": "stage",
+      "name": "quoted",
+      "note": "seller #0 quoted 0.20 USD (seller-signed checkout, verified against ERC-8004)"
+    },
+    {
+      "id": 2,
+      "at": "2026-11-25T00:30:55.749Z",
+      "kind": "stage",
+      "name": "paying",
+      "note": "closed mandate signed by the sandbox agent key → Guardian"
+    },
+    {
+      "id": 3,
+      "at": "2026-11-25T00:30:55.744Z",
+      "kind": "state",
+      "name": "RECEIVED"
+    },
+    {
+      "id": 4,
+      "at": "2026-11-25T00:30:56.115Z",
+      "kind": "state",
+      "name": "ORDER_LOADED"
+    },
+    {
+      "id": 5,
+      "at": "2026-11-25T00:30:56.130Z",
+      "kind": "state",
+      "name": "PREPARED"
+    },
+    {
+      "id": 6,
+      "at": "2026-11-25T00:30:56.234Z",
+      "kind": "state",
+      "name": "CHECKED"
+    },
+    {
+      "id": 7,
+      "at": "2026-11-25T00:30:56.323Z",
+      "kind": "state",
+      "name": "RESERVING"
+    },
+    {
+      "id": 8,
+      "at": "2026-11-25T00:31:11.565Z",
+      "kind": "state",
+      "name": "RESERVED",
+      "txs": {
+        "reserveTx": "0x7a933f33b71f43a1a65b42c5c5a9c86ab18dbcb2f3464a924ce0a417b0c3a24b"
+      }
+    },
+    {
+      "id": 9,
+      "at": "2026-11-25T00:31:11.568Z",
+      "kind": "state",
+      "name": "SIGNING"
+    },
+    {
+      "id": 10,
+      "at": "2026-11-25T00:31:13.033Z",
+      "kind": "state",
+      "name": "SIGNED"
+    },
+    {
+      "id": 11,
+      "at": "2026-11-25T00:31:13.065Z",
+      "kind": "state",
+      "name": "SUBMITTING"
+    },
+    {
+      "id": 12,
+      "at": "2026-11-25T00:31:13.079Z",
+      "kind": "state",
+      "name": "SUBMITTED"
+    },
+    {
+      "id": 13,
+      "at": "2026-11-25T00:31:37.484Z",
+      "kind": "state",
+      "name": "SAFE",
+      "txs": {
+        "paymentTx": "0xe1839ecf55027d82789b002eae298362fbe02ece666920a6aedcfa32b5f5eae2"
+      }
+    },
+    {
+      "id": 14,
+      "at": "2026-11-25T00:31:38.278Z",
+      "kind": "state",
+      "name": "SETTLING",
+      "chainIds": {
+        "paymentChainId": 84532
+      }
+    },
+    {
+      "id": 15,
+      "at": "2026-11-25T00:31:53.923Z",
+      "kind": "state",
+      "name": "SETTLED",
+      "txs": {
+        "settleTx": "0x4663395400297bca4bc859fd05b6778699357d3d0124e16e2680bab1670e822e",
+        "paymentTx": "0xe1839ecf55027d82789b002eae298362fbe02ece666920a6aedcfa32b5f5eae2"
+      }
+    },
+    {
+      "id": 16,
+      "at": "2026-11-25T00:31:56.508Z",
+      "kind": "state",
+      "name": "ANCHORING"
+    },
+    {
+      "id": 17,
+      "at": "2026-11-25T00:32:10.029Z",
+      "kind": "stage",
+      "name": "delivered",
+      "note": "seller delivered; deliveryHash signed by its agentWallet and checked"
+    },
+    {
+      "id": 18,
+      "at": "2026-11-25T00:32:10.029Z",
+      "kind": "stage",
+      "name": "anchored",
+      "txs": {
+        "anchorTx": "0x99a04bbefda5f33e84bf8d24e6b115d75843f56b78de8f5a2c819f429a419f6b"
+      },
+      "receiptHash": "0xf9ef7f670fe10ccef732cff14127d7399b4f2fc5a8b0b1aa6257ed4904bd826a"
+    }
+  ],
+  "done": true,
+  "receiptHash": "0xf9ef7f670fe10ccef732cff14127d7399b4f2fc5a8b0b1aa6257ed4904bd826a",
+  "seconds": 74,
+  "outcome": "delivered"
+}

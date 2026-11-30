@@ -1,0 +1,74 @@
+{
+ "schema": 1,
+ "generationId": "20261124222227-4e208f",
+ "network": "testnet",
+ "headBlocks": {
+  "133": "36186000",
+  "84532": "63184466"
+ },
+ "generatedAt": "2026-11-24T22:22:40.826Z",
+ "mode": "mock",
+ "labels": [
+  "HSK testnet",
+  "HSP mock rows are labelled and never counted as HSP payments"
+ ],
+ "kind": "reputation",
+ "data": {
+  "0": {
+   "raw": 5,
+   "backed": 3,
+   "disputes": 1,
+   "score": 67.5,
+   "volumeUsdMicros": "600180",
+   "totalSettledUsdMicros": "2000600",
+   "distinctPayingMandates": 10,
+   "receipts": 10,
+   "washFlagged": 0,
+   "unbacked": 1,
+   "disputedReviews": 1,
+   "label": "payment-backed, not Sybil-proof"
+  },
+  "1": {
+   "raw": 0,
+   "backed": 0,
+   "disputes": 0,
+   "score": null,
+   "volumeUsdMicros": "0",
+   "totalSettledUsdMicros": "1500000",
+   "distinctPayingMandates": 3,
+   "receipts": 3,
+   "washFlagged": 0,
+   "unbacked": 0,
+   "disputedReviews": 0,
+   "label": "payment-backed, not Sybil-proof"
+  },
+  "2": {
+   "raw": 0,
+   "backed": 0,
+   "disputes": 0,
+   "score": null,
+   "volumeUsdMicros": "0",
+   "totalSettledUsdMicros": "0",
+   "distinctPayingMandates": 0,
+   "receipts": 0,
+   "washFlagged": 0,
+   "unbacked": 0,
+   "disputedReviews": 0,
+   "label": "payment-backed, not Sybil-proof"
+  },
+  "3": {
+   "raw": 0,
+   "backed": 0,
+   "disputes": 0,
+   "score": null,
+   "volumeUsdMicros": "0",
+   "totalSettledUsdMicros": "100030",
+   "distinctPayingMandates": 1,
+   "receipts": 1,
+   "washFlagged": 0,
+   "unbacked": 0,
+   "disputedReviews": 0,
+   "label": "payment-backed, not Sybil-proof"
+  }
+ }
+}

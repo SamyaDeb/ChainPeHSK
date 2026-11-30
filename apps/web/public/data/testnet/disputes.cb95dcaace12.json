@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "generationId": "20261124185550-ff9986",
+ "network": "testnet",
+ "headBlocks": {
+  "133": "36179916",
+  "84532": "63123092"
+ },
+ "generatedAt": "2026-11-24T18:55:58.902Z",
+ "mode": "mock",
+ "labels": [
+  "HSK testnet",
+  "HSP mock rows are labelled and never counted as HSP payments"
+ ],
+ "kind": "disputes",
+ "data": [
+  {
+   "receiptHash": "0x2baabfc8cbe099a6372612ce795c60b5821fb5f185c527bc97cb7bb279335aae",
+   "reasonHash": "0x928abc7c92293500dbc4b9e005ba5ec94505b07446ddc83487d868d3bb969f12",
+   "reasonJson": "{\"code\":\"wrong_content\",\"note\":\"dispute e2e: the deliverable did not match the request <b>(test)</b>\",\"receiptHash\":\"0x2baabfc8cbe099a6372612ce795c60b5821fb5f185c527bc97cb7bb279335aae\"}",
+   "disputeTx": "0x23e91ad85fa628c765c1d0eb58a752b1bfd78b090cec52fe0052d4aa157355d6",
+   "at": "2026-11-24T18:21:12.276Z"
+  }
+ ]
+}

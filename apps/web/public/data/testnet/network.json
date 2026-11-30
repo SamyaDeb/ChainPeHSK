@@ -1,0 +1,88 @@
+{
+ "schema": 1,
+ "name": "testnet",
+ "label": "HSK testnet",
+ "generatedAt": "2026-11-25T10:35:09.469Z",
+ "hsk": {
+  "chainId": 133,
+  "rpcs": [
+   "https://testnet.hsk.xyz"
+  ],
+  "explorer": "https://testnet-explorer.hskchain.net",
+  "identity": "0xC4893c235699E8Eb071972fC21DEba81131c2783",
+  "reputation": "0xC025cf92b31Dd7a313F269a4f711d6baE54663b6",
+  "mandates": "0x84120F91F829A8328ace664D0dB0a4093e21849f",
+  "receipts": "0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0",
+  "fromBlock": "36171330",
+  "directToken": "0x204407D9abaF3bFD8C5e6b89721Fb035f8B5f87d"
+ },
+ "paymentChains": [
+  {
+   "chainId": 84532,
+   "name": "Base Sepolia",
+   "rpcs": [
+    "https://sepolia.base.org",
+    "https://base-sepolia-rpc.publicnode.com"
+   ],
+   "explorer": "https://sepolia.basescan.org",
+   "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "maxRange": 200
+  },
+  {
+   "chainId": 11155111,
+   "name": "Ethereum Sepolia",
+   "rpcs": [
+    "https://ethereum-sepolia-rpc.publicnode.com",
+    "https://sepolia.gateway.tenderly.co"
+   ],
+   "explorer": "https://sepolia.etherscan.io",
+   "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+   "maxRange": 500
+  }
+ ],
+ "guardians": [
+  "0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF"
+ ],
+ "principals": [
+  "0x476410BeD24520F0649530204E9B6f6B9c34bee0"
+ ],
+ "payers": [
+  {
+   "address": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "mode": "mpc"
+  },
+  {
+   "address": "0xE870Ee80a9F04232A2e0c343cd14aF409c6ed02d",
+   "mode": "local"
+  },
+  {
+   "address": "0x387a71743E4F45070C7a70ADA49bb69C0Ea60c87",
+   "mode": "okx",
+   "label": "okx (mock — no API key) · detection only"
+  }
+ ],
+ "mockRelayers": [
+  "0x9BA8242E209f7B9F500dbAbD24255E6Ad1486acE"
+ ],
+ "ourSellerAgentIds": [
+  "0",
+  "1",
+  "2"
+ ],
+ "ourAddresses": [
+  "0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9",
+  "0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF",
+  "0x5E242a2c57C176648E77eC6013488B2d9453ff54",
+  "0x9BA8242E209f7B9F500dbAbD24255E6Ad1486acE",
+  "0x476410BeD24520F0649530204E9B6f6B9c34bee0",
+  "0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1",
+  "0x1B657999ac68A6a6B6E33B6B02fd8374eeE38bFa",
+  "0xE870Ee80a9F04232A2e0c343cd14aF409c6ed02d",
+  "0xaC6f2b7bFaa9b117Ca315A9f95Bf75710441F4BA",
+  "0x743e959Ce9489A1765E939dF48Bd6Cdba1A68cf6",
+  "0x43b7027Ea8B5F2c82487c901bAd615Ad3A291440",
+  "0x23c1c6544b8544859fb8615301c1A9b5F55e590B"
+ ],
+ "cosignerRefusalsUrl": "http://127.0.0.1:8849/v1/refusals",
+ "cosignerScope": "co-signer runs as a separate local process on this machine — not 2-of-2 security (testnet / rehearsal)"
+}

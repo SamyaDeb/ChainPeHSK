@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "generationId": "20261124185550-ff9986",
+ "network": "testnet",
+ "headBlocks": {
+  "133": "36179916",
+  "84532": "63123092"
+ },
+ "generatedAt": "2026-11-24T18:55:58.902Z",
+ "mode": "mock",
+ "labels": [
+  "HSK testnet",
+  "HSP mock rows are labelled and never counted as HSP payments"
+ ],
+ "kind": "findings",
+ "data": [
+  {
+   "kind": "VIOLATION",
+   "chainId": 84532,
+   "txHash": "0x3189828eb1e1e4436f7c94d6bacf92781474858042385be6375406d5cf387417",
+   "payer": "0xE870Ee80a9F04232A2e0c343cd14aF409c6ed02d",
+   "evidence": [
+    {
+     "chainId": 84532,
+     "tx": "0x3189828eb1e1e4436f7c94d6bacf92781474858042385be6375406d5cf387417",
+     "what": "payment transfer"
+    }
+   ],
+   "message": "Payment 0x3189828eb1e1e4436f7c94d6bacf92781474858042385be6375406d5cf387417 has no reservation on HSK → VIOLATION (10000 from 0xE870Ee80a9F04232A2e0c343cd14aF409c6ed02d to 0x43b7027Ea8B5F2c82487c901bAd615Ad3A291440)"
+  },
+  {
+   "kind": "VIOLATION",
+   "chainId": 84532,
+   "txHash": "0x3553d252e6ba4897664492f42a9bd35ffd1a3b5de4b3d016154dbd0e231b8235",
+   "payer": "0xE870Ee80a9F04232A2e0c343cd14aF409c6ed02d",
+   "evidence": [
+    {
+     "chainId": 84532,
+     "tx": "0x3553d252e6ba4897664492f42a9bd35ffd1a3b5de4b3d016154dbd0e231b8235",
+     "what": "payment transfer"
+    }
+   ],
+   "message": "Payment 0x3553d252e6ba4897664492f42a9bd35ffd1a3b5de4b3d016154dbd0e231b8235 has no reservation on HSK → VIOLATION (10000 from 0xE870Ee80a9F04232A2e0c343cd14aF409c6ed02d to 0x43b7027Ea8B5F2c82487c901bAd615Ad3A291440)"
+  }
+ ]
+}

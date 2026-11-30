@@ -22,7 +22,7 @@ import {
 } from "@chainpe/ledger";
 import { newGenerationId, readSnapshotStore, writeFileAtomic, writeSnapshotGeneration } from "@chainpe/ledger/node";
 import { readDisputeReasons } from "@chainpe/buyer";
-import { ROOT, rehearsal } from "./lib/profile.js";
+import { ENV_FILE, ROOT, rehearsal } from "./lib/profile.js";
 import { hspSnapshotFile, paths, profileName } from "./lib/stack.js";
 import { buildLedgerNetwork } from "./lib/ledger-net.js";
 
@@ -53,7 +53,11 @@ export async function runCron(): Promise<{ dir: string; counters: unknown }> {
   const netFile = join(dir, "network.json");
   const strip = (n: LedgerNetwork) => JSON.stringify({ ...n, generatedAt: "" });
   const prevNet = existsSync(netFile) ? (JSON.parse(readFileSync(netFile, "utf8")) as LedgerNetwork) : undefined;
-  if (!prevNet || strip(prevNet) !== strip(net)) writeFileAtomic(netFile, JSON.stringify(net, null, 1));
+  // G7: a fresh clone has no env file, so no role addresses (they derive from keys) — keep the committed network.json
+  // instead of overwriting it with empty payers/guardians (the published snapshot needs them to label its rows)
+  const envFile = rehearsal() ? join(ROOT, ".data/rehearsal/env") : ENV_FILE;
+  if (prevNet && !existsSync(envFile)) console.log(`ledger:cron: no ${rehearsal() ? ".data/rehearsal/env" : ".env"} — keeping the committed ${net.name}/network.json`);
+  else if (!prevNet || strip(prevNet) !== strip(net)) writeFileAtomic(netFile, JSON.stringify(net, null, 1));
   if (CONFIG_ONLY) return { dir, counters: null };
 
   const client = (rpc: string) => createPublicClient({ transport: http(rpc, { timeout: 15_000 }) }) as PublicClient;

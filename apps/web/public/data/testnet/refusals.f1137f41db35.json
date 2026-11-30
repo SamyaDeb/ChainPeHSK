@@ -1,0 +1,104 @@
+{
+ "schema": 1,
+ "generationId": "20261124185550-ff9986",
+ "network": "testnet",
+ "headBlocks": {
+  "133": "36179916",
+  "84532": "63123092"
+ },
+ "generatedAt": "2026-11-24T18:55:58.902Z",
+ "mode": "mock",
+ "labels": [
+  "HSK testnet",
+  "HSP mock rows are labelled and never counted as HSP payments"
+ ],
+ "kind": "refusals",
+ "data": [
+  {
+   "at": "2026-11-24T15:59:12.515Z",
+   "sessionId": "cs-d5c19db4-5995-48b5-8fb3-a6bfe3899f7b",
+   "rule": "PRINCIPAL",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0xaf6e6ca0028d880130bcfeec0512539bfe10fd19818473a00a438bb56f30d941",
+   "detail": "mandate principal 0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF is not allowed",
+   "reservation": {
+    "exists": true,
+    "reservationKey": "0x742d0b9e41f729de46d97f28b7a966064344a9aee437925f32434e1140a32760",
+    "status": "Reserved"
+   },
+   "signature": "none (refused before the final round)"
+  },
+  {
+   "at": "2026-11-24T15:58:29.273Z",
+   "sessionId": "cs-22be5e16-5427-4875-988b-5c384a8e209c",
+   "rule": "AMOUNT",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0x41f44d7dd034477bf40bb0e60d9f138a43102ee5b3a2a95cfb3e4a4a5d9cfbc3",
+   "detail": "value 400000 > reserved 300000",
+   "reservation": {
+    "exists": true,
+    "reservationKey": "0x99d40a31929f79b89978232e774fea5b0c3b9a33a3c1944e95c7c2b2ea32c265",
+    "status": "Released"
+   },
+   "signature": "none (refused before the final round)"
+  },
+  {
+   "at": "2026-11-24T15:58:14.972Z",
+   "sessionId": "cs-7d55f7c3-5bfe-473b-a763-42960fc02162",
+   "rule": "NO_RESERVATION",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0xc1b3ee7a49087a650e077432e0ae25b87fc8b81d7998c6866ae259e8208fab05",
+   "detail": "fail closed: reserveTxHash has no Reserved event for this nonce",
+   "reservation": {
+    "exists": false
+   },
+   "signature": "none (refused before the final round)"
+  },
+  {
+   "at": "2026-11-24T14:43:49.872Z",
+   "sessionId": "cs-2b4abe75-093d-456d-8665-556e897437b7",
+   "rule": "PRINCIPAL",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0x16f66a1df99887fd2f720d7e6e94f2962b1ab31abe017e29a2f07dfd2715123f",
+   "detail": "mandate principal 0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF is not allowed",
+   "reservation": {
+    "exists": true,
+    "reservationKey": "0x55ec2e226926fc9c76ab52285ee26e82aa7c9bd293bb1b6306c79f9b42712739",
+    "status": "Reserved"
+   },
+   "signature": "none (refused before the final round)"
+  },
+  {
+   "at": "2026-11-24T14:42:59.465Z",
+   "sessionId": "cs-c4eec4fc-5132-4c54-8f12-e2cfed6d1608",
+   "rule": "AMOUNT",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0xdc98ef3fffeca40e1c61ccc05de868f87c0ff3d0618ef0314a889adc8ab27fda",
+   "detail": "value 400000 > reserved 300000",
+   "reservation": {
+    "exists": true,
+    "reservationKey": "0xd84631aabd02eca8341cade90262189930df927ebd77418a33dd2d1ab57d4cbc",
+    "status": "Released"
+   },
+   "signature": "none (refused before the final round)"
+  },
+  {
+   "at": "2026-11-24T14:42:45.043Z",
+   "sessionId": "cs-8bea0a87-5d85-476b-b7d9-146b540573dd",
+   "rule": "NO_RESERVATION",
+   "kind": "transfer",
+   "from": "0x23c1c6544b8544859fb8615301c1A9b5F55e590B",
+   "nonce": "0x385456758c9813589aef6eed3ada001f0db0696dc341649597358a4bd6278c98",
+   "detail": "fail closed: reserveTxHash has no Reserved event for this nonce",
+   "reservation": {
+    "exists": false
+   },
+   "signature": "none (refused before the final round)"
+  }
+ ]
+}
