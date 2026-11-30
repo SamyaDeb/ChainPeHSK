@@ -62,6 +62,7 @@
     "test:web": "vitest run apps/web",
     "e2e:phase4": "npm run build --silent && tsx scripts/e2e-phase4.ts",
     "e2e:dispute": "npm run build --silent && tsx e2e/dispute.ts",
+    "e2e:okx": "npm run build --silent && tsx scripts/e2e-okx.ts",
     "e2e:phase5": "npm run build --silent && tsx scripts/e2e-phase5.ts",
     "verify-export": "npm run build --silent && tsx scripts/verify-export.ts",
     "buyer:dispute": "npm run build --silent && tsx scripts/buyer-dispute.ts",
