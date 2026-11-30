@@ -26,7 +26,7 @@ Left on 177: smoke 0.140 · deployer 0.738 · writer 12.269 · principal 2.18 ·
   **agentId 3**; agentId 2 is an unused orphan, docs/evidence/mainnet-deploy.md). The deployer's 0.738 covers the outside seller.
 - [x] **Finish source verification** (done 2026-11-30: all 8 verified, 4 via Sourcify): `CHAINPE_NETWORK=mainnet npm run verify:testnet`
   (no gas; idempotent). Status per contract: docs/evidence/mainnet-deploy.md.
-- [ ] **DNS:** A record `sellers` → the VPS (`189.72.154.215`) in Hostinger for `chainpe.tech`, before the VPS session.
+- [x] **DNS:** A record `sellers` → the VPS (`189.72.154.215`) in Hostinger for `chainpe.tech` (done 2026-11-30; `dig` resolves on Hostinger's NS and 1.1.1.1).
 - [ ] Later sessions: co-signer second host + production keygen → new mainnet MPC payer → USDC.e ≥ 5 + Base/Eth Sepolia
   test USDC · keyed 177 RPC · VPS deploy + domains + Turnstile · mandates, lean evidence batch, HSP live sessions, /try,
   OKX (docs/OKX-PLAN-2026-11-30.md) · gaps G1–G12 (branch claude/nice-ellis-233b9e, merge is yours).
