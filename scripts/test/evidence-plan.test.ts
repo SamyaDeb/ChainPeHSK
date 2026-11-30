@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { budget, costKey, countEvidence, expandPlan, measureGas, requirementGaps, tierRequirements, validatePlan, type GasTable, type JournalRow } from "../lib/evidence-plan.js";
+import { budget, costKey, countEvidence, expandPlan, headroomOf, measureGas, requirementGaps, tierRequirements, validatePlan, type GasTable, type JournalRow } from "../lib/evidence-plan.js";
 import { MAINNET_FLOORS } from "../lib/profile.js";
 
 const ROOT = join(__dirname, "../..");
@@ -145,7 +145,7 @@ describe("evidence plan (Phase 7 A2, ROADMAP §4 as data)", () => {
       for (const r of b.rows) expect(MAINNET_FLOORS.lean[r.role as keyof typeof MAINNET_FLOORS.lean]).toBeGreaterThanOrEqual(hsk(r.withHeadroom));
       const sum = Object.values(MAINNET_FLOORS.lean).reduce((a, x) => a + x, 0) + 0.2;
       expect(sum).toBeLessThanOrEqual(24);
-      expect(Math.round(sum * 100) / 100).toBe(23.97); // ADR-030: 0.20 + 7.94 + 12.88 + 2.18 + 0.77
+      expect(Math.round(sum * 100) / 100).toBe(23.35); // ADR-031: 0.20 + 7.94 + 12.26 + 2.18 + 0.77
     });
 
     it("ADR-030: the separate OKX run (one mandate on the principal, one HSP unit on the writer) fits inside the floors", () => {
@@ -155,6 +155,15 @@ describe("evidence plan (Phase 7 A2, ROADMAP §4 as data)", () => {
       const row = (r: string) => hsk(b.rows.find((x) => x.role === r)!.withHeadroom);
       expect(MAINNET_FLOORS.lean.principal).toBeGreaterThanOrEqual(row("principal") + okxMandate);
       expect(MAINNET_FLOORS.lean.guardianHskWriter).toBeGreaterThanOrEqual(row("guardianHskWriter") + okxPayment);
+    });
+
+    it("ADR-031: the writer runs every lean unit on 12.26 HSK, with a margin of ≥ 2 failed HSP payments", () => {
+      const wei = (g: number) => Number(BigInt(g) * 500n * 10n ** 9n) / 1e18;
+      const hspUnit = wei(gas.perUnit.hsp!.guardianHskWriter!);
+      const spend = hsk(b.rows.find((x) => x.role === "guardianHskWriter")!.hsk) + hspUnit; // the batch + the separate OKX payment
+      expect(headroomOf(plan, "lean").guardianHskWriter).toBe(1.09);
+      expect(MAINNET_FLOORS.lean.guardianHskWriter).toBeLessThanOrEqual(12.2695); // what the writer holds on 177
+      expect(MAINNET_FLOORS.lean.guardianHskWriter - spend).toBeGreaterThanOrEqual(2 * hspUnit);
     });
   });
 });

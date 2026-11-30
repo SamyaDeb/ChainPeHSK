@@ -125,7 +125,7 @@ function printBudget(units: Unit[], baseFeeGwei: bigint): void {
   const b = budget({ plan, tier: TIER, units, gas, baseFeeWei: baseFeeGwei * 10n ** 9n, setupKeys: setupKeys(units) });
   console.log(`\nHSK budget — tier ${TIER}${SCALE < 1 ? ` × scale ${SCALE}` : ""}, ${units.length} units, base fee ${baseFeeGwei} gwei (gas: ${gas.source})`);
   const h = headroomOf(plan, TIER);
-  console.log(`  role                  gas          HSK      with headroom (×${h.all}; deployer ×${h.deployer})`);
+  console.log(`  role                  gas          HSK      with headroom (×${h.all}; deployer ×${h.deployer}${h.guardianHskWriter !== undefined ? `; writer ×${h.guardianHskWriter}` : ""})`);
   for (const r of b.rows) console.log(`  ${r.role.padEnd(20)} ${r.gas.toString().padStart(11)} ${Number(formatEther(r.hsk)).toFixed(3).padStart(9)} ${Number(formatEther(r.withHeadroom)).toFixed(3).padStart(10)}`);
   console.log(`  ${"TOTAL".padEnd(20)} ${"".padStart(11)} ${Number(formatEther(b.total)).toFixed(3).padStart(9)} ${Number(formatEther(b.totalWithHeadroom)).toFixed(3).padStart(10)}`);
   if (b.unmeasured.length) console.log(`  UNMEASURED (not in the total): ${b.unmeasured.join(", ")}`);

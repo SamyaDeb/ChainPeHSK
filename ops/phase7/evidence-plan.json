@@ -49,8 +49,10 @@
       "judgeTryHeadroom": 3,
       "headroom": {
         "all": 1.15,
-        "deployer": 1.02
+        "deployer": 1.02,
+        "guardianHskWriter": 1.09
       },
+      "headroomNote": "ADR-031: the writer holds 12.2695 HSK (0.6 moved to the deployer for the sellers). Its multiplier is ×1.09: 10.723 batch spend × 1.09 + the 0.468 OKX payment = 12.156 ≤ the 12.26 floor; real margin ≈ 1.08 HSK ≈ 2 failed HSP units. No unit dropped",
       "drops": "HSP 20 → 9 in the batch (hsp-base-sanctions 2 → 1 makes room for the OKX payment, ADR-030), direct 11 → 8, reviews 3 → 2 per seller, the 3 batch API /try units (the public judge runs count instead), the deployer's redeploy reserve (the Nov 30 smoke test proves deploy + verify on 177)",
       "requirements": {
         "hspPayments": 9,

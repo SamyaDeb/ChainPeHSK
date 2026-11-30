@@ -49,8 +49,9 @@ export interface Plan {
     drops?: string;
     /** live-HSP payments reserved in the budget only (D4) */
     liveHspReserve?: number;
-    /** budget multipliers (default ×1.5 every role, ×2 the deployer). ADR-027: the lean tier funds ×1.0 + an explicit margin */
-    headroom?: { all: number; deployer: number };
+    /** budget multipliers (default ×1.5 every role, ×2 the deployer). ADR-027: the lean tier funds ×1.0 + an explicit margin.
+     *  ADR-031: an optional per-role override for the Guardian HSK writer */
+    headroom?: Headroom;
     /** this tier's own §4 targets (ADR-027): merged over `requirements`, so the report's gaps match what the tier plans */
     requirements?: Partial<Requirements>;
   }>;
@@ -71,7 +72,8 @@ export function validatePlan(raw: unknown): Plan {
   for (const t of TIERS) if (!p.tiers?.[t] || !Number.isInteger(p.tiers[t].judgeTryHeadroom) || p.tiers[t].judgeTryHeadroom < 0) bad(`tier ${t} missing or bad judgeTryHeadroom`);
   for (const t of TIERS) {
     const h = p.tiers[t].headroom;
-    if (h && !(h.all >= 1 && h.all <= 3 && h.deployer >= 1 && h.deployer <= 3)) bad(`tier ${t}: headroom multipliers must be within 1…3`);
+    const inRange = (x: number | undefined) => x === undefined || (x >= 1 && x <= 3);
+    if (h && !(h.all >= 1 && h.all <= 3 && h.deployer >= 1 && h.deployer <= 3 && inRange(h.guardianHskWriter))) bad(`tier ${t}: headroom multipliers must be within 1…3`);
     for (const k of Object.keys(p.tiers[t].requirements ?? {})) if (!(k in (p.requirements ?? {}))) bad(`tier ${t}: unknown requirement ${k}`);
   }
   const mids = new Set<string>();
@@ -275,8 +277,15 @@ export function costKey(u: { item: PlanItem; review: boolean }): string {
 }
 
 /** The tier's budget multipliers: ×1.5 every role and ×2 the deployer unless the tier sets its own (ADR-027). */
-export function headroomOf(p: Plan, tier: Tier): { all: number; deployer: number } {
+export interface Headroom { all: number; deployer: number; guardianHskWriter?: number }
+export function headroomOf(p: Plan, tier: Tier): Headroom {
   return p.tiers[tier].headroom ?? { all: 1.5, deployer: 2 };
+}
+/** The multiplier one role's budget row uses: the deployer's, the writer's override (ADR-031), else `all`. */
+export function headroomFor(h: Headroom, role: string): number {
+  if (role === "deployer") return h.deployer;
+  if (role === "guardianHskWriter" && h.guardianHskWriter !== undefined) return h.guardianHskWriter;
+  return h.all;
 }
 
 /** The §4 targets a tier is measured against: the plan's requirements with the tier's own overrides (ADR-027). */
@@ -310,7 +319,7 @@ export function budget(p: { plan: Plan; tier: Tier; units: Unit[]; gas: GasTable
   const pct = (x: number) => BigInt(Math.round(x * 100));
   const rows: BudgetRow[] = [...per].map(([role, gas]) => {
     const hsk = gas * p.baseFeeWei;
-    return { role, gas, hsk, withHeadroom: (hsk * pct(role === "deployer" ? h.deployer : h.all)) / 100n };
+    return { role, gas, hsk, withHeadroom: (hsk * pct(headroomFor(h, role))) / 100n };
   }).sort((a, b) => a.role.localeCompare(b.role));
   return { tier: p.tier, baseFeeWei: p.baseFeeWei, rows, total: rows.reduce((a, r) => a + r.hsk, 0n), totalWithHeadroom: rows.reduce((a, r) => a + r.withHeadroom, 0n), unmeasured: [...unmeasured].sort() };
 }

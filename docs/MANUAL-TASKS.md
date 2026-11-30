@@ -75,7 +75,7 @@ Use this instead of the 46.6 HSK figures below.
 |---|---|---|---|---|
 | 1 | smoke (`MAINNET_SMOKE_KEY`) | `0x272f1E7d8D0e65062C72a1D61CaA2bd0B6eAf5C4` | **0.20 HSK** | `npm run mainnet:smoke` (**do this first, Nov 30**) |
 | 2 | deployer (`DEPLOYER_PRIVATE_KEY`) | `0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9` | **7.94 HSK** | deploy 6.12 · 3 sellers 1.42 · 1 outside seller 0.23 |
-| 3 | Guardian HSK writer (`GUARDIAN_HSK_WRITER_KEY`) | `0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF` | **12.88 HSK** | every reserve / settle / anchor: 8 direct + 10 HSP + refusals + A2 + 3 public `/try`, plus about 1.7 margin |
+| 3 | Guardian HSK writer (`GUARDIAN_HSK_WRITER_KEY`) | `0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF` | **12.88 HSK** → **12.26 floor** (ADR-031: it holds 12.2695 after 0.6 went to the deployer; no top-up needed) | every reserve / settle / anchor: 8 direct + 9 HSP + OKX + refusals + A2 + 3 public `/try`, about 1.08 margin |
 | 4 | principal (`PRINCIPAL_KEY`) | `0x476410BeD24520F0649530204E9B6f6B9c34bee0` | **2.18 HSK** | 7 mandates (incl. the `/try` sandbox) + A1–A3 + refusals + the OKX mandate (ADR-030) |
 | 5 | agent (`AGENT_KEY`) | `0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1` | **0.77 HSK** | 6 reviews, 1 dispute, A5 |
 | | **Total** | | **23.97 HSK** | expected spend 21.6; the rest is margin and stays in the wallets |
