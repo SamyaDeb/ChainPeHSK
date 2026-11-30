@@ -1,8 +1,8 @@
 ## Judge quickstart (2 minutes, no wallet)
-1. Open **⟨url⟩/try** → pick a task → solve the captcha → **Hire**. Watch the timeline. Every step has an explorer link:
+1. Open **`https://⟨proof host — TODO(Dec 1)⟩/#/try`** → pick a task → solve the captcha → **Hire**. Watch the timeline. Every step has an explorer link:
    reserve (HSK) → co-sign (MPC 2-of-2) → payment → settle → delivery → receipt anchored. It ends on the
    **Accountability Card**, verified in your browser.
-2. Open **⟨url⟩/proof** → any row → **Verify** (5 steps from public RPCs) → the Card → **Download statement** (the audit
+2. Open **`https://⟨proof host — TODO(Dec 1)⟩/#/proof`** → any row → **Verify** (5 steps from public RPCs) → the Card → **Download statement** (the audit
    export).
 3. The **attack panel** (`#/attacks`): A1–A5 + the rogue signer, each with its on-chain evidence.
 4. Run it yourself: `npm install && npm run build && npm run e2e:phase6` (local rehearsal chains, ≈ 10 min), or

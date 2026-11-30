@@ -26,7 +26,7 @@ Every payment an agent makes through HSP:
 - **Detection everywhere else:** a rogue alarm flags any payer transfer without a reservation in under 10 s.
 - **Two-sided:** `npx chainpe init/register/start` turns any HTTP service into a paid seller. The **open registry** pays
   the gas for outside sellers.
-- **Judges can try it:** **`⟨url⟩/try`**: no wallet, a sandbox budget enforced on chain, captcha, the live timeline,
+- **Judges can try it:** **`https://⟨proof host — TODO(Dec 1)⟩/#/try`**: no wallet, a sandbox budget enforced on chain, captcha, the live timeline,
   then the Card.
 - **Agents everywhere:** a **Claude Desktop MCP server** (4 tools, confirm + quote id); an **A2A v0.3.0** Agent Card +
   `message/send`; an **OKX Agentic Wallet** signer backend (detection only, honestly labelled).
@@ -34,26 +34,34 @@ Every payment an agent makes through HSP:
 ## Built on HSK mainnet (Dec 1)
 | Contract | Address |
 |---|---|
-| MandateRegistry | ⟨hsk.blockscout.com link⟩ |
-| ReceiptRegistry | ⟨…⟩ |
-| ERC-8004 IdentityRegistry | ⟨…⟩ |
-| ERC-8004 ReputationRegistry | ⟨…⟩ |
+| MandateRegistry | ⟨hsk.blockscout.com link — TODO(Dec 1)⟩ |
+| ReceiptRegistry | ⟨link — TODO(Dec 1)⟩ |
+| ERC-8004 IdentityRegistry | ⟨link — TODO(Dec 1)⟩ |
+| ERC-8004 ReputationRegistry | ⟨link — TODO(Dec 1)⟩ |
+Ownership of both ERC-8004 proxies sits with a cold wallet (MAINNET_OWNER), checked by `npm run verify:deployment`; the
+Mandate and Receipt registries have no owner and no upgrade path.
 Contracts are frozen (`contracts/FROZEN.json`): the deployed runtime equals the frozen bytecode (`npm run freeze:check -- --onchain`).
 
-## Live numbers (from `/proof`, ⟨date⟩)
-⟨N⟩ payments · ⟨networks⟩ · ⟨N⟩ outside sellers · ⟨N⟩ attacks refused · ⟨N⟩ co-signer refusals · judge run `/try`: ⟨s⟩ s
+## Live numbers (from `/proof`, ⟨date — TODO(Dec 1)⟩)
+TODO(Dec 1): ⟨N⟩ payments · ⟨networks⟩ · ⟨N⟩ outside sellers · ⟨N⟩ attacks refused · ⟨N⟩ co-signer refusals · judge run `/try`: ⟨s⟩ s
+— all TODO(Dec 1), copied from the mainnet `/proof` counters (`npm run landing:refresh -- --network mainnet` prints them).
+Never paste a testnet or mock number here. For reference, the testnet snapshot (Nov 25) shows 33 anchored receipts:
+3 live HSP (Base Sepolia), 10 direct HSK rail, 20 HSP mock (not counted), 7 attacks refused, 12 co-signer refusals.
 
 ## Honest scope
 - HSP payments settle on Base / Eth Sepolia via **HSP QA**. Contracts, identity, reservations, receipts and a direct rail
   are on HSK mainnet. HSP QA access is live for our egress IPs (first live payment-safe payment on Nov 25, golden
   `cart_hash` / `payment_hash` matched). Any row made through our local HSP mock (development, tests) is labelled
   "HSP mock" and never counted.
-- The Guardian and the co-signer are both run by us (separate services and key shares). Roadmap: a TEE or an independent
-  operator.
+- The Guardian and the co-signer are both run by us (separate services and key shares, ⟨TODO(Dec 1): on two hosts, or the
+  "detection only" fallback⟩). Roadmap: a TEE or an independent operator.
+- The MPC co-signer uses DKLs23 under Silence Laboratories' Non-Commercial licence: licensed for the hackathon; the
+  production path is a commercial licence or an Apache-licensed threshold-ECDSA library.
+- The operational role keys are hot keys with small balances (≤ 24 HSK in all); contract ownership sits with a cold wallet.
 - AP2-aligned (EIP-712 profile), not SD-JWT-conformant.
 - Reputation is payment-backed, not Sybil-proof. Disputes affect reputation; there is no escrow.
-- OKX: OKX states its keys live in a TEE. For us that backend is detection only. ⟨"mock — no API key" unless a real login
-  ran⟩.
+- OKX: OKX states its keys live in a TEE. For us that backend is detection only. Labelled **"okx (mock — no API key)"**; this line changes to "real payment, detection only" with its Card link only if
+  `npm run e2e:okx -- --network mainnet` succeeds on Dec 1 (TODO(Dec 1)).
 
 ## Built during the hackathon vs reused
 Everything in this repo was written Nov 24 – Dec 2, 2026 as a new standalone project. Earlier ChainPe work (Avalanche and
@@ -67,4 +75,4 @@ Arbitrum x402 editions) was used only as a reference, copied and adapted (docs/R
   the audit export, the open registry, the Claude Desktop MCP server, A2A, the OKX signer backend.
 
 ## Links
-Repo https://github.com/SamyaDeb/ChainPeHSK (make it public before submitting) · `/proof` ⟨…⟩ · `/try` ⟨…⟩ · demo video ⟨…⟩ · teaser ⟨…⟩ · X ⟨…⟩ · roadmap: the landing page
+Repo https://github.com/SamyaDeb/ChainPeHSK (make it public before submitting) · `/proof` ⟨TODO(Dec 1)⟩ · `/try` ⟨TODO(Dec 1)⟩ · demo video ⟨TODO(Dec 2)⟩ · teaser ⟨TODO(Dec 2), optional⟩ · X ⟨TODO(Dec 1)⟩ · roadmap: the landing page

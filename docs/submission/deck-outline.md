@@ -7,8 +7,8 @@
 3. **Prevention vs detection (the demo moment).** Compromised Guardian → co-signer refuses (no signature exists).
    Single-key wallet → rogue alarm in < 10 s. Attack panel A1–A5: all refused.
 4. **Two-sided + ecosystem.** Seller CLI in 3 commands, open registry (we pay the gas), Claude Desktop MCP, A2A agent
-   card, OKX backend (labelled detection only). Counter: ⟨N⟩ outside sellers.
+   card, OKX backend (labelled detection only). Counter: ⟨N outside sellers — TODO(Dec 1); if 0, say "self-test seller only"⟩.
 5. **Proof anyone can check.** `/proof` re-verifies every receipt in the browser (5 steps, public RPCs). Audit export per
-   mandate. `/try` live: ⟨s⟩ s from captcha to Card. Contracts frozen; mainnet addresses.
+   mandate. `/try` live: ⟨s — TODO(Dec 1), from the 3 public runs⟩ s from captcha to Card. Contracts frozen; mainnet addresses.
 6. **Honest scope + roadmap.** QA HSP / Sepolia payments, our own co-signer today → TEE / independent co-signer, SD-JWT
-   AP2, mainnet HSP. Ask: ⟨what we want from HashKey⟩.
+   AP2, mainnet HSP. Ask: HSP on HSK mainnet (settle on 177, not Sepolia), a production HSP merchant account, and an intro to KakaoPay / Korean PG partners for an agent-payments pilot.
