@@ -79,6 +79,28 @@ If `passwordauthentication yes` or `permitrootlogin yes` is shown, consider key-
 ## 6. Report back
 Paste the inventory summary, the three health codes, and `ufw status` into `docs/MANUAL-TASKS.md` so the next session can continue.
 
+> **2026-11-30: the sellers are deployed** (docs/evidence/vps-sellers.md). This host is shared and nginx owns :80/:443,
+> so `ops/vps/nginx/chainpe-sellers.conf` replaces the Caddyfile; node is `/opt/node/bin/node`; no build tools
+> (`npm ci --omit=dev --ignore-scripts`). The Guardian part below is still open.
+>
+> **2026-12-01: the other public hosts have nginx sites + certificates** (Phase A step 5; nothing behind them runs yet).
+> Host names come from one file, `ops/vps/hosts.env` (ADR-029; on main). On this host the nginx files below replace the
+> Caddyfile's blocks; `/etc/nginx/snippets/chainpe-{proxy,static-headers}.conf` are shared by them.
+>
+> | Host | nginx site (`/etc/nginx/sites-available/`) | Serves | 2026-12-01 |
+> |---|---|---|---|
+> | `proof.chainpe.tech` | `chainpe-proof` | `/var/lib/chainpe/web` (explorer at the root) + `/api/v1/public/*` → 127.0.0.1:8870 | 403 (empty dir) |
+> | `try.chainpe.tech` | `chainpe-try` | → 127.0.0.1:8890 (sandbox; X-Forwarded-For replaced by the real peer) | 502 |
+> | `guardian.chainpe.tech` | `chainpe-guardian` | **closed**: 404 for every path (the Guardian stays loopback-only; open = the commented proxy line) | 404 |
+> | `landing.chainpe.tech` | `chainpe-landing` | `/var/lib/chainpe/landing` (Next.js export) | 404 (empty dir) |
+>
+> `chainpe.tech` itself is the owner's main website on another host and is not touched. Certificates: `certbot --nginx
+> --non-interactive -d <host> --cert-name <host> --redirect` (the box's existing ACME account; it has no contact e-mail),
+> expiry 2027-02-28, renewed by the host's `certbot.timer`. `/var/lib/chainpe` is 0711 (as `ops/deploy-testnet.sh` sets
+> it) so nginx reaches `web/` + `landing/` (0755); `sellers/` stays 0700. Deploy rule: copy the site, `ln -s` into
+> `sites-enabled`, `nginx -t` (on failure remove the link), `systemctl reload nginx` (never restart); check the other
+> projects' sites before and after.
+
 ## 5. Phase 3 — Guardian + sellers on the VPS (prepared by Claude; you run it)
 
 Until this is done, the testnet runtime runs on your laptop (`npm run testnet:up`) and the sellers advertise local URLs.

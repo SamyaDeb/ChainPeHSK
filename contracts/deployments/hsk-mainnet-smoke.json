@@ -1,0 +1,23 @@
+{
+  "network": "hsk",
+  "chainId": 177,
+  "contract": "SmokeTest",
+  "address": "0x07172c850cC15110D6c64FD2a7B082AbDB9004E4",
+  "tx": "0x0dd1ea5dc0fdec616e200956556c33e2812b5c5c55f0dd91cb9cd1a6b242686c",
+  "block": "30855362",
+  "deployer": "0x272f1E7d8D0e65062C72a1D61CaA2bd0B6eAf5C4",
+  "gasUsed": "120113",
+  "effectiveGasPriceGwei": "500.001",
+  "costHsk": "0.060056620113",
+  "verified": "Blockscout (https://hsk.blockscout.com/address/0x07172c850cC15110D6c64FD2a7B082AbDB9004E4#code)",
+  "measured": {
+    "at": "2026-11-30T16:57:35.623Z",
+    "head": "30855359",
+    "blockTimeS": 2,
+    "baseFeeGwei": "500",
+    "priorityGwei": "0.001",
+    "getLogsMaxRange": 5000,
+    "rpc": "https://mainnet.hsk.xyz"
+  },
+  "updatedAt": "2026-11-30T16:57:51.874Z"
+}

@@ -12,11 +12,25 @@ Built for the **HSK Chain Horizon Hackathon · Seoul — Track 2: Agent Payments
 | Landing | ⟨landing URL — TODO(Dec 1)⟩ |
 | `/proof` (every payment, re-verified in your browser) | `https://⟨proof host — TODO(Dec 1)⟩/#/proof` |
 | `/try` (hire an agent yourself, no wallet) | `https://⟨proof host — TODO(Dec 1)⟩/#/try` |
-| Contracts on HSK mainnet 177 | ⟨hsk.blockscout.com links — TODO(Dec 1)⟩ |
+| Contracts on HSK mainnet 177 | verified on hsk.blockscout.com: see [Live on HSK mainnet](#live-on-hsk-mainnet-chain-177-deployed-2026-11-30) below |
 | Demo video (3 min) | ⟨video URL — TODO(Dec 2)⟩ |
 
 Until Dec 1 the evidence is on HSK **testnet** 133: a fresh clone's `npm run web:dev` shows the published testnet
 snapshot (33 anchored receipts, `apps/web/public/data/testnet/`), each one re-verifiable in the browser.
+
+## Live on HSK mainnet (chain 177, deployed 2026-11-30)
+
+| Contract | Address |
+|---|---|
+| IdentityRegistry (ERC-8004) | [`0xC4893c235699E8Eb071972fC21DEba81131c2783`](https://hsk.blockscout.com/address/0xC4893c235699E8Eb071972fC21DEba81131c2783) |
+| ReputationRegistry (ERC-8004) | [`0xC025cf92b31Dd7a313F269a4f711d6baE54663b6`](https://hsk.blockscout.com/address/0xC025cf92b31Dd7a313F269a4f711d6baE54663b6) |
+| MandateRegistry | [`0x84120F91F829A8328ace664D0dB0a4093e21849f`](https://hsk.blockscout.com/address/0x84120F91F829A8328ace664D0dB0a4093e21849f) |
+| ReceiptRegistry | [`0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0`](https://hsk.blockscout.com/address/0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0) |
+
+The frozen contracts (`contracts-frozen-2026-11-30`, runtime bytecode matches `FROZEN.json` on-chain), all source-verified.
+Both ERC-8004 proxies are owned by a cold wallet. Seller agents 0, 1 and 3 are registered and served at
+`https://sellers.chainpe.tech` (2 is an unused orphan). No mainnet payments have run yet.
+Every address, tx and HSK spent: [docs/evidence/mainnet-deploy.md](./docs/evidence/mainnet-deploy.md).
 
 ## The 60-second judge path
 1. Open **`/try`** → pick a task → solve the captcha → **Hire**. Watch the timeline: reserve on HSK → co-sign → HSP

@@ -13,20 +13,82 @@ without the backticks):
 
 Each item says: what · why · how (command / link) · deadline · what it unblocks.
 
+Owner approvals (2026-11-30, given in chat for the Phase 7 mainnet deploy session):
+
+MAINNET_SMOKE: APPROVED
+MAINNET_DEPLOY: APPROVED
+MAINNET_OWNER: 0x34557D84775E5bb74ce92450eBe8ac6E104506c6
+VPS_DEPLOY: APPROVED
+COSIGNER_HOST: mac-vm APPROVED
+
+## ✅ After the mainnet deploy (2026-11-30) — what is next, in order
+Done: smoke, unlock (`fe87b65`), deploy + owner = cold wallet, sellers 0, 1, 3. Evidence: docs/evidence/mainnet-deploy.md.
+Left on 177: smoke 0.140 · deployer 0.738 · writer 12.269 · principal 2.18 · agent 0.77.
+- [x] **Deployer top-up + sanctions-screen** (done 2026-11-30: you moved 0.6 HSK writer → deployer; sanctions-screen is
+  **agentId 3**; agentId 2 is an unused orphan, docs/evidence/mainnet-deploy.md). The deployer's 0.738 covers the outside seller.
+- [x] **Finish source verification** (done 2026-11-30: all 8 verified, 4 via Sourcify): `CHAINPE_NETWORK=mainnet npm run verify:testnet`
+  (no gas; idempotent). Status per contract: docs/evidence/mainnet-deploy.md.
+- [x] **Co-signer host + production keygen** (done 2026-12-01, ADR-028): share B in the Multipass VM `chainpe-cosigner`
+  on your Mac, share A on the VPS, over Tailscale. **Mainnet MPC payer: `0xCA8356cf09B1A3Fb1A331706940d0f59D429430c`** —
+  the direct-rail USDC.e (≥ 5) and the Base/Eth Sepolia test USDC go HERE. docs/evidence/cosigner-keygen.md.
+- [x] **Guardian on the VPS** (done 2026-12-01): `chainpe-guardian` up, `prevention=true`, mTLS to the co-signer VM proven;
+  docs/evidence/vps-guardian.md. Reach its API from the Mac with `ssh -N -L 8870:127.0.0.1:8870 root@189.72.154.215`.
+- [ ] **🔴 Fund the new MPC payer `0xCA8356cf09B1A3Fb1A331706940d0f59D429430c`** (preflight's remaining NO-GOs):
+  ≥ 5 Bridged USDC (USDC.e) on HSK 177 (docs/reference/phase7/bridged-usdc.md), ≈ 6 test USDC on Base Sepolia and ≈ 2 on
+  Eth Sepolia (faucet.circle.com). Sepolia gas for the payment writer `0x5E24…ff54` / relayer as in the funding sheet.
+- [ ] **🔴 Backups (do today), four different places, never a share next to its own passphrase:**
+  - share B + journal → e.g. a USB stick:
+    `multipass exec chainpe-cosigner -- sudo tar -C /var/lib/chainpe-cosigner -cz share-b.enc.json journal.json signed.jsonl cosigned.jsonl > /Volumes/<USB>/chainpe-share-b.tgz`
+  - share A → somewhere else (a second USB / cloud drive): `ssh root@189.72.154.215 'tar -C /var/lib/chainpe -cz share-a.enc.json' > <other place>/chainpe-share-a.tgz`
+  - passphrase B → password-manager entry 1: `multipass exec chainpe-cosigner -- sudo grep PASSPHRASE /etc/chainpe-cosigner/cosigner.env`
+  - passphrase A → a different vault/entry: `ssh root@189.72.154.215 grep PASSPHRASE /etc/chainpe/guardian.env`
+  - `~/chainpe-ca/ca.key` → offline (USB), then delete it from the Mac.
+- [ ] **Keep the Mac awake and online** whenever payments run (incl. Dec 3–5): System Settings → Battery → Options →
+  "Prevent automatic sleeping when the display is off" (on power), or `caffeinate -dims` in a terminal. After a reboot:
+  `multipass start chainpe-cosigner` (Tailscale and the co-signer service start by themselves inside it).
+- [x] **VPS sellers** (done 2026-11-30, `VPS_DEPLOY: APPROVED`): 6 seller instances live at https://sellers.chainpe.tech (HSP live, nginx + certbot), docs/evidence/vps-sellers.md. Guardian/sandbox/proof/cron still open.
+- [x] **DNS:** A record `sellers` → the VPS (`189.72.154.215`) in Hostinger for `chainpe.tech` (done 2026-11-30; `dig` resolves on Hostinger's NS and 1.1.1.1).
+- [x] **A5 domains** (done 2026-12-01): A records `proof`, `try`, `guardian`, `landing` → `189.72.154.215` (owner, Hostinger;
+  `dig` @1.1.1.1 / @8.8.8.8 / Hostinger NS). `chainpe.tech` stays the owner's main website (another host, not touched); the
+  Next.js landing is `landing.chainpe.tech` (ADR-029). nginx sites + Let's Encrypt certs (expiry 2027-02-28) for all four;
+  today proof 403 / try 502 / guardian 404 (site CLOSED once the Guardian went live: it stays loopback-only) / landing 404 (nothing deployed behind them yet). `ops/vps/hosts.env` filled
+  (git-ignored, on main). Rows in ops/vps/README.md. Note: the box's ACME account has no contact e-mail.
+- [x] **A6 Turnstile** (done 2026-12-01): widget "ChainPe try", hostnames `proof.chainpe.tech` + `try.chainpe.tech`, Managed
+  (owner). `.env`: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAME`, `SANDBOX_TURNSTILE_TEST=no`. Checked:
+  siteverify with a dummy token → `invalid-input-response` (secret accepted; a made-up secret → `invalid-input-secret`);
+  sandbox unit tests 16/16; the sandbox schema raises no Turnstile issue with `SANDBOX_NETWORK=mainnet`; not a test key.
+  The site key reaches the web build at runtime (sandbox `/status` → `captcha.siteKey`), so no `VITE_*` variable is needed.
+  Phase B copies these 4 lines into `/etc/chainpe/sandbox.env` on the VPS.
+  **`TURNSTILE_HOSTNAME=proof.chainpe.tech`** (Cloudflare reports the page where the widget ran = the explorer's `#/try`;
+  the `<try host>` hint in `chainpe-sandbox.service` would refuse every mainnet run as `hostname-mismatch`).
+- [x] **A9 OKX CLI** (done 2026-12-01): `onchainos 4.6.13` installed + logged in on this Mac (owner's OKX account, Google
+  login); EVM wallet `0xbf673d09973b0121b835ac27d7cf0f399ad9486b` (confirmed by the owner); `.env` has `OKX_MODE=cli`,
+  `OKX_WALLET_ADDRESS`, `OKX_CLI_VERSION=onchainos 4.6.13`, `OKX_CHAIN_IDS=11155111`; 20.0 Sepolia USDC (Circle faucet).
+  Wallet policy: no double confirmation, single-tx limit 3000 USD, no whitelist → keep only small balances there.
+  - [x] **K2 `--sign-only` PASSES** (2026-12-01, after a fix on branch `okx-cli-addresses` off main, `e31f44b`). The first
+    real probe found two wrong OKX-ASSUMPTIONs (both failed closed, nothing signed): (1) `wallet status --format json` does
+    not exist → the address now comes from `wallet addresses --chain 11155111` (`data.evm[].address`); (2) `sign-message
+    --type eip712` needs eth_signTypedData_v4 JSON with `types.EIP712Domain`, else "missing msgHash in gen-msg-hash
+    response". Re-run: 1/1 PASS, one self-transfer signature (never submitted) recovers to the OKX wallet. Redacted record:
+    docs/reference/okx/live-cli-output.json (identical on both branches). Merging `okx-cli-addresses` is the owner's call.
+- [ ] Later sessions: co-signer second host + production keygen → new mainnet MPC payer → USDC.e ≥ 5 + Base/Eth Sepolia
+  test USDC · keyed 177 RPC · VPS deploy + domains + Turnstile · mandates, lean evidence batch, HSP live sessions, /try,
+  OKX (docs/OKX-PLAN-2026-11-30.md) · gaps G1–G12 (branch claude/nice-ellis-233b9e, merge is yours).
+
 ## 🎯 Gaps G1–G12 — owner items (added by the gaps session, 2026-11-30; deadline order, IST)
 Branch `gaps-g1-g12` (not pushed, not merged). What closed and why the rest is gated: docs/PROGRESS.md (top section).
-- [ ] **(Nov 30, now) Merge + push.** What: review `gaps-g1-g12`, merge it into `main`, push `main` and the tag
+- [x] **(Nov 30, now) Merge + push.** (merged into `main` 2026-12-01 with phase7-mainnet + okx-cli-addresses; **push still yours**) What: review `gaps-g1-g12`, merge it into `main`, push `main` and the tag
   `contracts-frozen-2026-11-30`. Why: every later step (VPS deploy, mainnet day) runs from `main`. How:
   `git switch main && git merge --no-ff gaps-g1-g12 && git push origin main contracts-frozen-2026-11-30`. Unblocks: C1, D1-1.
-- [ ] **(Nov 30, 23:00) `MAINNET_OWNER: 0x<cold wallet>`** on its own line (G10). Why: `deploy:testnet` under
+- [x] **(Nov 30, 23:00) `MAINNET_OWNER: 0x<cold wallet>`** (done; see the gate lines above) on its own line (G10). Why: `deploy:testnet` under
   `CHAINPE_NETWORK=mainnet` now **refuses** without it, and `verify:deployment` checks both ERC-8004 proxies are owned by
   it (single-step ownership: no `acceptOwnership` needed). Unblocks: D1-4. Optional later: move the seller agent NFTs to it
   too (ADR-008 MED-4; not done by the deploy).
-- [ ] **(Nov 30, 23:00) Keyed HSK 177 RPC, twice if you can** (G11, ADR-028). `.env`: `HSK_MAINNET_RPC_URL=<keyed>`. The
+- [x] **(Nov 30, 23:00) Keyed HSK 177 RPC, twice if you can** (done: dRPC primary, official fallback) (G11, ADR-028). `.env`: `HSK_MAINNET_RPC_URL=<keyed>`. The
   co-signer host's env: `COSIGNER_HSK_RPC_URL=<keyed, ideally another provider>`, `COSIGNER_HSK_RPC_URL_2=https://mainnet.hsk.xyz`.
   Check: `CHAINPE_NETWORK=mainnet npm run preflight` shows the `mainnetRpc` row GO (it is NO-GO while either side's
   primary is public). Unblocks: D1-3.
-- [ ] **(Nov 30, 23:30) OKX login + the real-CLI probe** (G4, OKX-PLAN step 1). Why: the real `onchainos` output has never
+- [x] **(Nov 30, 23:30) OKX login + the real-CLI probe** (done 2026-12-01: K2 `--sign-only` passes) (G4, OKX-PLAN step 1). Why: the real `onchainos` output has never
   been seen (no `OKX_MODE=cli` in `.env`), so the OKX row stays "okx (mock — no API key)". How:
   `npx -y @okxweb3/onchainos-installer install` → `onchainos --version` → `onchainos wallet login` (browser, this Mac) →
   `.env`: `OKX_MODE=cli`, `OKX_WALLET_ADDRESS=<addr>`, `OKX_CLI_VERSION=<exact output>`, `OKX_CHAIN_IDS=11155111` →
@@ -40,12 +102,12 @@ Branch `gaps-g1-g12` (not pushed, not merged). What closed and why the rest is g
   (`sepoliaE2e` GO). Then `bash scripts/vps-testnet-rehearsal.sh --run` runs G3: `npm run hsp:tunnel` check →
   `testnet:up` → `evidence:batch -- --tier lean --only first-sepolia` → cron + verify. Unblocks: the lean `first-sepolia`
   gate unit on Dec 1.
-- [ ] **(Nov 30, 23:59) G2 — the co-signer host.** Add `COSIGNER_HOST: <name> APPROVED`, provision the host, then
+- [x] **(Nov 30, 23:59) G2 — the co-signer host.** (done 2026-12-01: Mac VM + Tailscale, ADR-028) Add `COSIGNER_HOST: <name> APPROVED`, provision the host, then
   ops/cosigner/README.md §2–§5 + §8 yourself (the **production keygen** across the two real hosts and the four separate
   backups are owner-only). Put `COSIGNER_REMOTE_URL` + the cert pin in `.env`. Then `bash scripts/vps-testnet-rehearsal.sh`
   prints and (with `--run`) runs the (b) checks and one co-signed live testnet payment. Not done by 01:00 → fallback (c)
   `CHAINPE_SIGNER=local` on purpose (detection only; tell Claude to reword the pitch).
-- [ ] **(Dec 1, 07:00) G1 — `VPS_DEPLOY: APPROVED`** on its own line, plus `ops/vps/hosts.env` (copy
+- [ ] **(Dec 1, 07:00) G1 — `VPS_DEPLOY: APPROVED`** (gate line + hosts.env + DNS done; the testnet rehearsal itself not run yet) on its own line, plus `ops/vps/hosts.env` (copy
   `ops/vps/hosts.env.example`, real hostnames + ACME e-mail; **five** DNS A records → `189.72.154.215`: proof, try,
   sellers, guardian and the landing's own host `LANDING_HOST` (ADR-029)). Then
   `bash scripts/vps-testnet-rehearsal.sh` (plan) → `--run`: inventory first (the VPS hosts other projects; nothing of theirs
@@ -76,9 +138,9 @@ Use this instead of the 46.6 HSK figures below.
 | 1 | smoke (`MAINNET_SMOKE_KEY`) | `0x272f1E7d8D0e65062C72a1D61CaA2bd0B6eAf5C4` | **0.20 HSK** | `npm run mainnet:smoke` (**do this first, Nov 30**) |
 | 2 | deployer (`DEPLOYER_PRIVATE_KEY`) | `0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9` | **7.94 HSK** | deploy 6.12 · 3 sellers 1.42 · 1 outside seller 0.23 |
 | 3 | Guardian HSK writer (`GUARDIAN_HSK_WRITER_KEY`) | `0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF` | **12.88 HSK** → **12.26 floor** (ADR-031: it holds 12.2695 after 0.6 went to the deployer; no top-up needed) | every reserve / settle / anchor: 8 direct + 9 HSP + OKX + refusals + A2 + 3 public `/try`, about 1.08 margin |
-| 4 | principal (`PRINCIPAL_KEY`) | `0x476410BeD24520F0649530204E9B6f6B9c34bee0` | **2.18 HSK** | 7 mandates (incl. the `/try` sandbox) + A1–A3 + refusals + the OKX mandate (ADR-030) |
+| 4 | principal (`PRINCIPAL_KEY`) | `0x476410BeD24520F0649530204E9B6f6B9c34bee0` | **2.18 HSK** (sent; sheet said 2.01, +0.17 for OKX) | 7 mandates (incl. the `/try` sandbox) + A1–A3 + refusals + the OKX mandate (ADR-030) |
 | 5 | agent (`AGENT_KEY`) | `0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1` | **0.77 HSK** | 6 reviews, 1 dispute, A5 |
-| | **Total** | | **23.97 HSK** | expected spend 21.6; the rest is margin and stays in the wallets |
+| | **Total** | | **23.97 HSK** sent (floors now 23.35, ADR-031) | expected spend 21.6; the rest is margin and stays in the wallets |
 
 Not HSK, but needed for the same plan:
 - **Bridged USDC (USDC.e) on 177: ≥ 5** to the direct-rail payer. Under topology (b) that is the **new mainnet MPC
@@ -161,15 +223,20 @@ docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/ru
   - plus the smoke key 0.2.
   - Total ≈ 46.6 HSK, under the unlock patch's 50 HSK session cap. With HSP still mock, 31.5 is enough.
   - `EVIDENCE_TIER=target` needs 59.6 HSK, above the cap. That means a second session ledger, which is your decision.
-- [ ] **(by Nov 30) `MAINNET_OWNER: 0x…`** on its own line: a cold wallet you control. Contract ownership goes there.
-- [ ] **(Dec 1, morning) `MAINNET_DEPLOY: APPROVED`** on its own line, after the unlock commit (mainnet-day.md 08:00: the
+- [x] **(by Nov 30) `MAINNET_OWNER: 0x…`** (done 2026-11-30: `0x34557D84775E5bb74ce92450eBe8ac6E104506c6`, owns both proxies) on its own line: a cold wallet you control. Contract ownership goes there.
+- [x] **(Dec 1, morning) `MAINNET_DEPLOY: APPROVED`** (done 2026-11-30: unlock `fe87b65`, contracts deployed, docs/evidence/mainnet-deploy.md) on its own line, after the unlock commit (mainnet-day.md 08:00: the
   three commands, run by you on `phase7-mainnet`).
 - [x] **(2026-11-26) Your home IP changed** (`223.185.29.124`, allowlist has `223.185.33.100`). **Fixed via the VPS
   (ADR-026):** live HSP now leaves from `189.72.154.215` through an SSH tunnel; `.env` has
   `HSP_EGRESS_PROXY=socks5://127.0.0.1:1080` (+ `HSP_IP_FAMILY=4`). **Before any live HSP run: `npm run hsp:tunnel`** in
   its own terminal (check: `scripts/hsp-tunnel.sh --check` → `189.72.154.215`). Tunnel down = gate closed = HSP mock.
   Verified: gate OPEN through the tunnel, closed without it. Nothing changes on the VPS.
-- [ ] **🔴 NEW (2026-11-26): a keyed HSK mainnet RPC is now REQUIRED, not optional.** The fork rehearsal measured the
+- [x] **Keyed 177 RPC** (done 2026-11-30): dRPC free key in `.env` as `HSK_MAINNET_RPC_URL`, `HSK_MAINNET_RPC_FALLBACK_URL=https://mainnet.hsk.xyz`;
+  the VPS sellers use it too. Checked: chain 177, same block hash, 30 parallel requests OK. **Limit: `eth_getLogs` ≤ 100 blocks
+  on the free plan** (official: 5000) — the chunked reader halves to 100 and stays correct, but long history scans are slow
+  (2085 blocks = 51 calls, 17 s). The key was pasted in chat once: rotate it in the dRPC dashboard if that matters, then
+  update `.env` and `/etc/chainpe/sellers/*.env` on the VPS. Still open: `COSIGNER_HSK_MAINNET_RPC_URL` for the co-signer host.
+- [ ] ~~(superseded)~~ **🔴 NEW (2026-11-26): a keyed HSK mainnet RPC is now REQUIRED, not optional.** The fork rehearsal measured the
   services' own read load at up to **23 req/s**; replaying that against `mainnet.hsk.xyz` gave 57 % HTTP 429 and then a
   **temporary Cloudflare ban of the IP (error 1015)**. On Dec 1 that would stall the Guardian and, worse, the co-signer
   (it reads the official RPC only, so it would refuse to sign). Get a keyed 177 RPC (any provider with chain 177), put it

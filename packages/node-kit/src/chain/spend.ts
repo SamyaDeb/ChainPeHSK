@@ -21,7 +21,9 @@ export interface SpendCaps {
 export const PHASE3_CAPS: SpendCaps = {
   usdcPerPayment: 1_000_000n,
   usdcTotal: 25_000_000n,
-  nativeTotal: { 133: 5n * 10n ** 18n, 84532: 5n * 10n ** 16n, 11155111: 5n * 10n ** 16n },
+  // Phase 7: HSK mainnet 177 — the fork-rehearsal budget (docs/evidence/mainnet-fork-rehearsal.md) is ≈ 48 HSK with 2×
+  // headroom across deployer + Guardian writer + principal; the session ledger refuses anything beyond 50 HSK
+  nativeTotal: { 133: 5n * 10n ** 18n, 177: 50n * 10n ** 18n, 84532: 5n * 10n ** 16n, 11155111: 5n * 10n ** 16n },
 };
 
 export interface SpendRecord {

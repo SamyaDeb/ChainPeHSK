@@ -310,7 +310,8 @@ export async function runPreflight(): Promise<Preflight> {
   ]).then((xs) => xs.filter((x): x is NonNullable<typeof x> => !!x));
 
   const gate = await gateState();
-  const cosUrl = `http://127.0.0.1:${ports().cosignerPublic}/health`;
+  // ADR-028: the mainnet co-signer runs on another host — its read-only health URL comes from COSIGNER_HEALTH_URL
+  const cosUrl = env.COSIGNER_HEALTH_URL?.trim() || `http://127.0.0.1:${ports().cosignerPublic}/health`;
   let cosigner: Preflight["cosigner"] = { url: cosUrl, ok: false, detail: "not running (npm run testnet:up starts it)" };
   try {
     const h = await fetch(cosUrl, { signal: AbortSignal.timeout(2000) });

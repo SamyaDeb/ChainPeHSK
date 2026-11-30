@@ -2,6 +2,57 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Merge into main (2026-12-01) — `main` = G1–G12 + OKX CLI fix + ADR-031 + the whole phase7-mainnet line
+- Merged `okx-cli-addresses` (onchainos 4.6.13 signer fix) and `phase7-mainnet` (unlock, mainnet deploy, sellers, Guardian,
+  co-signer (b), hosts, Turnstile) into `main`. The lean-tier files both lines added (plan, ADR-027, evidence plan, profile,
+  tests) took main's newer version (ADR-030 + ADR-031: writer floor 12.26). Not pushed.
+
+## Phase A steps 5–7 (2026-12-01) — hosts DONE, Turnstile DONE, OKX --sign-only PASSES (fix on okx-cli-addresses)
+- Branch `phase7-hosts` (off phase7-mainnet; ff-merge is the owner's). proof / try / guardian / landing.chainpe.tech → VPS,
+  nginx sites + certs (other projects' sites checked before/after; reload only). `chainpe.tech` untouched (owner's site).
+- OKX: CLI 4.6.13 logged in, wallet `0xbf67…486b`, 20 Sepolia USDC. `e2e:okx --sign-only` (run from main) stopped at the
+  address lookup, then at EIP-712 (no types.EIP712Domain); both fixed on branch okx-cli-addresses (off main) → 1/1 PASS. MANUAL-TASKS A5/A6/A9.
+
+## Guardian on the VPS (2026-12-01) — DONE
+- `chainpe-guardian` running on 127.0.0.1:8870: mpc, prevention=true, payer 0xCA83…430c, HSP live. mTLS to the co-signer VM
+  proven (101 with the cert, refused without). Fixed before first use: HSP live-guard dir (`HSP_GUARD_DIR`) for Guardian +
+  sellers. Local tooling: `MPC_PAYER_ADDRESS` / `COSIGNER_HEALTH_URL` (preflight co-signer ✓, refusal GO). No payment yet.
+
+## Co-signer + production keygen (2026-12-01) — DONE (ADR-028)
+- Share B in a Multipass VM on the owner's Mac, share A on the VPS, mTLS over Tailscale (8548 only from the VPS tailnet IP).
+- **Mainnet MPC payer `0xCA8356cf09B1A3Fb1A331706940d0f59D429430c`**; restore test OK on both hosts; co-signer service up,
+  `/health` OK from the VPS. Open: owner backups, Guardian deploy (adapt preflight/mpcAddress to remote shares), USDC.e.
+
+## Keyed 177 RPC (2026-11-30) — DONE
+- dRPC free key = primary (`HSK_MAINNET_RPC_URL`), official `mainnet.hsk.xyz` = fallback; VPS sellers switched and restarted.
+  Free plan caps `eth_getLogs` at 100 blocks: the chunked reader copes (correct, slower). Preflight RPCs all ✓.
+
+## Phase 7: sellers live on the VPS (2026-11-30) — DONE (sellers only)
+- `VPS_DEPLOY: APPROVED`. https://sellers.chainpe.tech serves 6 seller instances (3 HSP live + 3 direct rail; agents 0, 1, 3)
+  behind nginx + certbot on the shared VPS; served registration files == on-chain agentURIs. docs/evidence/vps-sellers.md.
+- Host facts that change the runbook: shared host, nginx (not Caddy) owns :80/:443, node at /opt/node, no build tools
+  (better-sqlite3 → Guardian needs build-essential or a prebuilt). Guardian/sandbox/proof/cron not deployed.
+
+## Phase 7: HSK mainnet deploy (2026-11-30, interactive session) — DONE (branch phase7-mainnet, not pushed)
+- **Gates:** `MAINNET_SMOKE: APPROVED`, `MAINNET_DEPLOY: APPROVED`, `MAINNET_OWNER: 0x34557D84775E5bb74ce92450eBe8ac6E104506c6`
+  (cold wallet, given in chat; not any `.env` key). Role balances re-checked first: all 5 matched their `.env` keys and the sheet.
+- **Smoke:** SmokeTest `0x07172c850cC15110D6c64FD2a7B082AbDB9004E4`, verified, 0.060 HSK (docs/evidence/mainnet-smoke.md).
+- **Unlock committed** (`fe87b65`): 177 in both allowlist twins, 50 HSK cap. Five tests that asserted the *pre*-unlock state
+  (unlock-patch ×2, smoke-guard ×2, contracts Guard ×1) now assert the unlocked state (owner OK'd). Vitest 96/96, contracts 113.
+- **Preflight (mainnet, lean):** GO deploy + the 4 HSK roles. NO-GO as expected: MPC payer (no production keygen), co-signer,
+  Eth Sepolia gas, live HSP gate (tunnel down). Lean budget 23.58 HSK with headroom.
+- **Deploy:** IdentityRegistry `0xC4893c…2783`, ReputationRegistry `0xC025cf…63b6`, MandateRegistry `0x84120F…849f`,
+  ReceiptRegistry `0xeF5736…15D0`; both proxies' `owner()` = cold wallet (read on-chain); verify-deployment 23/23;
+  `freeze check --onchain mainnet` OK 6/6. Deployer spent 6.16 HSK.
+- **Sellers** (`https://sellers.chainpe.tech/<slug>`, not served yet): agentId 0 kr-market-data, 1 translate-en-kr complete;
+  **sanctions-screen = agentId 3** (complete, 35/35). First run: setAgentURI refused by the RPC (upfront gas × maxFee ≈ 1.15
+  HSK > 0.663 balance). Owner moved 0.6 HSK writer → deployer. The agentId-2 manifest entry was overwritten by a concurrent
+  `verify:testnet` run before commit, so the re-run minted agentId 3; **agentId 2 is an unused orphan** (+0.047 HSK).
+  Lesson: never edit the manifest while a deploy/verify/register script is running; re-read it before a re-run.
+  Sellers cost ≈ 0.52 HSK each (sheet assumed 0.47). Left: deployer 0.738, writer 12.269.
+- **Verification: all 8 addresses verified** and shown as verified on Blockscout (4 via Blockscout, 4 via Sourcify exact_match after Blockscout 429s).
+- **Next sessions:** see MANUAL-TASKS "After the mainnet deploy".
+
 ## Gaps G1–G12 (2026-11-30, autonomous session; branch `gaps-g1-g12`, not pushed, not merged)
 Prompt: docs/prompts/AUTONOMOUS-GAPS-G1-G12.md. Base: `phase7-open-items` @ 705f863 + the audit worktree's uncommitted plan
 docs (commit G0). Contracts untouched (`freeze:check --onchain` OK: 8 contracts, 7/7). No gate line except `ALLOWLIST`
