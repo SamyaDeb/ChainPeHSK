@@ -25,9 +25,9 @@ Use this instead of the 46.6 HSK figures below.
 | 1 | smoke (`MAINNET_SMOKE_KEY`) | `0x272f1E7d8D0e65062C72a1D61CaA2bd0B6eAf5C4` | **0.20 HSK** | `npm run mainnet:smoke` (**do this first, Nov 30**) |
 | 2 | deployer (`DEPLOYER_PRIVATE_KEY`) | `0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9` | **7.94 HSK** | deploy 6.12 · 3 sellers 1.42 · 1 outside seller 0.23 |
 | 3 | Guardian HSK writer (`GUARDIAN_HSK_WRITER_KEY`) | `0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF` | **12.88 HSK** | every reserve / settle / anchor: 8 direct + 10 HSP + refusals + A2 + 3 public `/try`, plus about 1.7 margin |
-| 4 | principal (`PRINCIPAL_KEY`) | `0x476410BeD24520F0649530204E9B6f6B9c34bee0` | **2.01 HSK** | 7 mandates (incl. the `/try` sandbox) + A1–A3 + refusals |
+| 4 | principal (`PRINCIPAL_KEY`) | `0x476410BeD24520F0649530204E9B6f6B9c34bee0` | **2.18 HSK** | 7 mandates (incl. the `/try` sandbox) + A1–A3 + refusals + the OKX mandate (ADR-030) |
 | 5 | agent (`AGENT_KEY`) | `0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1` | **0.77 HSK** | 6 reviews, 1 dispute, A5 |
-| | **Total** | | **23.80 HSK** | expected spend 21.6; the rest is margin and stays in the wallets |
+| | **Total** | | **23.97 HSK** | expected spend 21.6; the rest is margin and stays in the wallets |
 
 Not HSK, but needed for the same plan:
 - **Bridged USDC (USDC.e) on 177: ≥ 5** to the direct-rail payer. Under topology (b) that is the **new mainnet MPC
@@ -160,7 +160,7 @@ docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/ru
 - [ ] **OKX (optional, P1):** OKX has **no API-key signing endpoint**; signing needs the `onchainos` CLI after a browser
   login (docs/reference/okx/README.md). Without it everything shows "okx (mock — no API key)", detection only.
   - How: `npx -y @okxweb3/onchainos-installer install` → `onchainos wallet login` on THIS Mac → send 1 Sepolia USDC to the
-    OKX wallet → put `OKX_MODE=cli` and `OKX_WALLET_ADDRESS=<addr>` in `.env` → `npx tsx e2e/okx.ts --network testnet`
+    OKX wallet → put `OKX_MODE=cli` and `OKX_WALLET_ADDRESS=<addr>` in `.env` → `npm run e2e:okx -- --network testnet --sign-only` (the probe), then `npm run e2e:okx -- --network testnet` (the payment)
     (one real Eth Sepolia payment).
 - [ ] **Recruit ≥ 2 outside sellers** with `docs/runbooks/outside-seller.md` (a one-pager to send to builders). Claude does
   not contact anyone.

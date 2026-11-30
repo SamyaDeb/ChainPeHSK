@@ -36,6 +36,16 @@ export interface OkxCli {
   addresses(): Promise<Address[]>;
   /** eip712 sign-message → the hex signature */
   signTypedData(p: { chainId: number; from: Address; typedDataJson: string }): Promise<Hex>;
+  /** `onchainos --version` (the real CLI; the mock answers its recorded version) */
+  version?(): Promise<string>;
+}
+
+/** Raw CLI output, as seen (for the `--sign-only` probe's redacted record, docs/reference/okx/live-cli-output.json). */
+export interface OkxRawOutput {
+  command: string;
+  exitCode: number;
+  stdout: string;
+  stderr: string;
 }
 
 export class OkxTransportError extends Error {
@@ -47,6 +57,44 @@ export class OkxTransportError extends Error {
 
 const SIG65 = /^0x[0-9a-fA-F]{130}$/;
 
+/**
+ * OKX-PLAN K3: the CLI may answer a signing request with `confirming` (scene `approval_code_sent`): it pauses for an
+ * e-mail approval by the account owner. Not a signature and not a refusal — the signer waits (bounded), then fails closed.
+ */
+export class OkxConfirmPendingError extends Error {
+  constructor(readonly scene: string) {
+    super(`onchainos is waiting for an approval (${scene}) — approve in your OKX e-mail now`);
+    this.name = "OkxConfirmPendingError";
+  }
+}
+
+/** The bounded confirmation wait ran out. The engine records it as a signing failure (maybeSigned: fail closed). */
+export class OkxConfirmTimeoutError extends Error {
+  readonly code = "OKX_CONFIRM_TIMEOUT";
+  constructor(waitedMs: number) {
+    super(`REFUSED OKX_CONFIRM_TIMEOUT: no OKX approval within ${Math.round(waitedMs / 1000)} s (inside HSP's 5-minute quote lock) — nothing used, fail closed`);
+    this.name = "OkxConfirmTimeoutError";
+  }
+}
+
+/** ≤ 4 min: inside HSP's 5-minute quote lock (OKX-PLAN step 2.2). */
+export const OKX_CONFIRM_WAIT_MS = 4 * 60_000;
+export const OKX_CONFIRM_POLL_MS = 10_000;
+
+/** `confirming` / `approval_code_sent` anywhere in the envelope (top level or data / data[0]) → the scene name. */
+export function cliConfirmScene(j: unknown): string | undefined {
+  const o = j as Record<string, unknown> | null;
+  if (!o || typeof o !== "object") return undefined;
+  const d = (Array.isArray(o.data) ? o.data[0] : o.data) as Record<string, unknown> | undefined;
+  for (const x of [o, d]) {
+    if (!x || typeof x !== "object") continue;
+    const st = String(x.status ?? x.state ?? "").toLowerCase();
+    const scene = String(x.scene ?? "").toLowerCase();
+    if (st === "confirming" || scene === "approval_code_sent") return scene || st;
+  }
+  return undefined;
+}
+
 /** Parses the CLI's JSON stdout. OKX-ASSUMPTION: `{"ok":true,"data":{"signature":"0x…"}}` or `{"signature":"0x…"}`. */
 export function parseCliSignature(stdout: string): Hex {
   let j: unknown;
@@ -56,6 +104,8 @@ export function parseCliSignature(stdout: string): Hex {
     throw new Error("onchainos output is not JSON");
   }
   const o = j as { ok?: unknown; signature?: unknown; data?: { signature?: unknown } | { signature?: unknown }[]; error?: unknown; msg?: unknown };
+  const scene = cliConfirmScene(j);
+  if (scene && o.ok !== false) throw new OkxConfirmPendingError(scene);
   if (o.ok === false) throw new Error(`onchainos refused: ${String(o.error ?? o.msg ?? "unknown").slice(0, 120)}`);
   const d = Array.isArray(o.data) ? o.data[0] : o.data;
   const sig = (typeof o.signature === "string" ? o.signature : d && typeof d.signature === "string" ? d.signature : undefined) as string | undefined;
@@ -73,10 +123,11 @@ export function parseCliAddresses(stdout: string): Address[] {
 }
 
 /** The real CLI (subprocess, no shell; arguments passed as an argv array — the typed data JSON is never interpolated). */
-export function onchainosCli(o: { bin?: string; timeoutMs?: number; /** extra env for the child (default: PATH + HOME only) */ env?: Record<string, string> } = {}): OkxCli {
+export function onchainosCli(o: { bin?: string; timeoutMs?: number; /** extra env for the child (default: PATH + HOME only) */ env?: Record<string, string>; /** every raw answer (probe record) */ onOutput?: (r: OkxRawOutput) => void } = {}): OkxCli {
   const run = (args: string[]) =>
     new Promise<string>((resolve, reject) => {
       execFile(o.bin ?? "onchainos", args, { timeout: o.timeoutMs ?? 30_000, maxBuffer: 1024 * 1024, env: { PATH: process.env.PATH, HOME: process.env.HOME, ...(o.env ?? {}) } }, (err, stdout, stderr) => {
+        o.onOutput?.({ command: args.slice(0, 2).join(" "), exitCode: err ? Number((err as { code?: unknown }).code ?? 1) || 1 : 0, stdout: String(stdout), stderr: String(stderr) });
         if (err) {
           const transient = (err as NodeJS.ErrnoException).code === "ENOENT" || (err as { killed?: boolean }).killed || /429|rate limit|timeout|ECONNRESET|ETIMEDOUT/i.test(String(stderr));
           return reject(transient ? new OkxTransportError(`onchainos ${args[1]}: ${String(err.message).slice(0, 120)}`) : new Error(`onchainos ${args[1]} failed: ${String(stderr || err.message).slice(0, 160)}`));
@@ -88,6 +139,7 @@ export function onchainosCli(o: { bin?: string; timeoutMs?: number; /** extra en
     mode: "cli",
     addresses: async () => parseCliAddresses(await run(["wallet", "status", "--format", "json"])),
     signTypedData: async (p) => parseCliSignature(await run(["wallet", "sign-message", "--chain", String(p.chainId), "--from", p.from, "--type", "eip712", "--message", p.typedDataJson, "--force"])),
+    version: async () => (await run(["--version"])).trim(),
   };
 }
 
@@ -95,10 +147,11 @@ export function onchainosCli(o: { bin?: string; timeoutMs?: number; /** extra en
  * Recorded-contract MOCK of the CLI (no OKX login / API key): produces exactly the recorded output shape, signing with a
  * local TEST key. Labelled `okx (mock — no API key)` everywhere; never used when real OKX credentials are configured.
  */
-export function recordedOkxCli(o: { testKey: Hex; failTimes?: number; onCall?: (n: number) => void }): OkxCli {
+export function recordedOkxCli(o: { testKey: Hex; failTimes?: number; /** answer `confirming` / approval_code_sent this many times first (K3) */ confirmTimes?: number; onCall?: (n: number) => void }): OkxCli {
   const acct = privateKeyToAccount(o.testKey);
   let calls = 0;
   let fails = o.failTimes ?? 0;
+  let confirms = o.confirmTimes ?? 0;
   return {
     mode: "mock",
     addresses: async () => parseCliAddresses(JSON.stringify({ ok: true, data: { addresses: [{ address: acct.address, chainIndex: "11155111" }] } })),
@@ -108,11 +161,16 @@ export function recordedOkxCli(o: { testKey: Hex; failTimes?: number; onCall?: (
         fails--;
         throw new OkxTransportError("onchainos sign-message: Rate limited — retry with backoff (mock)");
       }
+      if (confirms > 0) {
+        confirms--;
+        return parseCliSignature(JSON.stringify({ ok: true, data: { status: "confirming", scene: "approval_code_sent" } }));
+      }
       if (!isAddressEqual(p.from, acct.address)) return parseCliSignature(JSON.stringify({ ok: false, error: "from is not this account" }));
       const t = JSON.parse(p.typedDataJson) as Parameters<typeof acct.signTypedData>[0];
       const sig = await acct.signTypedData({ ...t, message: reviveBigints((t as { message: Record<string, unknown> }).message) } as Parameters<typeof acct.signTypedData>[0]);
       return parseCliSignature(JSON.stringify({ ok: true, data: [{ signature: sig }] }));
     },
+    version: async () => "onchainos (recorded mock)",
   };
 }
 
@@ -151,7 +209,16 @@ export class SignJournal {
   }
 }
 
-export async function okxSigner(o: { cli: OkxCli; expectedAddress?: Address; journalPath?: string; log?: Logger; retries?: number; chainAllowlist?: readonly number[] }): Promise<PayerSigner & { okxMode: "cli" | "mock"; label: string }> {
+export async function okxSigner(o: {
+  cli: OkxCli;
+  expectedAddress?: Address;
+  journalPath?: string;
+  log?: Logger;
+  retries?: number;
+  chainAllowlist?: readonly number[];
+  /** K3 confirmation wait (default 4 min, poll 10 s); `now` / `sleep` injectable for tests */
+  confirm?: { maxWaitMs?: number; pollMs?: number; now?: () => number; sleep?: (ms: number) => Promise<void>; onPrompt?: (msg: string) => void };
+}): Promise<PayerSigner & { okxMode: "cli" | "mock"; label: string }> {
   const addrs = await o.cli.addresses();
   if (!addrs.length) throw new Error("OKX Agentic Wallet returned no EVM address (log in with `onchainos wallet login` first)");
   const address = o.expectedAddress ? addrs.find((a) => isAddressEqual(a, o.expectedAddress!)) : addrs[0];
@@ -176,8 +243,13 @@ export async function okxSigner(o: { cli: OkxCli; expectedAddress?: Address; jou
     }
     if (!prev) journal.put({ key, digest: v.digest, at: new Date().toISOString() });
     const typedDataJson = JSON.stringify({ ...v.typed, domain: { ...v.typed.domain, chainId } }, (_k, x) => (typeof x === "bigint" ? x.toString() : x));
+    const now = o.confirm?.now ?? Date.now;
+    const sleep = o.confirm?.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+    const maxWait = o.confirm?.maxWaitMs ?? OKX_CONFIRM_WAIT_MS;
+    const poll = o.confirm?.pollMs ?? OKX_CONFIRM_POLL_MS;
+    let confirmSince: number | undefined;
     let lastErr: Error | undefined;
-    for (let attempt = 0; attempt <= (o.retries ?? 2); attempt++) {
+    for (let attempt = 0; attempt <= (o.retries ?? 2); ) {
       try {
         const sig = await o.cli.signTypedData({ chainId, from: address!, typedDataJson });
         await assertRecovers(typed, sig, address!); // 65 bytes, recovers to the OKX wallet
@@ -185,8 +257,25 @@ export async function okxSigner(o: { cli: OkxCli; expectedAddress?: Address; jou
         return sig;
       } catch (e) {
         lastErr = e as Error;
+        if (e instanceof OkxConfirmPendingError) {
+          // K3: the account owner must approve by e-mail. Ask again for the SAME digest (one EIP-3009 nonce executes at
+          // most once on chain) until a signature comes back or the wait runs out — then fail closed.
+          if (confirmSince === undefined) {
+            confirmSince = now();
+            const msg = `OKX asks for an approval (${e.scene}): approve in your OKX e-mail now — waiting up to ${Math.round(maxWait / 1000)} s`;
+            o.log?.warn(msg, { kind, nonce });
+            o.confirm?.onPrompt?.(msg);
+          }
+          if (now() - confirmSince >= maxWait) {
+            o.log?.warn("REFUSED OKX_CONFIRM_TIMEOUT", { kind, nonce });
+            throw new OkxConfirmTimeoutError(now() - confirmSince);
+          }
+          await sleep(Math.min(poll, Math.max(0, maxWait - (now() - confirmSince))));
+          continue; // a confirmation wait is not a transport retry
+        }
         if (!(e instanceof OkxTransportError)) throw e;
-        await new Promise((r) => setTimeout(r, 300 * 2 ** attempt));
+        await sleep(300 * 2 ** attempt);
+        attempt++;
       }
     }
     throw lastErr ?? new Error("okx signer failed");

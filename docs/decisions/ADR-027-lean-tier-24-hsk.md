@@ -60,6 +60,10 @@ batch) make the batch report's gaps match the plan. The 3 public runs are record
 | smoke key | ≤ 0.2 | — | **0.20** |
 | **Total** | **21.38 + 0.2** | | **23.80 ≤ 24** |
 
+> **Amended by ADR-030 (2026-11-30):** `hsp-base-sanctions` 2 → 1 in the batch (9 batch HSP, `requirements.hspPayments` 9);
+> the 10th live HSP is the separate OKX payment (`npm run e2e:okx`). Principal floor 2.01 → **2.18** (+ the OKX mandate);
+> the funding total incl. smoke is **23.97 ≤ 24**.
+
 **Margin:** ≈ 2.4 HSK, mostly on the Guardian writer (≈ 1.69). That covers about 3–4 failed units after a reserve, or
 judge hires.
 - The batch halts cleanly when a role runs low, and resumes from its journal. A top-up costs time, not evidence.

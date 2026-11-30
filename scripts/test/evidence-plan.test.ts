@@ -118,10 +118,11 @@ describe("evidence plan (Phase 7 A2, ROADMAP §4 as data)", () => {
     const b = budget({ plan, tier: "lean", units, gas, baseFeeWei: 500n * 10n ** 9n, setupKeys: ["deploy", "sellers", "sandboxMandate", "outsideSeller", ...ms.map((m) => `mandate:${m}`)] });
     const hsk = (wei: bigint) => Number(wei) / 1e18;
 
-    it("keeps every §4 category, with 10 HSP rows (one LiveGuard session) on both networks", () => {
+    it("keeps every §4 category, with 9 batch HSP rows on both networks (+ the 1 OKX payment = one LiveGuard session; ADR-030)", () => {
       const ids = (k: string) => units.filter((u) => u.item.kind === k);
       const hsp = units.filter((u) => u.item.kind === "hsp" || u.item.kind === "outside");
-      expect(hsp.length).toBe(10);
+      expect(hsp.length).toBe(9);
+      expect(units.filter((u) => u.item.id === "hsp-base-sanctions").length).toBe(1);
       const chainOf = (id: string) => plan.mandates.find((m) => m.id === id)!.chain;
       expect(new Set(hsp.map((u) => chainOf(u.item.mandate!)))).toEqual(new Set([84532, 11155111]));
       expect(ids("direct").length).toBe(8);
@@ -131,7 +132,7 @@ describe("evidence plan (Phase 7 A2, ROADMAP §4 as data)", () => {
       const reviews: Record<string, number> = {};
       for (const u of units) if (u.review) reviews[u.item.seller!] = (reviews[u.item.seller!] ?? 0) + 1;
       for (const s of plan.requirements.sellers) expect(reviews[s]).toBeGreaterThanOrEqual(2);
-      expect(tierRequirements(plan, "lean")).toMatchObject({ hspPayments: 10, directPayments: 8, reviewsPerSeller: 2 });
+      expect(tierRequirements(plan, "lean")).toMatchObject({ hspPayments: 9, directPayments: 8, reviewsPerSeller: 2 });
     });
 
     it("budget at 500 gwei, incl. the 3 public /try runs and the 0.2 smoke key, is ≤ 24 HSK; nothing unmeasured", () => {
@@ -144,6 +145,16 @@ describe("evidence plan (Phase 7 A2, ROADMAP §4 as data)", () => {
       for (const r of b.rows) expect(MAINNET_FLOORS.lean[r.role as keyof typeof MAINNET_FLOORS.lean]).toBeGreaterThanOrEqual(hsk(r.withHeadroom));
       const sum = Object.values(MAINNET_FLOORS.lean).reduce((a, x) => a + x, 0) + 0.2;
       expect(sum).toBeLessThanOrEqual(24);
+      expect(Math.round(sum * 100) / 100).toBe(23.97); // ADR-030: 0.20 + 7.94 + 12.88 + 2.18 + 0.77
+    });
+
+    it("ADR-030: the separate OKX run (one mandate on the principal, one HSP unit on the writer) fits inside the floors", () => {
+      const wei = (g: number) => Number(BigInt(g) * 500n * 10n ** 9n) / 1e18;
+      const okxMandate = wei(gas.setup["mandate:m-sepolia"]!.principal!);
+      const okxPayment = wei(gas.perUnit.hsp!.guardianHskWriter!);
+      const row = (r: string) => hsk(b.rows.find((x) => x.role === r)!.withHeadroom);
+      expect(MAINNET_FLOORS.lean.principal).toBeGreaterThanOrEqual(row("principal") + okxMandate);
+      expect(MAINNET_FLOORS.lean.guardianHskWriter).toBeGreaterThanOrEqual(row("guardianHskWriter") + okxPayment);
     });
   });
 });

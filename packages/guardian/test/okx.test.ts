@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { buildTransferWithAuthorization, randomBytes32 } from "@chainpe/core";
-import { okxSigner, onchainosCli, parseCliAddresses, parseCliSignature, recordedOkxCli, type OkxCli } from "../src/signers/okx.js";
+import { cliConfirmScene, OkxConfirmPendingError, OkxConfirmTimeoutError, okxSigner, onchainosCli, parseCliAddresses, parseCliSignature, recordedOkxCli, type OkxCli, type OkxRawOutput } from "../src/signers/okx.js";
 import { loadGuardianConfig } from "../src/config.js";
 
 const FAKE = fileURLToPath(new URL("./okx-contract/fake-onchainos.mjs", import.meta.url));
@@ -102,7 +102,55 @@ describe("okx config gates", () => {
     expect(() => loadGuardianConfig({ ...base, OKX_MODE: "mock" })).toThrow(/OKX_MOCK_KEY/);
     expect(loadGuardianConfig({ ...base, OKX_MODE: "mock", OKX_MOCK_KEY: key }).SIGNER_BACKEND).toBe("okx");
     expect(() => loadGuardianConfig({ ...base, OKX_MODE: "cli", OKX_MOCK_KEY: key })).toThrow(/no silent mock/);
-    expect(() => loadGuardianConfig({ ...base, OKX_MODE: "cli", HSK_CHAIN_ID: "177" })).toThrow(/testnet only/);
+    // ADR-030: on 177 only the real CLI, and only Eth Sepolia payments (never the mock, never the 84532 imitation)
+    expect(() => loadGuardianConfig({ ...base, OKX_MODE: "mock", OKX_MOCK_KEY: key, HSK_CHAIN_ID: "177" })).toThrow(/needs OKX_MODE=cli/);
+    expect(() => loadGuardianConfig({ ...base, OKX_MODE: "cli", HSK_CHAIN_ID: "177", OKX_CHAIN_IDS: "11155111,84532" })).toThrow(/Eth Sepolia \(11155111\) payments only/);
+    expect(loadGuardianConfig({ ...base, OKX_MODE: "cli", HSK_CHAIN_ID: "177" }).OKX_CHAIN_IDS).toBe("11155111");
     expect(() => loadGuardianConfig({ ...base, OKX_MODE: "cli", OKX_CHAIN_IDS: "8453" })).toThrow(/testnet payment chains only/);
+  });
+});
+
+describe("okx K3: confirmation prompts (confirming / approval_code_sent)", () => {
+  it("parses the pending envelope in every recorded position; a refusal stays a refusal", () => {
+    expect(cliConfirmScene({ ok: true, data: { status: "confirming", scene: "approval_code_sent" } })).toBe("approval_code_sent");
+    expect(cliConfirmScene({ ok: true, data: [{ status: "confirming" }] })).toBe("confirming");
+    expect(cliConfirmScene({ status: "confirming", scene: "approval_code_sent" })).toBe("approval_code_sent");
+    expect(cliConfirmScene({ ok: true, data: [{ signature: "0x" }] })).toBeUndefined();
+    expect(() => parseCliSignature(JSON.stringify({ ok: true, data: { status: "confirming", scene: "approval_code_sent" } }))).toThrow(OkxConfirmPendingError);
+    expect(() => parseCliSignature(JSON.stringify({ ok: false, error: "denied", data: { status: "confirming" } }))).toThrow(/onchainos refused/);
+  });
+
+  it("waits with a clear prompt and signs once the owner approves (same digest re-asked; not counted as transport retries)", async () => {
+    let t = 0;
+    const prompts: string[] = [];
+    let calls = 0;
+    const s = await okxSigner({ cli: recordedOkxCli({ testKey: key, confirmTimes: 3, onCall: () => calls++ }), chainAllowlist: [SEP], retries: 0, confirm: { maxWaitMs: 240_000, pollMs: 10_000, now: () => t, sleep: async (ms) => void (t += ms), onPrompt: (m) => prompts.push(m) } });
+    expect(await s.signTransfer(transfer(), ctx)).toMatch(/^0x[0-9a-f]{130}$/);
+    expect(calls).toBe(4);
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0]).toMatch(/approve in your OKX e-mail now/);
+    expect(t).toBe(30_000);
+  });
+
+  it("fails closed after ≤ 4 minutes: REFUSED OKX_CONFIRM_TIMEOUT, nothing returned", async () => {
+    let t = 0;
+    const s = await okxSigner({ cli: recordedOkxCli({ testKey: key, confirmTimes: 1_000 }), chainAllowlist: [SEP], confirm: { now: () => t, sleep: async (ms) => void (t += ms) } });
+    const err = await s.signTransfer(transfer(), ctx).then(() => undefined, (e: Error) => e);
+    expect(err).toBeInstanceOf(OkxConfirmTimeoutError);
+    expect((err as OkxConfirmTimeoutError).code).toBe("OKX_CONFIRM_TIMEOUT");
+    expect(err!.message).toMatch(/^REFUSED OKX_CONFIRM_TIMEOUT/);
+    expect(t).toBe(240_000); // the default wait is 4 minutes, inside HSP's 5-minute quote lock
+  });
+
+  it("the real CLI wrapper: confirming twice, then a signature (fake CLI); every raw answer is reported for the probe record", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "okxc-"));
+    const raw: OkxRawOutput[] = [];
+    let t = 0;
+    const cli = onchainosCli({ bin: FAKE, env: { FAKE_OKX_KEY: key, FAKE_OKX_CONFIRM: "2", FAKE_OKX_CONFIRM_STATE: join(dir, "n") }, onOutput: (r) => raw.push(r) });
+    const s = await okxSigner({ cli, chainAllowlist: [SEP], confirm: { now: () => t, sleep: async (ms) => void (t += ms) } });
+    expect(await s.signTransfer(transfer(), ctx)).toMatch(/^0x[0-9a-f]{130}$/);
+    expect(raw.map((r) => r.command)).toEqual(["wallet status", "wallet sign-message", "wallet sign-message", "wallet sign-message"]);
+    expect(JSON.parse(raw[1]!.stdout).data.scene).toBe("approval_code_sent");
+    expect(await cli.version!()).toBe("onchainos 2.3.1");
   });
 });

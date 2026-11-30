@@ -16,7 +16,7 @@ Decisions: ADR-023 (D1 topology, D2 batch, D3 RPC, D4 HSP mid-day, D5 hosting). 
 ## The budget (HSK on 177, with headroom ×1.5 and the deployer ×2; `npm run evidence:batch -- --budget --tier <t>`)
 | Tier (`EVIDENCE_TIER`) | Deployer | Guardian writer | Principal | Agent | Total | What it is |
 |---|---|---|---|---|---|---|
-| **lean** (ADR-027; `export EVIDENCE_TIER=lean`) | **7.94** | **12.88** | **2.01** | **0.77** | **23.6 (+0.2 smoke)** | every §4 category, less volume: 10 HSP (one LiveGuard session), 8 direct, 2 reviews per seller; the 3 public `/try` runs budgeted. **Owner-chosen cap ≤ 24 HSK. The funding sheet is in MANUAL-TASKS** |
+| **lean** (ADR-027; `export EVIDENCE_TIER=lean`) | **7.94** | **12.88** | **2.18** | **0.77** | **23.77 (+0.2 smoke = 23.97)** | every §4 category, less volume: 9 batch HSP + 1 OKX payment (ADR-030; one LiveGuard session), 8 direct, 2 reviews per seller; the 3 public `/try` runs budgeted. **Owner-chosen cap ≤ 24 HSK. The funding sheet is in MANUAL-TASKS** |
 | **minimum, HSP live** (the default; fund this) | **17.5** (15.1 + ≤ 5 outside sellers) | **25.3** | **2.4** | **1.4** | **≈ 46.6** | every ROADMAP §4 item |
 | minimum, HSP still mock | 15.1 | 13.0 | 2.1 | 1.4 | 31.5 | the same, with 2 labelled mock rows instead of the HSP block |
 | target | 15.1 | 41.0 | 2.1 | 1.4 | **59.6 > the 50 HSK session cap** | + 20 judge `/try` runs + a reserved 20-payment live segment. Needs a second session ledger, which is your decision |

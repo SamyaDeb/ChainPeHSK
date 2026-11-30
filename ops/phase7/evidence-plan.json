@@ -45,15 +45,15 @@
       "judgeTryHeadroom": 0
     },
     "lean": {
-      "about": "ADR-027: the whole funding ≤ 24 HSK incl. the 0.2 smoke. Every §4 CATEGORY stays (HSP on 2 networks, direct rail, approval on both rails, HSP cancel/release, dispute, 2 reviews per seller, A1–A5, refusals, rogue, outside seller, /try); volume is cut. 10 live HSP = exactly one LiveGuard session. The 3 /try runs are the PUBLIC judge runs (budgeted via judgeTryHeadroom, not batch units)",
+      "about": "ADR-027: the whole funding ≤ 24 HSK incl. the 0.2 smoke. Every §4 CATEGORY stays (HSP on 2 networks, direct rail, approval on both rails, HSP cancel/release, dispute, 2 reviews per seller, A1–A5, refusals, rogue, outside seller, /try); volume is cut. 9 live HSP in the batch + the 1 OKX payment (npm run e2e:okx, run separately from the Mac; ADR-030) = 10 = exactly one LiveGuard session's worth. The 3 /try runs are the PUBLIC judge runs (budgeted via judgeTryHeadroom, not batch units)",
       "judgeTryHeadroom": 3,
       "headroom": {
         "all": 1.15,
         "deployer": 1.02
       },
-      "drops": "HSP 20 → 10, direct 11 → 8, reviews 3 → 2 per seller, the 3 batch API /try units (the public judge runs count instead), the deployer's redeploy reserve (the Nov 30 smoke test proves deploy + verify on 177)",
+      "drops": "HSP 20 → 9 in the batch (hsp-base-sanctions 2 → 1 makes room for the OKX payment, ADR-030), direct 11 → 8, reviews 3 → 2 per seller, the 3 batch API /try units (the public judge runs count instead), the deployer's redeploy reserve (the Nov 30 smoke test proves deploy + verify on 177)",
       "requirements": {
-        "hspPayments": 10,
+        "hspPayments": 9,
         "directPayments": 8,
         "reviewsPerSeller": 2,
         "tryRuns": 0
@@ -382,7 +382,7 @@
         "minimum": 3,
         "target": 3,
         "reduced": 1,
-        "lean": 2
+        "lean": 1
       }
     },
     {

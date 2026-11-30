@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // A recorded-contract stand-in for the `onchainos` CLI (tests only): answers exactly the recorded shapes and logs argv.
-import { appendFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { privateKeyToAccount } from "viem/accounts";
 const argv = process.argv.slice(2);
 if (process.env.FAKE_OKX_ARGV_LOG) appendFileSync(process.env.FAKE_OKX_ARGV_LOG, JSON.stringify(argv) + "\n");
@@ -9,6 +9,16 @@ if (argv[0] === "--version") { console.log("onchainos 2.3.1"); process.exit(0); 
 if (argv[0] === "wallet" && argv[1] === "status") { console.log(JSON.stringify({ ok: true, data: { addresses: [{ address: acct.address, chainIndex: "11155111" }] } })); process.exit(0); }
 if (argv[0] === "wallet" && argv[1] === "sign-message") {
   if (process.env.FAKE_OKX_EXPIRED) { console.log(JSON.stringify({ ok: false, error: "session expired, please login again" })); process.exit(0); }
+  // K3: answer `confirming` / approval_code_sent FAKE_OKX_CONFIRM times (counter in FAKE_OKX_CONFIRM_STATE), then sign
+  if (process.env.FAKE_OKX_CONFIRM) {
+    const f = process.env.FAKE_OKX_CONFIRM_STATE;
+    const n = f && existsSync(f) ? Number(readFileSync(f, "utf8")) : 0;
+    if (n < Number(process.env.FAKE_OKX_CONFIRM)) {
+      if (f) writeFileSync(f, String(n + 1));
+      console.log(JSON.stringify({ ok: true, data: { status: "confirming", scene: "approval_code_sent" } }));
+      process.exit(0);
+    }
+  }
   const t = JSON.parse(argv[argv.indexOf("--message") + 1]);
   const msg = Object.fromEntries(Object.entries(t.message).map(([k, v]) => [k, typeof v === "string" && /^\d+$/.test(v) ? BigInt(v) : v]));
   const sig = await acct.signTypedData({ ...t, message: msg });

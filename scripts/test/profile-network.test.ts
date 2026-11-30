@@ -29,6 +29,6 @@ describe("network profile switch", () => {
     const floors = (env: Record<string, string>) =>
       JSON.parse(execFileSync(`${ROOT}/node_modules/.bin/tsx`, ["-e", `import("./scripts/lib/profile.ts").then((p) => console.log(JSON.stringify(Object.fromEntries(p.ROLES.filter((r) => r.native?.[177]).map((r) => [r.role, Number(r.native[177]) / 1e18])))))`], { cwd: ROOT, env: { PATH: process.env.PATH!, HOME: process.env.HOME!, ...env } }).toString().trim().split("\n").pop()!);
     expect(floors({ CHAINPE_NETWORK: "mainnet" })).toEqual({ deployer: 17.5, guardianHskWriter: 25.3, principal: 2.4, agent: 1.4 });
-    expect(floors({ CHAINPE_NETWORK: "mainnet", EVIDENCE_TIER: "lean" })).toEqual({ deployer: 7.94, guardianHskWriter: 12.88, principal: 2.01, agent: 0.77 });
+    expect(floors({ CHAINPE_NETWORK: "mainnet", EVIDENCE_TIER: "lean" })).toEqual({ deployer: 7.94, guardianHskWriter: 12.88, principal: 2.18, agent: 0.77 });
   });
 });
