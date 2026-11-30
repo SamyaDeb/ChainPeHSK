@@ -79,6 +79,10 @@ If `passwordauthentication yes` or `permitrootlogin yes` is shown, consider key-
 ## 6. Report back
 Paste the inventory summary, the three health codes, and `ufw status` into `docs/MANUAL-TASKS.md` so the next session can continue.
 
+> **2026-11-30: the sellers are deployed** (docs/evidence/vps-sellers.md). This host is shared and nginx owns :80/:443,
+> so `ops/vps/nginx/chainpe-sellers.conf` replaces the Caddyfile; node is `/opt/node/bin/node`; no build tools
+> (`npm ci --omit=dev --ignore-scripts`). The Guardian part below is still open.
+
 ## 5. Phase 3 — Guardian + sellers on the VPS (prepared by Claude; you run it)
 
 Until this is done, the testnet runtime runs on your laptop (`npm run testnet:up`) and the sellers advertise local URLs.

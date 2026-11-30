@@ -2,6 +2,12 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Phase 7: sellers live on the VPS (2026-11-30) — DONE (sellers only)
+- `VPS_DEPLOY: APPROVED`. https://sellers.chainpe.tech serves 6 seller instances (3 HSP live + 3 direct rail; agents 0, 1, 3)
+  behind nginx + certbot on the shared VPS; served registration files == on-chain agentURIs. docs/evidence/vps-sellers.md.
+- Host facts that change the runbook: shared host, nginx (not Caddy) owns :80/:443, node at /opt/node, no build tools
+  (better-sqlite3 → Guardian needs build-essential or a prebuilt). Guardian/sandbox/proof/cron not deployed.
+
 ## Phase 7: HSK mainnet deploy (2026-11-30, interactive session) — DONE (branch phase7-mainnet, not pushed)
 - **Gates:** `MAINNET_SMOKE: APPROVED`, `MAINNET_DEPLOY: APPROVED`, `MAINNET_OWNER: 0x34557D84775E5bb74ce92450eBe8ac6E104506c6`
   (cold wallet, given in chat; not any `.env` key). Role balances re-checked first: all 5 matched their `.env` keys and the sheet.
