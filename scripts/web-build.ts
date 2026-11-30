@@ -29,7 +29,8 @@ try {
   console.error(`web:build REFUSED — ${(e as Error).message}`);
   process.exit(1);
 }
-const sandboxVar = hostVars.VITE_SANDBOX_API_URL ? { VITE_SANDBOX_API_URL: hostVars.VITE_SANDBOX_API_URL } : {};
+// L10: only the public networks point at the real /try host — a rehearsal build never does
+const sandboxVar = hostVars.VITE_SANDBOX_API_URL && network !== "rehearsal" ? { VITE_SANDBOX_API_URL: hostVars.VITE_SANDBOX_API_URL } : {};
 const env = { ...process.env, ...sandboxVar, ...(network === "rehearsal" ? { CHAINPE_REHEARSAL: "1" } : {}), VITE_NETWORK: network };
 execFileSync(join(ROOT, "node_modules/.bin/tsx"), [join(ROOT, "scripts/ledger-cron.ts"), "--config-only"], { cwd: ROOT, env, stdio: "inherit" });
 // ADR-012 B4: pin network.json into the bundle (the page refuses a swapped file)

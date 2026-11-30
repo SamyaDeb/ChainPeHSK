@@ -88,7 +88,8 @@ export interface MainnetRpcCheck {
 
 const hostOnly = (u: string): string => {
   try {
-    return new URL(u.trim()).host;
+    // a provider may put the key in the leftmost label (<key>.rpc.example): mask long labels, never print a key
+    return new URL(u.trim()).host.split(".").map((l, i) => (i === 0 && l.length > 20 ? `${l.slice(0, 4)}…` : l)).join(".");
   } catch {
     return "(invalid URL)";
   }

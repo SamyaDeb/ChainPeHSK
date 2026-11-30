@@ -51,6 +51,10 @@ Branch `gaps-g1-g12` (not pushed, not merged). What closed and why the rest is g
   `bash scripts/vps-testnet-rehearsal.sh` (plan) → `--run`: inventory first (the VPS hosts other projects; nothing of theirs
   is touched), deploy the testnet stack, publish `/proof` + landing, health checks; evidence to
   docs/evidence/vps-testnet-rehearsal.md. Unblocks: D1-1 and every public link.
+- [ ] **(Dec 1, 21:00, before making the repo public) Scrub your home IP.** `223.185.33.100` (and `223.185.29.124`) appear
+  in tracked files (this file's ALLOWLIST line and history notes, PROGRESS, ADR-024/026). The VPS IP is fine (a public
+  server). Decide: keep (it is on HSP's allowlist record anyway) or replace with `<home IP>` in the docs — the ALLOWLIST
+  gate line itself must stay exact while live HSP runs from the Mac. Git history keeps old copies either way.
 - [ ] **(Dec 1, 18:00) OKX on mainnet (60-min box), only if the testnet OKX payment went green.** Pause `/try`, let the VPS
   Guardian drain, `npm run hsp:tunnel`, then `CHAINPE_NETWORK=mainnet EVIDENCE_TIER=lean npm run e2e:okx -- --network mainnet`
   with `OKX_MAIN_GUARDIAN_URL=https://<GUARDIAN_HOST>` (or `https://<PROOF_HOST>/api` if you dropped the guardian host block)
