@@ -129,6 +129,14 @@ export function onchainosCli(o: { bin?: string; timeoutMs?: number; /** extra en
       execFile(o.bin ?? "onchainos", args, { timeout: o.timeoutMs ?? 30_000, maxBuffer: 1024 * 1024, env: { PATH: process.env.PATH, HOME: process.env.HOME, ...(o.env ?? {}) } }, (err, stdout, stderr) => {
         o.onOutput?.({ command: args.slice(0, 2).join(" "), exitCode: err ? Number((err as { code?: unknown }).code ?? 1) || 1 : 0, stdout: String(stdout), stderr: String(stderr) });
         if (err) {
+          // L6: a `confirming` answer is K3 even when the CLI exits non-zero (fail closed via the bounded wait, not a hard error)
+          const last = String(stdout).trim().split("\n").filter(Boolean).pop();
+          try {
+            const scene = last ? cliConfirmScene(JSON.parse(last)) : undefined;
+            if (scene) return reject(new OkxConfirmPendingError(scene));
+          } catch {
+            /* not JSON: fall through */
+          }
           const transient = (err as NodeJS.ErrnoException).code === "ENOENT" || (err as { killed?: boolean }).killed || /429|rate limit|timeout|ECONNRESET|ETIMEDOUT/i.test(String(stderr));
           return reject(transient ? new OkxTransportError(`onchainos ${args[1]}: ${String(err.message).slice(0, 120)}`) : new Error(`onchainos ${args[1]} failed: ${String(stderr || err.message).slice(0, 160)}`));
         }

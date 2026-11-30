@@ -37,6 +37,13 @@ describe("okx run: K4 drain gate (the two Guardians share the HSK writer key)", 
     expect(drainGate({ payments: "unreachable", sandbox: "paused" })).toMatchObject({ ok: false, reasons: [expect.stringMatching(/fail closed/)] });
     expect(drainGate({ payments: [], sandbox: "unreachable" })).toMatchObject({ ok: false, reasons: [expect.stringMatching(/fail closed/)] });
   });
+  it("M1/M2: a full page, a FAILED row (owner decision), a remote Guardian without its sandbox URL, a pending writer tx → refused", () => {
+    expect(drainGate({ payments: Array(200).fill({ state: "RECEIPTED" }), limit: 200, sandbox: "paused" }).reasons.join()).toMatch(/full page/);
+    expect(drainGate({ payments: [{ state: "FAILED" }], sandbox: "paused" }).reasons.join()).toMatch(/FAILED record.*owner decision/);
+    expect(drainGate({ payments: [], sandbox: "none", remote: true }).reasons.join()).toMatch(/OKX_MAIN_SANDBOX_URL/);
+    expect(drainGate({ payments: [], sandbox: "paused", writerNonce: { latest: 7, pending: 8 } }).reasons.join()).toMatch(/1 pending tx/);
+    expect(drainGate({ payments: [{ state: "RECEIPTED" }], limit: 200, sandbox: "paused", remote: true, writerNonce: { latest: 8, pending: 8 } }).ok).toBe(true);
+  });
 });
 
 describe("okx run: the second Guardian's env", () => {
@@ -53,7 +60,14 @@ describe("okx run: the probe record is redacted (real-shaped CLI output)", () =>
   it("keeps the shape; drops signatures, addresses, tokens, e-mails and session material", () => {
     const sig = `0x${"ab".repeat(65)}`;
     const r = redactCliOutput({ command: "wallet sign-message", exitCode: 0, stdout: `progress…\n${JSON.stringify({ ok: true, data: [{ signature: sig, from: W, to: "0x2222222222222222222222222222222222222222", sessionCert: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA", email: "owner@example.com" }] })}`, stderr: `note for owner@example.com token eyJhbGciOi.eyJzdWIiOiIx.c2lnbmF0dXJl` }, W);
-    expect(r.stdout).toEqual({ ok: true, data: [{ signature: "<sig65>", from: "<OKX_WALLET_ADDRESS>", to: "<address>", sessionCert: "<redacted>", email: "<redacted>" }] });
+    expect(r.stdout).toEqual({ ok: true, data: [{ signature: "<sig65>", from: "<string>", to: "<string>", sessionCert: "<string>", email: "<string>" }] });
+    // M4: pretty-printed JSON, numbers under unknown keys, a known key holding the wallet
+    const pretty = redactCliOutput({ command: "wallet status", exitCode: 0, stdout: JSON.stringify({ ok: true, data: { addresses: [{ address: W, chainIndex: "11155111" }], uid: 123456, phone: 821012345678, loginIp: "1.2.3.4", nickname: "kim" } }, null, 2), stderr: "Bearer abc.def" }, W);
+    expect(pretty.stdout).toEqual({ ok: true, data: { addresses: [{ address: "<OKX_WALLET_ADDRESS>", chainIndex: "11155111" }], uid: "<number>", phone: "<number>", loginIp: "<string>", nickname: "<string>" } });
+    expect(pretty.stderr).toBe("Bearer <token>");
+    const nj = redactCliOutput({ command: "x", exitCode: 1, stdout: 'warn "uid": 42, "status": "confirming", call +82 10 1234 5678', stderr: "" });
+    expect(JSON.stringify(nj.stdout)).not.toMatch(/42|1234/);
+    expect(JSON.stringify(nj.stdout)).toMatch(/confirming/);
     expect(r.stderr).not.toMatch(/example\.com|eyJ/);
     const c = redactCliOutput({ command: "wallet sign-message", exitCode: 0, stdout: JSON.stringify({ ok: true, data: { status: "confirming", scene: "approval_code_sent" } }), stderr: "" });
     expect(c.stdout).toEqual({ ok: true, data: { status: "confirming", scene: "approval_code_sent" } });

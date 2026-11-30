@@ -52,8 +52,9 @@ Branch `gaps-g1-g12` (not pushed, not merged). What closed and why the rest is g
   docs/evidence/vps-testnet-rehearsal.md. Unblocks: D1-1 and every public link.
 - [ ] **(Dec 1, 18:00) OKX on mainnet (60-min box), only if the testnet OKX payment went green.** Pause `/try`, let the VPS
   Guardian drain, `npm run hsp:tunnel`, then `CHAINPE_NETWORK=mainnet EVIDENCE_TIER=lean npm run e2e:okx -- --network mainnet`
-  with `OKX_MAIN_GUARDIAN_URL=https://<GUARDIAN_HOST>` and `OKX_MAIN_SANDBOX_URL=https://<TRY_HOST>` (the drain gate reads
-  both; unreachable = refused). Needs `MAINNET_DEPLOY: APPROVED`. Unpause `/try` after. No-go → keep "okx (mock — no API key)".
+  with `OKX_MAIN_GUARDIAN_URL=https://<GUARDIAN_HOST>` (or `https://<PROOF_HOST>/api` if you dropped the guardian host block)
+  and `OKX_MAIN_SANDBOX_URL=https://<TRY_HOST>` (the drain gate reads both; unreachable = refused). When the script says so,
+  stop the VPS Guardian (`systemctl stop chainpe-guardian`); it waits for `/health` to go away and tells you when to start it again. Needs `MAINNET_DEPLOY: APPROVED`. Unpause `/try` after. No-go → keep "okx (mock — no API key)".
 
 ## 💰 Mainnet funding sheet: the `lean` tier, ≤ 24 HSK in all (ADR-027, 2026-11-30)
 Use this instead of the 46.6 HSK figures below.

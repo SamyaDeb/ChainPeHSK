@@ -23,16 +23,25 @@
    and written to `docs/reference/okx/live-cli-output.json`.
 4. **Confirmation wait (K3):** a `confirming` / `approval_code_sent` answer raises `OkxConfirmPendingError`; the signer
    prints "approve in your OKX e-mail now", re-asks for the **same digest** every 10 s, and after **4 min** (inside HSP's
-   5-minute quote lock) throws `REFUSED OKX_CONFIRM_TIMEOUT`. The engine records that as a signing failure with
-   `maybeSigned` (its existing fail-closed path: a late approval can never be used twice, the nonce is cancelled/released).
+   5-minute quote lock) throws `REFUSED OKX_CONFIRM_TIMEOUT`. The engine records that as a **signing failure, released
+   fail-closed** (`FAILED` with `maybeSigned` → cancel / wait-valid-before → `RELEASED`; the code is in the Guardian's
+   log and the e2e output, not a public `refusal.code`). A `confirming` answer on a non-zero CLI exit counts too.
+   *Residual (review L5):* the 4 minutes start at the first `confirming`, after the reserve; a slow CLI call near the end
+   can push past HSP's quote lock — HSP then answers 30043 and the existing re-prepare path applies.
 5. **Real payment (K1) + drain gate (K4):** refuse unless the main Guardian (local, or `OKX_MAIN_GUARDIAN_URL` for the VPS)
-   has **no non-final record** (its public payments route; unreachable = refuse) **and** `/try` is paused or not running
-   (`OKX_MAIN_SANDBOX_URL`; unreachable = refuse). A local main Guardian is also stopped for the run and restarted after.
+   has **no non-final record** (its public payments route; unreachable or a full page = refuse; FAILED rows are named as an
+   owner decision), `/try` is paused or not running (`OKX_MAIN_SANDBOX_URL`, required with a remote Guardian; unreachable =
+   refuse) **and** the HSK writer has no pending tx (latest = pending nonce). Then the main Guardian is **stopped** for the
+   whole window — locally by the script, on the VPS by the owner (`systemctl stop chainpe-guardian`) — and the script
+   waits until its `/health` no longer answers. At the end the OKX Guardian drives its own records to a final state
+   (≤ 5 min; any left are printed as an owner item) before the main Guardian comes back.
    Then: mandate (payer = OKX wallet, chain 11155111, payee translate-en-kr 0.50, budget 1, cap 0.6) → a second Guardian
    (`SIGNER_BACKEND=okx OKX_MODE=cli`, own port + DB + journal) → one **live HSP** hire on Eth Sepolia (a mock stack is
    refused) → settled + anchored → the rogue proof (the OKX wallet signs 0.01 USDC with no reservation, the payment
    writer submits it on Sepolia, the alarm must report VIOLATION). Rows go to `okx-evidence.jsonl` and
-   `docs/evidence/okx-<network>.md`, never into the batch / MPC counters. On mainnet the non-`--sign-only` run also
+   `docs/evidence/okx-<network>.md`, never into the batch journal or the MPC (Prevention) counters. The public `/proof`
+   "HSP payments" counter does count it (it is a live HSP payment), with its signer shown as `okx` (detection only); no
+   copy may call it co-signed or Prevention. On mainnet the non-`--sign-only` run also
    requires the `MAINNET_DEPLOY: APPROVED` line (and the unlock patch for any 177 send).
 6. **Guardian config, amended Phase 6 rule:** `SIGNER_BACKEND=okx` was refused on HSK 177. It is now allowed there **only**
    with `OKX_MODE=cli` and `OKX_CHAIN_IDS=11155111` (the payment still happens on Eth Sepolia; 177 only anchors). The mock

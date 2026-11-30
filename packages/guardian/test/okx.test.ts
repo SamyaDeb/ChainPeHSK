@@ -104,8 +104,9 @@ describe("okx config gates", () => {
     expect(() => loadGuardianConfig({ ...base, OKX_MODE: "cli", OKX_MOCK_KEY: key })).toThrow(/no silent mock/);
     // ADR-030: on 177 only the real CLI, and only Eth Sepolia payments (never the mock, never the 84532 imitation)
     expect(() => loadGuardianConfig({ ...base, OKX_MODE: "mock", OKX_MOCK_KEY: key, HSK_CHAIN_ID: "177" })).toThrow(/needs OKX_MODE=cli/);
-    expect(() => loadGuardianConfig({ ...base, OKX_MODE: "cli", HSK_CHAIN_ID: "177", OKX_CHAIN_IDS: "11155111,84532" })).toThrow(/Eth Sepolia \(11155111\) payments only/);
-    expect(loadGuardianConfig({ ...base, OKX_MODE: "cli", HSK_CHAIN_ID: "177" }).OKX_CHAIN_IDS).toBe("11155111");
+    expect(() => loadGuardianConfig({ ...base, OKX_MODE: "cli", HSK_CHAIN_ID: "177", OKX_WALLET_ADDRESS: acct.address, OKX_CHAIN_IDS: "11155111,84532" })).toThrow(/Eth Sepolia \(11155111\) payments only/);
+    expect(() => loadGuardianConfig({ ...base, OKX_MODE: "cli", HSK_CHAIN_ID: "177" })).toThrow(/pin the OKX wallet/);
+    expect(loadGuardianConfig({ ...base, OKX_MODE: "cli", HSK_CHAIN_ID: "177", OKX_WALLET_ADDRESS: acct.address }).OKX_CHAIN_IDS).toBe("11155111");
     expect(() => loadGuardianConfig({ ...base, OKX_MODE: "cli", OKX_CHAIN_IDS: "8453" })).toThrow(/testnet payment chains only/);
   });
 });

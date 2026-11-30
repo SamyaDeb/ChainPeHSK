@@ -30,24 +30,38 @@ export function okxPath(env: Record<string, string | undefined>, o: { rehearsal:
 export interface DrainInput {
   /** the MAIN Guardian's records (its public payments route or its DB): only `state` is read */
   payments: { checkoutHash?: string; state: string }[] | "unreachable";
+  /** the page size asked for: a full page means older rows were not seen → refuse (M2) */
+  limit?: number;
   /** the /try sandbox: not configured (nothing can hire) · paused · running · unreachable */
   sandbox: "none" | "paused" | "running" | "unreachable";
+  /** a REMOTE main Guardian (OKX_MAIN_GUARDIAN_URL) must name its sandbox too — "none" is not assumed for it (M1) */
+  remote?: boolean;
+  /** the HSK writer's on-chain nonces: latest ≠ pending = a tx of the main Guardian is still in flight (M1) */
+  writerNonce?: { latest: number; pending: number };
 }
 
 /**
  * K4 drain gate. The OKX Guardian shares the Guardian HSK writer key with the main Guardian; two senders on one key clash
- * on nonces. So the run refuses unless the main Guardian has NO non-final record AND /try is paused (or not running).
- * Fail closed: an unreachable Guardian or sandbox is a refusal, never "probably idle".
+ * on nonces. So the run refuses unless the main Guardian has NO non-final record (every record seen), /try is paused (or
+ * not running), and the writer has no pending tx. Fail closed: anything unreadable is a refusal. FAILED rows are named
+ * separately: they never finish by themselves (an owner decision). The caller then STOPS the main Guardian (local: kill +
+ * port check; remote: the owner stops it and the script waits for /health to go away) for the whole run.
  */
 export function drainGate(i: DrainInput): { ok: boolean; reasons: string[] } {
   const reasons: string[] = [];
   if (i.payments === "unreachable") reasons.push("the main Guardian's records could not be read (fail closed)");
   else {
-    const open = i.payments.filter((p) => !FINAL_STATES.includes(p.state));
-    if (open.length) reasons.push(`the main Guardian has ${open.length} non-final record(s) (${open.slice(0, 3).map((p) => `${(p.checkoutHash ?? "?").slice(0, 10)}…:${p.state}`).join(", ")}) — let them finish first`);
+    if (i.limit !== undefined && i.payments.length >= i.limit) reasons.push(`the main Guardian returned a full page (${i.limit} records): older records were not seen (fail closed)`);
+    const failed = i.payments.filter((p) => p.state === "FAILED");
+    const open = i.payments.filter((p) => !FINAL_STATES.includes(p.state) && p.state !== "FAILED");
+    const fmt = (xs: typeof open) => xs.slice(0, 3).map((p) => `${(p.checkoutHash ?? "?").slice(0, 10)}…:${p.state}`).join(", ");
+    if (open.length) reasons.push(`the main Guardian has ${open.length} non-final record(s) (${fmt(open)}) — let them finish first`);
+    if (failed.length) reasons.push(`the main Guardian has ${failed.length} FAILED record(s) (${fmt(failed)}) that will not finish by themselves — an owner decision (resolve them, or start the main Guardian once to let recovery run)`);
   }
+  if (i.remote && i.sandbox === "none") reasons.push("a remote main Guardian needs OKX_MAIN_SANDBOX_URL too (its /try cannot be assumed off)");
   if (i.sandbox === "running") reasons.push("/try is not paused — touch the sandbox PAUSED file first (mainnet-day.md, Rollback)");
   if (i.sandbox === "unreachable") reasons.push("the /try sandbox status could not be read (fail closed) — pause it, or stop it");
+  if (i.writerNonce && i.writerNonce.latest !== i.writerNonce.pending) reasons.push(`the HSK writer has ${i.writerNonce.pending - i.writerNonce.latest} pending tx(s) (nonce latest ${i.writerNonce.latest} ≠ pending ${i.writerNonce.pending})`);
   return { ok: reasons.length === 0, reasons };
 }
 
@@ -64,10 +78,14 @@ export function okxGuardianEnv(mainEnvText: string, o: { port: number; dbPath: s
   return [...keep, `GUARDIAN_PORT=${o.port}`, `GUARDIAN_DB_PATH=${o.dbPath}`, "SIGNER_BACKEND=okx", ...okx, `OKX_WALLET_ADDRESS=${o.wallet}`, `OKX_CHAIN_IDS=${o.chainIds.join(",")}`, `HSP_SNAPSHOT_FILE=${o.snapshotFile}`].join("\n") + "\n";
 }
 
+/** Keys whose VALUES may stay in the probe record (the shape we need); every other value becomes its type (M4). */
+const SHAPE_KEYS = new Set(["ok", "status", "state", "scene", "signature", "address", "addresses", "chainIndex", "chainId", "error", "msg", "message", "code", "data", "evm", "type", "version"]);
+
 /**
- * Redacts one raw CLI answer for docs/reference/okx/live-cli-output.json: keeps the SHAPE (keys, types, status words), drops
- * values that identify the account or could be replayed — signatures, the wallet and other addresses, tokens, e-mails,
- * session / cert material. Non-JSON output keeps only its first line's length and words with digits masked.
+ * Redacts one raw CLI answer for docs/reference/okx/live-cli-output.json — an ALLOWLIST: values stay only under known shape
+ * keys (and are still scrubbed: signatures, addresses, tokens, e-mails, phone-like digit runs); every other value is
+ * replaced by its type, numbers and booleans included. Pretty-printed or multi-line JSON is parsed as a whole; non-JSON
+ * lines are scrubbed and `"key": value` pairs in them are redacted by the same allowlist.
  */
 export function redactCliOutput(raw: { command: string; exitCode: number; stdout: string; stderr: string }, wallet?: Address): { command: string; exitCode: number; stdout: unknown; stderr: string } {
   const w = wallet?.toLowerCase();
@@ -79,22 +97,31 @@ export function redactCliOutput(raw: { command: string; exitCode: number; stdout
       .replace(/0x[0-9a-fA-F]{8,}/g, "<hex>")
       .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "<email>")
       .replace(/\b(eyJ[\w-]+\.[\w-]+\.[\w-]+)\b/g, "<jwt>")
-      .replace(/\b[A-Za-z0-9+/_-]{32,}={0,2}/g, "<token>");
-  const SECRETISH = /token|secret|cert|session|key|passphrase|auth|cookie|email|phone/i;
-  const walk = (v: unknown, k = ""): unknown => {
-    if (typeof v === "string") return SECRETISH.test(k) ? "<redacted>" : str(v);
-    if (Array.isArray(v)) return v.map((x) => walk(x, k));
-    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([kk, x]) => [kk, walk(x, kk)]));
-    return v;
+      .replace(/\b(Bearer|Basic)\s+\S+/gi, "$1 <token>")
+      .replace(/\b\d{1,3}(\.\d{1,3}){3}\b/g, "<ip>")
+      .replace(/\+\d[\d -]{6,}\d|\b\d{2,4}[ -]\d{3,4}[ -]\d{4}\b/g, "<digits>")
+      .replace(/\b[A-Za-z0-9+/_-]{24,}={0,2}/g, "<token>");
+  const typeOf = (v: unknown) => (v === null ? "<null>" : Array.isArray(v) ? "<array>" : `<${typeof v}>`);
+  const walk = (v: unknown, allowed: boolean): unknown => {
+    if (Array.isArray(v)) return v.map((x) => walk(x, allowed));
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, SHAPE_KEYS.has(k))]));
+    if (!allowed) return typeOf(v);
+    return typeof v === "string" ? str(v) : typeof v === "boolean" ? v : typeOf(v);
   };
-  const lines = raw.stdout.trim().split("\n").filter(Boolean);
-  let stdout: unknown;
-  try {
-    stdout = walk(JSON.parse(lines[lines.length - 1] ?? ""));
-  } catch {
-    stdout = { nonJson: lines.map(str) };
-  }
-  return { command: raw.command, exitCode: raw.exitCode, stdout, stderr: str(raw.stderr).slice(0, 400) };
+  const text = raw.stdout.trim();
+  const tryParse = (t: string): unknown => {
+    try {
+      return JSON.parse(t);
+    } catch {
+      return undefined;
+    }
+  };
+  // whole output, else the last line, else the outermost {…} block
+  const first = text.indexOf("{");
+  const parsed = tryParse(text) ?? tryParse(text.split("\n").filter(Boolean).pop() ?? "") ?? (first >= 0 ? tryParse(text.slice(first, text.lastIndexOf("}") + 1)) : undefined);
+  const kv = (line: string) => line.replace(/"([^"]+)"\s*:\s*("(?:[^"\\]|\\.)*"|[-\d.eE+]+|true|false|null)/g, (m, k: string, v: string) => (SHAPE_KEYS.has(k) ? m : `"${k}": "<redacted>"`));
+  const stdout = parsed !== undefined ? walk(parsed, true) : { nonJson: text.split("\n").filter(Boolean).map((l) => str(kv(l))) };
+  return { command: raw.command, exitCode: raw.exitCode, stdout, stderr: str(kv(raw.stderr)).slice(0, 400) };
 }
 
 /** A gate line from docs/MANUAL-TASKS.md: exactly this text on a line of its own (backticks never count). */

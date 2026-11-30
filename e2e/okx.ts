@@ -24,7 +24,7 @@
  *   Without OKX_MODE=cli off rehearsal: the signer-level checks run on the mock (labelled) and the probe + payment are
  *   printed as an owner task (G4 f). Nothing pretends to be OKX.
  */
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createPublicClient, encodeFunctionData, getAddress, http, parseSignature, type Address, type Hex, type PublicClient } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
@@ -36,7 +36,7 @@ import { TxSender } from "@chainpe/node-kit";
 import { BASE_SEPOLIA, ETH_SEPOLIA, EXPLORER, HSK_TESTNET, loadEnv, mainnet, PUBLIC_USDC, rehearsal, ROOT, roleKey, rpcs } from "../scripts/lib/profile.js";
 import { killOne, paths, ports, spawnDetached, startGuardian } from "../scripts/lib/stack.js";
 import { buildLedgerNetwork } from "../scripts/lib/ledger-net.js";
-import { drainGate, hasGateLine, okxGuardianEnv, okxPath, redactCliOutput, type DrainInput } from "../scripts/lib/okx-run.js";
+import { drainGate, FINAL_STATES, hasGateLine, okxGuardianEnv, okxPath, redactCliOutput, type DrainInput } from "../scripts/lib/okx-run.js";
 import { check, evidence, main, registerMandate, setup, short, step, summary, type Ctx } from "./lib/testnet.js";
 
 const S = "e2e/okx.ts";
@@ -164,8 +164,10 @@ async function rehearsalPayment(c: Ctx, w: { key: Hex; address: Address }): Prom
   const P = ports();
   const okxDir = join(paths().g, "okx");
   mkdirSync(okxDir, { recursive: true, mode: 0o700 });
+  chmodSync(okxDir, 0o700);
   const okxEnvFile = join(okxDir, "guardian-okx.env");
   writeFileSync(okxEnvFile, okxGuardianEnv(readFileSync(paths().gEnv, "utf8"), { port: P.guardian + 1, dbPath: join(okxDir, "guardian-okx.db"), snapshotFile: join(okxDir, "hsp-snapshots.jsonl"), mode: "mock", mockKey: w.key, wallet: w.address, chainIds: [BASE_SEPOLIA] }), { mode: 0o600 });
+  chmodSync(okxEnvFile, 0o600);
   const usdc = getAddress(c.stack.paymentUsdc);
   const minter = new TxSender({ key: roleKey(c.env, "GUARDIAN_PAYMENT_WRITER_KEY"), chainId: BASE_SEPOLIA, rpcUrls: rpcs(c.env).base, spend: c.spend, name: "okx-e2e-mint", confirmations: 1 });
   const bal = (await c.base.readContract({ address: usdc, abi: MOCK_USDC_ABI, functionName: "balanceOf", args: [w.address] })) as bigint;
@@ -173,13 +175,14 @@ async function rehearsalPayment(c: Ctx, w: { key: Hex; address: Address }): Prom
   const seller = c.stack.sellers.find((s) => s.slug === "kr-market-data")!; // 0.20 per brief
   const { mandateId, txHash } = await registerMandate(c, { payer: w.address, paymentChainId: BigInt(BASE_SEPOLIA), token: usdc, allowedPayeeAgentIds: [BigInt(seller.agentId)], budget: 500_000n, maxPerPayment: 300_000n, approvalThreshold: 300_000n });
   evidence(S, HSK_TESTNET, txHash, "MandateRegistry.register (payer = OKX wallet)", "HSK testnet (no payment)");
-  killOne("guardian", "SIGTERM"); // the two Guardians share the HSK writer key: never run them at the same time
-  await new Promise((r) => setTimeout(r, 1500));
-  const g = await spawnDetached("guardian-okx", "node", [join(ROOT, "packages/guardian/dist/cli.js"), "serve", "--env", okxEnvFile], {}, /guardian API listening/, 120_000);
   const net = buildLedgerNetwork();
   const events: AlarmEvent[] = [];
   const alarm = new AlarmWatcher({ net, intervalMs: 2000, lookbackBlocks: { [BASE_SEPOLIA]: 100 }, onEvent: (e) => void events.push({ ...e, at: String(Date.now()) }) });
+  let g: Awaited<ReturnType<typeof spawnDetached>> | undefined;
   try {
+    killOne("guardian", "SIGTERM"); // the two Guardians share the HSK writer key: never run them at the same time
+    await new Promise((r) => setTimeout(r, 1500));
+    g = await spawnDetached("guardian-okx", "node", [join(ROOT, "packages/guardian/dist/cli.js"), "serve", "--env", okxEnvFile], {}, /guardian API listening/, 120_000);
     check(net.payers.some((p) => p.mode === "okx" && p.address.toLowerCase() === w.address.toLowerCase()), "network.json lists the OKX wallet with signer mode okx");
     const res = await hireVia(c, net, `http://127.0.0.1:${P.guardian + 1}`, { slug: seller.slug, agentId: seller.agentId, url: seller.url }, mandateId, "/brief", JSON.stringify({ markets: ["KRW-BTC"] }));
     check(res.status === "delivered" && res.receipt, `Guardian with SIGNER_BACKEND=okx (${MOCK_LABEL}) paid + anchored: ${res.status}`);
@@ -191,7 +194,7 @@ async function rehearsalPayment(c: Ctx, w: { key: Hex; address: Address }): Prom
     evidence(S, BASE_SEPOLIA, hit.txHash, "OKX-signed transferWithAuthorization, NO reserve (rogue, okx mock)", "rogue demo (single-key, no reservation)");
   } finally {
     alarm.stop();
-    g.kill("SIGTERM");
+    g?.kill("SIGTERM");
     killOne("guardian-okx", "SIGTERM");
     await new Promise((x) => setTimeout(x, 1000));
     await startGuardian(); // the main (mpc) Guardian back
@@ -223,38 +226,51 @@ async function realPayment(wallet: Address, p: { chainIds: number[]; cliVersion?
   const P = ports();
   const mainUrl = process.env.OKX_MAIN_GUARDIAN_URL || c.stack.guardian.url;
   const sandboxUrl = process.env.OKX_MAIN_SANDBOX_URL || c.stack.sandbox?.url;
-  const payments: DrainInput["payments"] = await fetch(`${mainUrl}/v1/public/payments?limit=200`, { signal: AbortSignal.timeout(10_000) })
+  const remote = !!process.env.OKX_MAIN_GUARDIAN_URL;
+  const LIMIT = 500;
+  const payments: DrainInput["payments"] = await fetch(`${mainUrl}/v1/public/payments?limit=${LIMIT}`, { signal: AbortSignal.timeout(10_000) })
     .then(async (x) => (x.ok ? (((await x.json()) as { payments: { checkoutHash?: string; state: string }[] }).payments) : "unreachable"))
     .catch(() => "unreachable" as const);
   const sandbox: DrainInput["sandbox"] = !sandboxUrl ? "none" : await fetch(`${sandboxUrl}/v1/sandbox/status`, { signal: AbortSignal.timeout(10_000) }).then(async (x) => (x.ok ? (((await x.json()) as { paused?: boolean }).paused ? "paused" : "running") : "unreachable")).catch(() => "unreachable" as const);
-  const gate = drainGate({ payments, sandbox });
+  const hskWriter = privateKeyToAccount(roleKey(c.env, "GUARDIAN_HSK_WRITER_KEY")).address;
+  const writerNonce = { latest: await c.hsk.getTransactionCount({ address: hskWriter, blockTag: "latest" }), pending: await c.hsk.getTransactionCount({ address: hskWriter, blockTag: "pending" }) };
+  const gate = drainGate({ payments, limit: LIMIT, sandbox, remote, writerNonce });
   if (!gate.ok) {
     console.error(`REFUSING (K4 drain gate: the OKX Guardian shares the HSK writer key with the main Guardian at ${mainUrl}):\n${gate.reasons.map((x) => `  - ${x}`).join("\n")}`);
     process.exit(3);
   }
-  step("K4 drain gate", `main Guardian ${mainUrl}: every record final · /try ${sandbox === "none" ? "not running" : "paused"}`);
+  step("K4 drain gate", `main Guardian ${mainUrl}: every record final · /try ${sandbox === "none" ? "not running" : "paused"} · HSK writer nonce ${writerNonce.latest} (nothing pending)`);
 
   const { mandateId, txHash } = await registerMandate(c, { payer: wallet, paymentChainId: BigInt(ETH_SEPOLIA), token: usdc, allowedPayeeAgentIds: [BigInt(seller.agentId)], budget: 1_000_000n, maxPerPayment: 600_000n, approvalThreshold: 600_000n });
   okxEvidence(HSK_TESTNET, txHash, "MandateRegistry.register (payer = OKX wallet, Eth Sepolia, budget 1, cap 0.6)", "okx · no payment");
 
   const okxDir = join(paths().g, "okx");
   mkdirSync(okxDir, { recursive: true, mode: 0o700 });
+  chmodSync(okxDir, 0o700);
   const okxEnvFile = join(okxDir, "guardian-okx-cli.env");
   writeFileSync(okxEnvFile, okxGuardianEnv(readFileSync(paths().gEnv, "utf8"), { port: P.guardian + 1, dbPath: join(okxDir, "guardian-okx-cli.db"), snapshotFile: join(okxDir, "hsp-snapshots-cli.jsonl"), mode: "cli", wallet, chainIds: p.chainIds, ...(p.cliVersion ? { cliVersion: p.cliVersion } : {}), bin: p.bin, journalPath: join(okxDir, "okx-sign-journal-cli.jsonl") }), { mode: 0o600 });
-  // a LOCAL main Guardian is stopped for the run (same writer key); a remote one (the VPS) is drained + idle per the gate
-  const local = /^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(mainUrl);
-  if (local) {
-    killOne("guardian", "SIGTERM");
-    await new Promise((x) => setTimeout(x, 1500));
+  chmodSync(okxEnvFile, 0o600);
+  // K4: the main Guardian is STOPPED for the whole window (a drain alone does not stop new intake or its sweeper)
+  const up = () => fetch(`${mainUrl}/health`, { signal: AbortSignal.timeout(5_000) }).then((x) => x.ok, () => false);
+  const local = !remote;
+  if (local) killOne("guardian", "SIGTERM");
+  else console.log(`  ⏸  stop the VPS Guardian now (it shares the HSK writer key): ssh root@189.72.154.215 systemctl stop chainpe-guardian — waiting ≤ 5 min for ${mainUrl}/health to go away`);
+  for (const until = Date.now() + (local ? 15_000 : 300_000); (await up()) && Date.now() < until; ) await new Promise((x) => setTimeout(x, 2000));
+  if (await up()) {
+    console.error(`REFUSING: the main Guardian at ${mainUrl} still answers /health — it must be stopped while the OKX Guardian sends with the same key`);
+    process.exit(3);
   }
-  const g = await spawnDetached("guardian-okx", "node", [join(ROOT, "packages/guardian/dist/cli.js"), "serve", "--env", okxEnvFile], {}, /guardian API listening/, 120_000);
+  step("main Guardian stopped", `${mainUrl}/health no longer answers — the OKX Guardian is the only sender on the HSK writer key`);
+  const okxUrl = `http://127.0.0.1:${P.guardian + 1}`;
   const net = buildLedgerNetwork();
   const events: AlarmEvent[] = [];
   const alarm = new AlarmWatcher({ net, intervalMs: 5000, lookbackBlocks: { [ETH_SEPOLIA]: 20 }, onEvent: (e) => void events.push({ ...e, at: String(Date.now()) }) });
+  let g: Awaited<ReturnType<typeof spawnDetached>> | undefined;
   try {
+    g = await spawnDetached("guardian-okx", "node", [join(ROOT, "packages/guardian/dist/cli.js"), "serve", "--env", okxEnvFile], {}, /guardian API listening/, 120_000);
     check(net.payers.some((x) => x.mode === "okx" && x.address.toLowerCase() === wallet.toLowerCase() && !/mock/.test(x.label ?? "")), "network.json lists the OKX wallet as signer mode okx (detection only, no mock)");
     console.log("  ⏳ if OKX asks for an e-mail approval, approve it now (the Guardian waits ≤ 4 min, then REFUSED OKX_CONFIRM_TIMEOUT)");
-    const res = await hireVia(c, net, `http://127.0.0.1:${P.guardian + 1}`, { slug: seller.slug, agentId: seller.agentId, url: seller.url }, mandateId, "/translate", JSON.stringify({ text: "thank you" }));
+    const res = await hireVia(c, net, okxUrl, { slug: seller.slug, agentId: seller.agentId, url: seller.url }, mandateId, "/translate", JSON.stringify({ text: "thank you" }));
     check(res.status === "delivered" && res.receipt, `live HSP on Eth Sepolia, signed by the OKX Agentic Wallet, settled + anchored: ${res.status}`);
     okxEvidence(ETH_SEPOLIA, String(res.payment.paymentTx ?? ""), "EIP-3009 payment signed by the OKX Agentic Wallet (live HSP)", "HSP live · okx (detection only)");
     okxEvidence(HSK_TESTNET, res.receipt!.anchorTx, "ReceiptRegistry.anchor (okx payer)", "HSP live · okx (detection only)");
@@ -265,10 +281,21 @@ async function realPayment(wallet: Address, p: { chainIds: number[]; cliVersion?
     okxEvidence(ETH_SEPOLIA, hit.txHash, "OKX-signed 0.01 USDC transfer, NO reservation (rogue proof)", "okx · rogue (no reservation)");
   } finally {
     alarm.stop();
-    g.kill("SIGTERM");
+    // M3: never leave an OKX reservation behind silently — let the OKX Guardian drive its records to a final state first
+    if (g) {
+      let open: { checkoutHash?: string; state: string }[] = [];
+      for (const until = Date.now() + 300_000; Date.now() < until; ) {
+        open = await fetch(`${okxUrl}/v1/public/payments?limit=50`).then(async (x) => ((await x.json()) as { payments: { checkoutHash?: string; state: string }[] }).payments.filter((r) => !FINAL_STATES.includes(r.state)), () => []);
+        if (!open.length) break;
+        await new Promise((x) => setTimeout(x, 5000));
+      }
+      if (open.length) console.error(`\n!!! OWNER: the OKX Guardian still has ${open.length} non-final record(s) (${open.map((r) => `${(r.checkoutHash ?? "?").slice(0, 10)}…:${r.state}`).join(", ")}).\n!!! Restart it with \`node packages/guardian/dist/cli.js serve --env ${okxEnvFile}\` (the main Guardian stopped) until they are final — its reservation stays open otherwise.\n`);
+      g.kill("SIGTERM");
+    }
     killOne("guardian-okx", "SIGTERM");
     await new Promise((x) => setTimeout(x, 1000));
     if (local) await startGuardian();
+    else console.log("  ▶  restart the VPS Guardian now: ssh root@189.72.154.215 systemctl start chainpe-guardian — then unpause /try");
   }
 }
 

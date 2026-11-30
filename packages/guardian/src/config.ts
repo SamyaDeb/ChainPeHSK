@@ -108,6 +108,7 @@ export const guardianSchema = z
       // ADR-030 (amends the Phase 6 rule): on HSK mainnet 177 the okx backend may ANCHOR there, but only with the real CLI
       // and only for Eth Sepolia payments — never the recorded mock, never the 84532 rehearsal imitation. Detection only.
       if (e.HSK_CHAIN_ID === 177 && e.OKX_MODE !== "cli") bad("SIGNER_BACKEND", "on HSK mainnet the okx backend needs OKX_MODE=cli (the recorded mock is never used on 177)");
+      if (e.HSK_CHAIN_ID === 177 && !e.OKX_WALLET_ADDRESS) bad("OKX_WALLET_ADDRESS", "required on HSK mainnet: pin the OKX wallet (never the CLI's first address)");
       if (e.HSK_CHAIN_ID === 177 && e.OKX_CHAIN_IDS.split(",").map(Number).some((x) => x !== 11155111)) bad("OKX_CHAIN_IDS", "on HSK mainnet the okx backend signs Eth Sepolia (11155111) payments only");
       // ADR-019 b-2: an allowlist, parsed numerically ("01" is chain 1) — testnet payment chains only
       if (e.OKX_CHAIN_IDS.split(",").map(Number).some((x) => ![11155111, 84532].includes(x))) bad("OKX_CHAIN_IDS", "testnet payment chains only (11155111; 84532 = the local rehearsal imitation)");
