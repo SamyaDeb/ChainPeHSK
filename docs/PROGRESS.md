@@ -2,6 +2,11 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Guardian on the VPS (2026-12-01) — DONE
+- `chainpe-guardian` running on 127.0.0.1:8870: mpc, prevention=true, payer 0xCA83…430c, HSP live. mTLS to the co-signer VM
+  proven (101 with the cert, refused without). Fixed before first use: HSP live-guard dir (`HSP_GUARD_DIR`) for Guardian +
+  sellers. Local tooling: `MPC_PAYER_ADDRESS` / `COSIGNER_HEALTH_URL` (preflight co-signer ✓, refusal GO). No payment yet.
+
 ## Co-signer + production keygen (2026-12-01) — DONE (ADR-028)
 - Share B in a Multipass VM on the owner's Mac, share A on the VPS, mTLS over Tailscale (8548 only from the VPS tailnet IP).
 - **Mainnet MPC payer `0xCA8356cf09B1A3Fb1A331706940d0f59D429430c`**; restore test OK on both hosts; co-signer service up,

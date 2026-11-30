@@ -22,5 +22,5 @@ second user account on the shared VPS is not 2-of-2 (root on the VPS would hold 
   MPC payment is refused (fail-safe, never fail-open). This includes the Dec 3–5 judging window.
 - The runbook's "never a laptop" rule is bent: the laptop *is* the co-signer host. Stated in the README and evidence.
 - The public refusal feed (8549) is reachable only inside the tailnet until it is proxied read-only through the VPS nginx.
-- Local tooling (`preflight`, `mpcAddress()`) looks for both shares on this machine; with remote shares it reports the MPC
-  payer as missing. The Guardian deploy session adapts it (e.g. an explicit payer address).
+- Local tooling: `mpcAddress()` falls back to `MPC_PAYER_ADDRESS` (mainnet profile only) and preflight reads
+  `COSIGNER_HEALTH_URL` (done in the Guardian deploy session, 2026-12-01).

@@ -313,7 +313,12 @@ export async function mpcKeygen(s: StackConfig): Promise<Address> {
 
 export function mpcAddress(): Address | undefined {
   const p = paths();
-  if (!existsSync(p.shareA) || !existsSync(p.shareB)) return undefined;
+  if (!existsSync(p.shareA) || !existsSync(p.shareB)) {
+    // ADR-028: on real mainnet the shares live on two remote hosts (VPS + co-signer VM), never on this machine. The payer
+    // address the production keygen printed is then given explicitly. Mainnet profile only (not fork/rehearsal/testnet).
+    const remote = mainnet() && !fork() ? loadEnv().MPC_PAYER_ADDRESS?.trim() : undefined;
+    return remote ? getAddress(remote) : undefined;
+  }
   const a = getAddress((JSON.parse(readFileSync(p.shareA, "utf8")) as { meta: { address: string } }).meta.address);
   const b = getAddress((JSON.parse(readFileSync(p.shareB, "utf8")) as { meta: { address: string } }).meta.address);
   if (a !== b) throw new Error("share A and share B disagree on the MPC address");

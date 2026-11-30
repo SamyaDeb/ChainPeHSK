@@ -31,6 +31,11 @@ Left on 177: smoke 0.140 · deployer 0.738 · writer 12.269 · principal 2.18 ·
 - [x] **Co-signer host + production keygen** (done 2026-12-01, ADR-028): share B in the Multipass VM `chainpe-cosigner`
   on your Mac, share A on the VPS, over Tailscale. **Mainnet MPC payer: `0xCA8356cf09B1A3Fb1A331706940d0f59D429430c`** —
   the direct-rail USDC.e (≥ 5) and the Base/Eth Sepolia test USDC go HERE. docs/evidence/cosigner-keygen.md.
+- [x] **Guardian on the VPS** (done 2026-12-01): `chainpe-guardian` up, `prevention=true`, mTLS to the co-signer VM proven;
+  docs/evidence/vps-guardian.md. Reach its API from the Mac with `ssh -N -L 8870:127.0.0.1:8870 root@189.72.154.215`.
+- [ ] **🔴 Fund the new MPC payer `0xCA8356cf09B1A3Fb1A331706940d0f59D429430c`** (preflight's remaining NO-GOs):
+  ≥ 5 Bridged USDC (USDC.e) on HSK 177 (docs/reference/phase7/bridged-usdc.md), ≈ 6 test USDC on Base Sepolia and ≈ 2 on
+  Eth Sepolia (faucet.circle.com). Sepolia gas for the payment writer `0x5E24…ff54` / relayer as in the funding sheet.
 - [ ] **🔴 Backups (do today), four different places, never a share next to its own passphrase:**
   - share B + journal → e.g. a USB stick:
     `multipass exec chainpe-cosigner -- sudo tar -C /var/lib/chainpe-cosigner -cz share-b.enc.json journal.json signed.jsonl cosigned.jsonl > /Volumes/<USB>/chainpe-share-b.tgz`
