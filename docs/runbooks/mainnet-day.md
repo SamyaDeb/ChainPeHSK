@@ -125,11 +125,21 @@ CHAINPE_NETWORK=mainnet npm run evidence:batch -- --reconcile     # /proof count
 **Go:** every row 5/5 and "✓ every journal receipt is a verified /proof row of the same category".
 
 ## 13:30: publish
+Host names come from `ops/vps/hosts.env` (git-ignored; from `ops/vps/hosts.env.example`, ADR-029). The explorer stays at
+`https://$PROOF_HOST/` (every `#/proof`, `#/proof/card/<hash>`, `#/try` link holds); the landing is on `$LANDING_HOST`.
 ```bash
-CHAINPE_NETWORK=mainnet VITE_SANDBOX_API_URL=https://try.<domain> npm run web:build -- --network mainnet   # secret scan
-rsync -a --delete apps/web/dist/ root@189.72.154.215:/var/lib/chainpe/web/    # owner, or a session with VPS_DEPLOY: APPROVED
-npm run clean-browser                                                           # against the public URL
+npm run vps:caddy                                                    # Caddyfile from hosts.env (only if hosts changed)
+CHAINPE_NETWORK=mainnet npm run web:build -- --network mainnet       # VITE_SANDBOX_API_URL=https://$TRY_HOST; secret scan
+npm run landing:refresh -- --network mainnet                         # landing numbers + LIVE_RECEIPT from the mainnet snapshot
+npm run landing:build                                                # NEXT_PUBLIC_APP_URL=https://$PROOF_HOST
+# owner, or a session with VPS_DEPLOY: APPROVED:
+rsync -a --delete apps/web/dist/ root@189.72.154.215:/var/lib/chainpe/web/
+rsync -a --delete apps/landing/out/ root@189.72.154.215:/var/lib/chainpe/landing/
+npm run clean-browser                                                # against the public URL
 ```
+`landing:refresh` refuses when the mainnet snapshot is missing, tampered with (sha256) or its counters disagree with the
+rows. The page then reads "HSK mainnet" (the network label), never counts HSP mock as HSP, and features the first
+verified live-HSP receipt, or a direct one labelled "Not HSP".
 Then run ≥ 3 `/try` hires from a clean browser on the PUBLISHED site. Those are the ROADMAP §4 runs; the batch's API `/try`
 units do not replace them.
 

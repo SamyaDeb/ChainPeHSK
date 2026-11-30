@@ -1,0 +1,39 @@
+{
+  "_generated": "by `npm run landing:refresh -- --network testnet` from apps/web/public/data/testnet/latest.json — do not edit by hand",
+  "network": "testnet",
+  "networkLabel": "HSK testnet",
+  "hskChainId": 133,
+  "generationId": "20261125104535-dab418",
+  "generatedAt": "2026-11-25T10:46:10.595Z",
+  "snapshotDate": "Nov 25",
+  "counts": {
+    "receipts": 33,
+    "verified": 33,
+    "allVerified": true,
+    "hspLive": 3,
+    "hspLiveChains": "Base Sep",
+    "hspMock": 20,
+    "directHsk": 10,
+    "attacksRefused": 7,
+    "cosignerRefusals": 12,
+    "violations": 4
+  },
+  "labels": [
+    "HSK testnet",
+    "HSP mock rows are labelled and never counted as HSP payments"
+  ],
+  "liveReceipt": {
+    "receiptHash": "0x632d4e3b0c7bd78f527f7ff6ed81fc9f9c429cfa23013d95eee57b9575505054",
+    "short": "0x632d…5054",
+    "rail": "hsp",
+    "railLabel": "HSP",
+    "title": "HSP Payment",
+    "tag": "HSP live",
+    "mandateShort": "0x60f3…1fd3",
+    "amount": "0.20",
+    "unit": "test-USDC",
+    "chainName": "Base Sepolia",
+    "paidAt": "Nov 25, 09:46 UTC",
+    "signerMode": "mpc"
+  }
+}

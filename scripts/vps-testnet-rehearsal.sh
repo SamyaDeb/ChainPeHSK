@@ -45,11 +45,12 @@ if [[ "$G1" == "yes" || "$MODE" == "plan" ]]; then
   say "  → READ the inventory. If anything listens on :80/:443 that is not Caddy, or Caddy serves other sites, STOP and"
   say "    import ChainPe's block alongside them by hand (never replace /etc/caddy/Caddyfile)."
   run "hosts file present (ops/vps/hosts.env, from hosts.env.example)" test -f ops/vps/hosts.env
+  run "render the Caddyfile from the hosts file (ADR-029; refuses example values)" npm run vps:caddy --silent
   run "deploy dry run (rsync plan, no .env / .data / keys)" env VPS="$VPS" bash ops/deploy-testnet.sh
   run "deploy apply (units installed DISABLED)" env VPS="$VPS" APPLY=yes bash ops/deploy-testnet.sh
   run "static /proof build for testnet (secret scan)" npm run web:build --silent -- --network testnet
   run "publish /proof (rsync dist → /var/lib/chainpe/web/)" rsync -a --delete apps/web/dist/ "$VPS:/var/lib/chainpe/web/"
-  run "landing build + publish" bash -c "npm run landing:build --silent && rsync -a --delete apps/landing/out/ '$VPS:/var/lib/chainpe/landing/'"
+  run "landing build + publish (numbers from the testnet snapshot)" bash -c "npm run landing:refresh --silent -- --network testnet && npm run landing:build --silent && rsync -a --delete apps/landing/out/ '$VPS:/var/lib/chainpe/landing/'"
   say "  → env files: copy guardian.env + each seller.env YOURSELF (0600, ops/vps/README.md §5 step 3); then:"
   run "services up (ChainPe units only)" ssh "$VPS" 'for s in kr-market-data translate-en-kr sanctions-screen; do systemctl enable --now chainpe-backend@$s chainpe-seller@$s; done; systemctl enable --now chainpe-guardian chainpe-ledger-cron chainpe-ledger-alarm'
   run "Guardian health from outside" bash -c "set -a; . ops/vps/hosts.env; curl -fsS https://\$GUARDIAN_HOST/health"

@@ -15,12 +15,22 @@ import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./lib/profile.js";
 import { collectSecretValues, findSecrets } from "./lib/secret-scan.js";
+import { buildEnvFromHosts } from "./lib/hosts.js";
 
 const i = process.argv.indexOf("--network");
 // ADR-021 F14: the default follows the profile (CHAINPE_NETWORK=mainnet → mainnet), never silently the testnet build
 const network = i > 0 ? process.argv[i + 1]! : process.env.CHAINPE_REHEARSAL === "1" ? "rehearsal" : process.env.CHAINPE_NETWORK === "mainnet" ? "mainnet" : "testnet";
 const web = join(ROOT, "apps/web");
-const env = { ...process.env, ...(network === "rehearsal" ? { CHAINPE_REHEARSAL: "1" } : {}), VITE_NETWORK: network };
+// G9 (ADR-029): VITE_SANDBOX_API_URL = https://TRY_HOST from ops/vps/hosts.env unless set; no hosts file → unchanged
+let hostVars: Record<string, string> = {};
+try {
+  hostVars = buildEnvFromHosts().vars;
+} catch (e) {
+  console.error(`web:build REFUSED — ${(e as Error).message}`);
+  process.exit(1);
+}
+const sandboxVar = hostVars.VITE_SANDBOX_API_URL ? { VITE_SANDBOX_API_URL: hostVars.VITE_SANDBOX_API_URL } : {};
+const env = { ...process.env, ...sandboxVar, ...(network === "rehearsal" ? { CHAINPE_REHEARSAL: "1" } : {}), VITE_NETWORK: network };
 execFileSync(join(ROOT, "node_modules/.bin/tsx"), [join(ROOT, "scripts/ledger-cron.ts"), "--config-only"], { cwd: ROOT, env, stdio: "inherit" });
 // ADR-012 B4: pin network.json into the bundle (the page refuses a swapped file)
 const netText = readFileSync(join(web, "public/data", network, "network.json"));
@@ -36,4 +46,4 @@ if (hits.length) {
   rmSync(join(web, "dist"), { recursive: true, force: true });
   process.exit(1);
 }
-console.log(`web:build (${network}) → apps/web/dist · network.json pinned (sha256 ${pinned.slice(0, 12)}…) · secret scan: ${raw.length} secret values (${secretValues.length} forms) from ${envFiles.length} env files checked, 0 found`);
+console.log(`web:build (${network}) → apps/web/dist · network.json pinned (sha256 ${pinned.slice(0, 12)}…) · secret scan: ${raw.length} secret values (${secretValues.length} forms) from ${envFiles.length} env files checked, 0 found · /try API ${env.VITE_SANDBOX_API_URL ?? "(unset: recorded runs only)"}`);

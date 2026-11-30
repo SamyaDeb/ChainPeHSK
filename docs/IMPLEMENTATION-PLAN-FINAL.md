@@ -122,7 +122,7 @@ Add `MAINNET_DEPLOY: APPROVED` only when every row is true. Then sleep.
 | 11:30 | D1-6 | Gate units `first-direct`, `first-hsp`, `first-sepolia` → cron → local `/proof` Cards 5/5 | CLAUDE | labels correct; stop + ADR on any mismatch |
 | 12:00 | D1-7 | **Fresh LiveGuard counter** on the VPS → `evidence:batch --tier lean` (session 1 = the 9–10 live HSP) | CLAUDE | report: every lean requirement met, no halts |
 | 15:00 | D1-8 | **MCP hire** in Claude Desktop on mainnet (keep the receipt hash for the video) | YOU + CLAUDE | Card on `/proof` |
-| 15:30 | D1-9 | `ledger:cron` → `verify-export --latest` → `--reconcile` → `web:build --network mainnet` → publish → landing rebuilt with mainnet numbers + `LIVE_RECEIPT` | CLAUDE | public `/proof` 5/5 with the VPS stopped |
+| 15:30 | D1-9 | `ledger:cron` → `verify-export --latest` → `--reconcile` → `web:build --network mainnet` → `landing:refresh -- --network mainnet` → `landing:build` → publish (hosts from `ops/vps/hosts.env`, ADR-029; runbook 13:30) | CLAUDE | public `/proof` 5/5 with the VPS stopped |
 | 16:30 | D1-10 | Move the counter aside (session 2) → **3 public `/try` runs** from a clean browser (`npm run clean-browser` against the public URL) | YOU + CLAUDE | 3 Cards verified |
 | 18:00 | D1-11 | **OKX on mainnet** (60-minute box): pause `/try`, drain, run `CHAINPE_NETWORK=mainnet OKX_MODE=cli npm run e2e:okx -- --network mainnet` from the Mac, unpause | YOU + CLAUDE | okx Card + rogue VIOLATION; else "okx (mock)" |
 | 20:00 | D1-12 | README "Live links" + BUIDL counts + honest scope with **real numbers**. X post with the first mainnet Card | CLAUDE drafts, YOU post | — |

@@ -108,18 +108,32 @@ Until this is done, the testnet runtime runs on your laptop (`npm run testnet:up
 
 Nothing here holds a key. Inventory first (§1); do not stop or alter existing services.
 
+**Host names come from one file** (ADR-029): `cp ops/vps/hosts.env.example ops/vps/hosts.env` (git-ignored) and set
+`PROOF_HOST`, `TRY_HOST`, `SELLERS_HOST`, `GUARDIAN_HOST`, `LANDING_HOST`, `ACME_EMAIL`. Each host needs a DNS A record →
+189.72.154.215. The explorer stays at the root of `PROOF_HOST` (every `https://$PROOF_HOST/#/…` link keeps working); the
+landing gets its own `LANDING_HOST`.
+
 ```bash
-# on your machine: build the public static site for the testnet (fails if any secret value would ship)
-npm run web:build -- --network testnet
+# on your machine (reads ops/vps/hosts.env; refuses a missing or example host)
+npm run vps:caddy                                      # → ops/vps/caddy/Caddyfile (git-ignored), no example.org
+npm run web:build -- --network testnet                 # VITE_SANDBOX_API_URL=https://$TRY_HOST; fails on any secret
+npm run landing:refresh -- --network testnet           # landing numbers + LIVE_RECEIPT from the published snapshot
+npm run landing:build                                  # NEXT_PUBLIC_APP_URL=https://$PROOF_HOST → apps/landing/out
+set -a; . ops/vps/hosts.env; set +a                    # $PROOF_HOST etc. for the lines below
 rsync -a --delete apps/web/dist/ root@189.72.154.215:/var/lib/chainpe/web/
+rsync -a --delete apps/landing/out/ root@189.72.154.215:/var/lib/chainpe/landing/
+scp ops/vps/caddy/Caddyfile root@189.72.154.215:/etc/caddy/Caddyfile.chainpe
 # on the VPS (repo already deployed to /opt/chainpe by ops/deploy-testnet.sh):
 install -d -o chainpe -g chainpe /var/lib/chainpe/web/data
 cp /opt/chainpe/ops/vps/systemd/chainpe-ledger-*.service /etc/systemd/system/ && systemctl daemon-reload
 systemctl enable --now chainpe-ledger-cron chainpe-ledger-alarm
 # Guardian public routes for the web origin (adds CORS for that origin only): in /etc/chainpe/guardian.env
-#   GUARDIAN_WEB_ORIGIN=https://proof.<your-domain>
-# Caddy: replace proof.example.org with your DNS name, then `caddy reload --config /etc/caddy/Caddyfile`
-curl -s https://proof.<your-domain>/data/testnet/latest.json | head -c 300   # snapshot reachable
-curl -s https://proof.<your-domain>/api/v1/public/payments | head -c 300      # public, no token
+#   GUARDIAN_WEB_ORIGIN=https://$PROOF_HOST        (the sandbox's SANDBOX_WEB_ORIGIN is the same origin)
+# Caddy: `import /etc/caddy/Caddyfile.chainpe` from /etc/caddy/Caddyfile (once), then
+caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile && systemctl reload caddy
+# back on your machine (hosts.env loaded as above):
+curl -s https://$PROOF_HOST/data/testnet/latest.json | head -c 300   # snapshot reachable
+curl -s https://$PROOF_HOST/api/v1/public/payments | head -c 300      # public, no token
+curl -sI https://$LANDING_HOST/ | head -1                             # landing up (200)
 ```
 `/proof` still works if the VPS is down: the static build verifies from public RPCs; the snapshots only pre-fill rows.

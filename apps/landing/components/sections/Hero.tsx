@@ -1,4 +1,4 @@
-import { link } from "@/lib/links";
+import { FEATURED, LIVE, link } from "@/lib/links";
 
 export default function Hero() {
   return (
@@ -53,7 +53,7 @@ export default function Hero() {
         <div data-reveal="slide-r" data-d="560" className="frame-g" style={{ position: "absolute", left: "0", top: "75px", width: "414px" }}>
           <div className="float f1 fin" style={{ display: "flex", alignItems: "center", gap: "14px", padding: "18px 20px" }}>
             <span className="orb" style={{ width: "40px", height: "40px" }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 3v18M16 7.5c-.8-1.5-2.3-2.2-4-2.2-2.3 0-4 1.2-4 3.1 0 4.3 8 2.4 8 6.8 0 1.9-1.8 3.3-4.2 3.3-1.8 0-3.4-.8-4.2-2.3"></path></svg></span>
-            <span style={{ fontSize: "20px", fontWeight: "600" }} data-count="33" data-d="600">33</span>
+            <span style={{ fontSize: "20px", fontWeight: "600" }} data-count={LIVE.counts.receipts} data-d="600">{LIVE.counts.receipts}</span>
             <span className="tg" style={{ marginLeft: "auto" }}>Receipts</span>
           </div>
         </div>
@@ -79,11 +79,11 @@ export default function Hero() {
           <div className="float f3 fin" style={{ padding: "15px 16px 40px", background: "linear-gradient(200deg, #E9F1FC 0%, #FFFFFF 30%, #FDFEFF 55%, #EAF1FC 100%)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
               <span className="orb" style={{ width: "50px", height: "50px" }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"></rect><path d="M3 10h18M16 15h2"></path></svg></span>
-              <div><div style={{ fontSize: "12px", color: "#9AA0AC" }}>HSP Payment</div><div style={{ fontSize: "21px", fontWeight: "600", marginTop: "2px" }}>Base Sepolia</div></div>
+              <div><div style={{ fontSize: "12px", color: "#9AA0AC" }}>{FEATURED?.title ?? "Payment"}</div><div style={{ fontSize: "21px", fontWeight: "600", marginTop: "2px" }}>{FEATURED?.chainName ?? "—"}</div></div>
             </div>
-            <div style={{ marginTop: "30px", display: "flex", alignItems: "baseline", gap: "12px" }}><span style={{ fontSize: "30px", fontWeight: "700" }}>0.20</span><span style={{ fontSize: "16px", fontStyle: "italic", color: "#8C909C" }}>test-USDC</span></div>
-            <span className="live tg" style={{ marginTop: "10px" }}>HSP live</span>
-            <div style={{ marginTop: "30px", fontSize: "17px", fontWeight: "600" }}>Co-signed MPC 2-of-2</div>
+            <div style={{ marginTop: "30px", display: "flex", alignItems: "baseline", gap: "12px" }}><span style={{ fontSize: "30px", fontWeight: "700" }}>{FEATURED?.amount ?? "—"}</span><span style={{ fontSize: "16px", fontStyle: "italic", color: "#8C909C" }}>{FEATURED?.unit ?? ""}</span></div>
+            <span className="live tg" style={{ marginTop: "10px" }}>{FEATURED?.tag ?? "No live payment yet"}</span>
+            <div style={{ marginTop: "30px", fontSize: "17px", fontWeight: "600" }}>{FEATURED?.signerMode === "mpc" ? "Co-signed MPC 2-of-2" : `Signer ${FEATURED?.signerMode ?? "—"} · detection only`}</div>
             <div style={{ position: "relative", marginTop: "34px", height: "170px", borderRadius: "14px", border: "1px solid #DCE5F2", background: "linear-gradient(160deg, #F5F9FE, #E3EDFB)" }}>
               <svg style={{ position: "absolute", left: "14px", top: "16px" }} width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="#A9C2EA" strokeWidth="1.5" aria-hidden="true"><rect x="1" y="1" width="28" height="24" rx="5" fill="#D6E3F7"></rect><path d="M10 1v24M20 1v24M1 13h9M20 13h9"></path></svg>
               <svg style={{ position: "absolute", right: "16px", top: "18px" }} width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FA7E8" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M7 8a6 6 0 0 1 0 8M11 5.5a10 10 0 0 1 0 13M15 3a14 14 0 0 1 0 18"></path></svg>
@@ -95,23 +95,23 @@ export default function Hero() {
           <div className="float f4 fin" style={{ padding: "11px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "14px", padding: "6px", borderRadius: "40px", background: "linear-gradient(90deg, #E3E9F3 0%, #EEF2F8 100%)" }}>
               <span className="av" style={{ width: "56px", height: "56px" }}><svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#EEF2F8"></rect><path d="M9 48c1-9 7-13 15-13s14 4 15 13z" fill="#2F323A"></path><rect x="20.5" y="28" width="7" height="8" rx="3" fill="#E5A280"></rect><ellipse cx="24" cy="22" rx="9.5" ry="10.5" fill="#EDAE8C"></ellipse><path d="M14 21c0-7.5 4.5-11.5 10-11.5s10 4 10 11c-1.8-3.2-5-5-10-5s-8.2 1.8-10 5.5z" fill="#8A4728"></path><circle cx="20.5" cy="23" r="1.1" fill="#2A1B16"></circle><circle cx="27.5" cy="23" r="1.1" fill="#2A1B16"></circle><path d="M21 27.5c1.8 1.3 4.2 1.3 6 0" stroke="#8A4535" strokeWidth="1.2" fill="none" strokeLinecap="round"></path></svg></span>
-              <div><div style={{ fontSize: "10px", color: "#9AA0AC" }}>Mandate</div><div style={{ fontSize: "17px", fontWeight: "700", marginTop: "2px" }}>0x60f3…1fd3</div></div>
+              <div><div style={{ fontSize: "10px", color: "#9AA0AC" }}>Mandate</div><div style={{ fontSize: "17px", fontWeight: "700", marginTop: "2px" }}>{FEATURED?.mandateShort ?? "—"}</div></div>
             </div>
           </div>
         </div>
         {/* right: balance */}
         <div data-reveal="slide-l" data-d="700" className="frame-gl" style={{ position: "absolute", left: "898px", top: "189px", width: "414px" }}>
           <div className="float f5 fin" style={{ padding: "9px 16px 30px", textAlign: "center", background: "linear-gradient(160deg, rgba(255,255,255,0.9) 0%, rgba(232,240,252,0.72) 50%, rgba(196,216,248,0.4) 100%)", borderColor: "rgba(255,255,255,0.7)" }}>
-            <div style={{ fontSize: "10px", color: "#8791A8" }}>HSK testnet · Nov 25</div>
-            <div style={{ marginTop: "10px", display: "flex", justifyContent: "center", alignItems: "baseline", gap: "12px" }}><span style={{ fontSize: "31px", fontWeight: "700", color: "#101B3D" }} data-count="33" data-d="700">33</span><span style={{ fontSize: "17px", fontStyle: "italic", color: "#9AA0AC" }}>receipts</span></div>
+            <div style={{ fontSize: "10px", color: "#8791A8" }}>{LIVE.networkLabel} · {LIVE.snapshotDate}</div>
+            <div style={{ marginTop: "10px", display: "flex", justifyContent: "center", alignItems: "baseline", gap: "12px" }}><span style={{ fontSize: "31px", fontWeight: "700", color: "#101B3D" }} data-count={LIVE.counts.receipts} data-d="700">{LIVE.counts.receipts}</span><span style={{ fontSize: "17px", fontStyle: "italic", color: "#9AA0AC" }}>receipts</span></div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "16px", marginTop: "29px", textAlign: "left" }}>
               <div style={{ padding: "14px", borderRadius: "12px", background: "rgba(214,227,247,0.6)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: "15px" }}><span className="sql" style={{ width: "26px", height: "26px", borderRadius: "7px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></span><span style={{ fontWeight: "600" }}>HSP</span></div>
-                <div style={{ marginTop: "14px", display: "flex", alignItems: "center", gap: "6px" }}><span style={{ fontSize: "15px", fontWeight: "700" }} data-count="3" data-d="800">3</span><span style={{ fontSize: "9px", color: "#9AA0AC" }}>live</span><span className="tg" style={{ marginLeft: "auto" }}>Base Sep</span></div>
+                <div style={{ marginTop: "14px", display: "flex", alignItems: "center", gap: "6px" }}><span style={{ fontSize: "15px", fontWeight: "700" }} data-count={LIVE.counts.hspLive} data-d="800">{LIVE.counts.hspLive}</span><span style={{ fontSize: "9px", color: "#9AA0AC" }}>live</span><span className="tg" style={{ marginLeft: "auto" }}>{LIVE.counts.hspLiveChains}</span></div>
               </div>
               <div style={{ padding: "14px", borderRadius: "12px", background: "rgba(214,227,247,0.6)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: "15px" }}><span className="sql" style={{ width: "26px", height: "26px", borderRadius: "7px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></span><span style={{ fontWeight: "600" }}>Direct HSK</span></div>
-                <div style={{ marginTop: "14px", display: "flex", alignItems: "center", gap: "6px" }}><span style={{ fontSize: "15px", fontWeight: "700" }} data-count="10" data-d="800">10</span><span style={{ fontSize: "9px", color: "#9AA0AC" }}>rail</span><span className="tg" style={{ marginLeft: "auto" }}>Not HSP</span></div>
+                <div style={{ marginTop: "14px", display: "flex", alignItems: "center", gap: "6px" }}><span style={{ fontSize: "15px", fontWeight: "700" }} data-count={LIVE.counts.directHsk} data-d="800">{LIVE.counts.directHsk}</span><span style={{ fontSize: "9px", color: "#9AA0AC" }}>rail</span><span className="tg" style={{ marginLeft: "auto" }}>Not HSP</span></div>
               </div>
             </div>
           </div>

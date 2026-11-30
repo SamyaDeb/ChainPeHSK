@@ -46,7 +46,8 @@ Branch `gaps-g1-g12` (not pushed, not merged). What closed and why the rest is g
   prints and (with `--run`) runs the (b) checks and one co-signed live testnet payment. Not done by 01:00 → fallback (c)
   `CHAINPE_SIGNER=local` on purpose (detection only; tell Claude to reword the pitch).
 - [ ] **(Dec 1, 07:00) G1 — `VPS_DEPLOY: APPROVED`** on its own line, plus `ops/vps/hosts.env` (copy
-  `ops/vps/hosts.env.example`, real hostnames + ACME e-mail; DNS A records → `189.72.154.215`). Then
+  `ops/vps/hosts.env.example`, real hostnames + ACME e-mail; **five** DNS A records → `189.72.154.215`: proof, try,
+  sellers, guardian and the landing's own host `LANDING_HOST` (ADR-029)). Then
   `bash scripts/vps-testnet-rehearsal.sh` (plan) → `--run`: inventory first (the VPS hosts other projects; nothing of theirs
   is touched), deploy the testnet stack, publish `/proof` + landing, health checks; evidence to
   docs/evidence/vps-testnet-rehearsal.md. Unblocks: D1-1 and every public link.

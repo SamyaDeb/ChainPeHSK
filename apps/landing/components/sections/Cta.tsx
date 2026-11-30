@@ -1,4 +1,4 @@
-import { link } from "@/lib/links";
+import { LIVE, link, receiptsLine } from "@/lib/links";
 
 export default function Cta() {
   return (
@@ -15,8 +15,8 @@ export default function Cta() {
       <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", padding: "80px 24px 0" }}>
         <h2 data-reveal="up" data-d="200" style={{ margin: "0", fontSize: "clamp(34px, 4.6vw, 66px)", lineHeight: "88px", fontWeight: "650", letterSpacing: "-0.015em", color: "#FFFFFF", textShadow: "0 2px 18px rgba(20,70,170,0.15)" }}>Every Receipt Is Public<br />Verify It Yourself</h2>
         <form data-reveal="up" data-d="350" aria-label="Verify ChainPe receipts" style={{ marginTop: "35px", position: "relative", display: "flex", alignItems: "center", width: "min(578px, 100%)", height: "80px", boxSizing: "border-box", padding: "7px 7px 7px 40px", borderRadius: "40px", background: "rgba(255,255,255,0.24)", border: "1.5px solid rgba(255,255,255,0.8)", boxShadow: "inset 0 1px 14px rgba(255,255,255,0.3)" }}>
-          <label htmlFor="email-cta" className="sr">Receipts on HSK testnet</label>
-          <input id="email-cta" className="em" type="text" readOnly placeholder="33 receipts, all re-verify 5/5" style={{ flex: "1", minWidth: "0", background: "transparent", border: "0", outline: "0", font: "inherit", fontSize: "18px", color: "#FFFFFF" }} />
+          <label htmlFor="email-cta" className="sr">Receipts on {LIVE.networkLabel}</label>
+          <input id="email-cta" className="em" type="text" readOnly placeholder={receiptsLine} style={{ flex: "1", minWidth: "0", background: "transparent", border: "0", outline: "0", font: "inherit", fontSize: "18px", color: "#FFFFFF" }} />
           <a className="shine" href={link.proof} style={{ display: "flex", alignItems: "center", gap: "14px", height: "64px", padding: "0 36px 0 11px", borderRadius: "32px", background: "linear-gradient(180deg, #1B2232 0%, #05070C 100%)", border: "1px solid rgba(255,255,255,0.22)", color: "#FFFFFF", font: "inherit", fontSize: "16px", fontWeight: "500", cursor: "pointer", flex: "none" }}>
             <span style={{ width: "40px", height: "40px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: "radial-gradient(circle at 40% 30%, #5A6172, #1B2030)", border: "1px solid rgba(255,255,255,0.35)" }}><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M5 3l15 7.5-6.5 2-2.5 7z"></path></svg></span>
             See The Proof

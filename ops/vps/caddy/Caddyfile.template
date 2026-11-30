@@ -1,0 +1,107 @@
+# TEMPLATE — do not edit host names here. `npm run vps:caddy` renders it from ops/vps/hosts.env into
+# ops/vps/caddy/Caddyfile (git-ignored), refusing any missing or example host (G6/G9, ADR-029).
+# Caddy (automatic HTTPS) for SELLER_BASE_URL, the Guardian API, the static /proof explorer, the /try sandbox API and the
+# landing page. DNS: every host below → an A record to 189.72.154.215. Ports match scripts/lib/stack.ts (testnet profile).
+#   SELLER_BASE_URL=https://{{SELLERS_HOST}}   → https://{{SELLERS_HOST}}/<slug>/…
+{
+	email {{ACME_EMAIL}}   # ACME contact (it is NOT sent anywhere until Caddy starts)
+}
+
+{{SELLERS_HOST}} {
+	encode zstd gzip
+	handle_path /kr-market-data/* {
+		reverse_proxy 127.0.0.1:8811
+	}
+	handle_path /translate-en-kr/* {
+		reverse_proxy 127.0.0.1:8812
+	}
+	handle_path /sanctions-screen/* {
+		reverse_proxy 127.0.0.1:8813
+	}
+	handle_path /translate-en-kr-direct/* {
+		reverse_proxy 127.0.0.1:8814
+	}
+	# Phase 7 (ADR-023 D2): direct-rail instances of the other two sellers (same agentIds)
+	handle_path /kr-market-data-direct/* {
+		reverse_proxy 127.0.0.1:8818
+	}
+	handle_path /sanctions-screen-direct/* {
+		reverse_proxy 127.0.0.1:8819
+	}
+	header -Server
+}
+
+# The Guardian API is bearer-token protected; expose it only if the buyer runs elsewhere. Otherwise delete this block.
+{{GUARDIAN_HOST}} {
+	reverse_proxy 127.0.0.1:8870
+	header -Server
+}
+
+# Phase 4 — the static /proof explorer AT THE ROOT of this host (ADR-029: every judge link https://{{PROOF_HOST}}/#/proof,
+# #/proof/card/<hash>, #/try stays valid). npm run web:build -- --network <net> → copy apps/web/dist to /var/lib/chainpe/web,
+# plus the ledger snapshots (chainpe-ledger-cron writes /var/lib/chainpe/web/data/<network>/) and the Guardian's PUBLIC,
+# read-only routes under /api/ (no token; CORS is answered by the Guardian for GUARDIAN_WEB_ORIGIN only).
+{{PROOF_HOST}} {
+	encode zstd gzip
+	handle_path /api/* {
+		@public path /v1/public/*
+		reverse_proxy @public 127.0.0.1:8870
+		respond 404
+	}
+	handle {
+		root * /var/lib/chainpe/web
+		@snapshot path /data/*/latest.json /data/*/network.json
+		header @snapshot Cache-Control "no-store"
+		@immutable path_regexp immutable ^/data/[a-z]+/[a-z]+\.[0-9a-f]{12}\.json$
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	header {
+		-Server
+		X-Frame-Options DENY
+		Content-Security-Policy "frame-ancestors 'none'"
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+	}
+}
+
+# Phase 7 (ADR-023 D5) — the /try sandbox API (judges press Hire on https://{{PROOF_HOST}}/#/try). The static build is
+# made with VITE_SANDBOX_API_URL=https://{{TRY_HOST}} (web:build reads it from ops/vps/hosts.env). The sandbox answers CORS
+# for SANDBOX_WEB_ORIGIN only and, with SANDBOX_TRUST_PROXY=yes, takes the client IP from the LAST X-Forwarded-For hop
+# (Caddy's). Kill switches: an env flag or `touch /var/lib/chainpe/sandbox/PAUSED` (the API then answers "paused"; /try
+# shows it).
+{{TRY_HOST}} {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8890 {
+		header_up X-Forwarded-For {remote_host}
+	}
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+}
+
+# G6 (ADR-029) — the Next.js landing page (static export: npm run landing:build → copy apps/landing/out to
+# /var/lib/chainpe/landing) on its OWN host, so it never shadows the explorer's hash routes. Its buttons link to
+# https://{{PROOF_HOST}}/#/… (NEXT_PUBLIC_APP_URL, set by landing:build from ops/vps/hosts.env). No API, no keys.
+{{LANDING_HOST}} {
+	encode zstd gzip
+	root * /var/lib/chainpe/landing
+	@hashed path /_next/static/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	try_files {path} {path}.html {path}/index.html
+	file_server
+	handle_errors {
+		root * /var/lib/chainpe/landing
+		rewrite * /404.html
+		file_server
+	}
+	header {
+		-Server
+		X-Frame-Options DENY
+		Content-Security-Policy "frame-ancestors 'none'"
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+	}
+}

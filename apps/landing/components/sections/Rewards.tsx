@@ -1,4 +1,4 @@
-import { link } from "@/lib/links";
+import { FEATURED, LIVE, link } from "@/lib/links";
 
 export default function Rewards() {
   return (
@@ -26,12 +26,12 @@ export default function Rewards() {
             <div data-reveal="up" data-d="450" style={{ display: "flex", alignItems: "center", gap: "28px", flexWrap: "wrap" }}>
               <span className="orb" style={{ width: "82px", height: "82px" }}><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"></rect><path d="M3 10h18M16 15h2"></path></svg></span>
               <div>
-                <div style={{ fontSize: "32px", fontWeight: "600", letterSpacing: "-0.01em" }}>Receipt 0x632d…5054</div>
-                <div style={{ fontSize: "14px", color: "#9AA0AC", marginTop: "8px" }}>Mandate 0x60f3…1fd3</div>
+                <div style={{ fontSize: "32px", fontWeight: "600", letterSpacing: "-0.01em" }}>Receipt {FEATURED?.short ?? "—"}</div>
+                <div style={{ fontSize: "14px", color: "#9AA0AC", marginTop: "8px" }}>Mandate {FEATURED?.mandateShort ?? "—"}</div>
               </div>
               <div style={{ marginLeft: "auto", textAlign: "right" }}>
-                <div style={{ fontSize: "31px", fontWeight: "700" }}>0.20 test-USDC</div>
-                <div style={{ fontSize: "14px", color: "#9AA0AC", marginTop: "8px" }}>Nov 25, 09:46 UTC</div>
+                <div style={{ fontSize: "31px", fontWeight: "700" }}>{FEATURED ? `${FEATURED.amount} ${FEATURED.unit}` : "—"}</div>
+                <div style={{ fontSize: "14px", color: "#9AA0AC", marginTop: "8px" }}>{FEATURED?.paidAt ?? `${LIVE.networkLabel} · ${LIVE.snapshotDate}`}</div>
               </div>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "25px", marginTop: "41px" }}>
@@ -39,9 +39,9 @@ export default function Rewards() {
               <button data-reveal="up" data-d="620" type="button" className="fld" style={{ cursor: "pointer" }}><span className="sql" style={{ width: "26px", height: "26px", borderRadius: "7px" }}><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="3" width="16" height="12" rx="3.5" opacity="0.55"></rect><rect x="2" y="7.5" width="17" height="13" rx="3.5"></rect><path d="M2 12.5h17" stroke="#fff" strokeWidth="2.2"></path></svg></span>HSK</button>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 112px 112px", gap: "17px", marginTop: "25px" }}>
-              <label data-reveal="up" data-d="690" className="fld"><span className="sql" style={{ width: "26px", height: "26px", borderRadius: "7px" }}><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 17.5L15 6l4 4L7.5 21.5h-4z"></path><path d="M12 21.5h9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"></path></svg></span><input type="text" readOnly value="Paid on Base Sepolia" aria-label="Settlement chain" /></label>
-              <label data-reveal="up" data-d="760" className="fld" style={{ padding: "0 16px" }}><input type="text" readOnly value="HSK 133" aria-label="Anchored on" /></label>
-              <label data-reveal="up" data-d="830" className="fld" style={{ padding: "0 16px" }}><input type="text" readOnly value="MPC" aria-label="Signer mode" /></label>
+              <label data-reveal="up" data-d="690" className="fld"><span className="sql" style={{ width: "26px", height: "26px", borderRadius: "7px" }}><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 17.5L15 6l4 4L7.5 21.5h-4z"></path><path d="M12 21.5h9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"></path></svg></span><input type="text" readOnly value={FEATURED ? `Paid on ${FEATURED.chainName}` : "No live payment yet"} aria-label="Settlement chain" /></label>
+              <label data-reveal="up" data-d="760" className="fld" style={{ padding: "0 16px" }}><input type="text" readOnly value={`HSK ${LIVE.hskChainId}`} aria-label="Anchored on" /></label>
+              <label data-reveal="up" data-d="830" className="fld" style={{ padding: "0 16px" }}><input type="text" readOnly value={FEATURED?.signerMode === "mpc" ? "MPC" : `${FEATURED?.signerMode ?? "—"} (detection only)`} aria-label="Signer mode" /></label>
             </div>
             <a data-reveal="up" data-d="900" className="shine" href={link.card} style={{ marginTop: "42px", width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", gap: "14px", height: "53px", padding: "0 8px", borderRadius: "12px", background: "linear-gradient(180deg, #2B6CF0 0%, #0D46D2 100%)", border: "1px solid #2A60D8", color: "#FFFFFF", font: "inherit", fontSize: "19px", fontWeight: "500", cursor: "pointer", boxShadow: "0 8px 20px -6px rgba(20,80,220,0.45)" }}>
               <span style={{ width: "37px", height: "37px", borderRadius: "9px", display: "flex", alignItems: "center", justifyContent: "center", color: "#1F5FE6", background: "linear-gradient(180deg, #FFFFFF, #DDE8FA)" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h7M12 8.5l3.5 3.5-3.5 3.5" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round"></path></svg></span>

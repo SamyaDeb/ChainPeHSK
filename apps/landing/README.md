@@ -11,23 +11,32 @@ From the repo root:
 ```bash
 npm install
 npm run landing:dev                                                     # http://localhost:3000
-NEXT_PUBLIC_APP_URL=https://<explorer-origin> npm run landing:build     # static site in apps/landing/out/
+npm run landing:build                                                   # static site in apps/landing/out/
 ```
+
+`landing:build` sets `NEXT_PUBLIC_APP_URL=https://$PROOF_HOST` from `ops/vps/hosts.env` (git-ignored; see
+`ops/vps/hosts.env.example` and ADR-029). An explicit `NEXT_PUBLIC_APP_URL=…` wins. Without the hosts file it defaults to
+`https://proof.example.org`. All links live in `lib/links.ts`. The landing is served on its own host (`LANDING_HOST`),
+so the explorer keeps every `https://$PROOF_HOST/#/…` link.
 
 For local testing against the explorer dev server: `NEXT_PUBLIC_APP_URL=http://localhost:5173 npm run landing:dev`
 (with `npm run web:dev` running).
 
-`NEXT_PUBLIC_APP_URL` defaults to `https://proof.example.org` (the placeholder in `ops/vps/caddy/Caddyfile`). All links
-live in `lib/links.ts`.
-
 ## Numbers on the page
-All figures come from the HSK testnet snapshot of 2026-11-25 (`apps/web/public/data/testnet/`, generation
-`20261125104535-dab418`): 33 receipts (all re-verify 5/5), 3 live HSP payments on Base Sepolia, 10 direct-HSK-rail
-payments, 7 attack scenarios refused, 12 co-signer refusals, 4 rogue alarms. The example payment is the live HSP row
-(payment `0x20acc46c…74587d`, receipt `0x632d…5054`, mandate `0x60f3…1fd3`, 0.20 test-USDC, MPC).
+The counts, the network label and the featured receipt (`LIVE_RECEIPT`) come from `lib/live-data.json`. It is
+**generated**, never hand-edited:
 
-**After the Dec 1 mainnet deploy**, update: "HSK testnet · Nov 25", "HSK 133", "Receipts on HSK testnet", the counts,
-and `LIVE_RECEIPT` in `lib/links.ts`. Nothing on the page says "mainnet" until then.
+```bash
+npm run landing:refresh -- --network testnet    # today: HSK testnet snapshot 2026-11-25, generation 20261125104535-dab418
+npm run landing:refresh -- --network mainnet    # Dec 1, after the mainnet snapshot is published (runbook 13:30)
+```
+
+It reads `apps/web/public/data/<net>/latest.json` and the `counters` / `payments` files it names (sha256-checked), and
+refuses when the counters disagree with the rows.
+- HSP mock rows are never counted as HSP. "HSP live" is the `hspPayments` counter.
+- Direct rows are "direct HSK rail (not HSP)".
+- The featured receipt is the first verified live-HSP row (MPC first), else a direct row tagged "Not HSP".
+- The page shows the network label ("HSK testnet" / "HSK mainnet").
 
 The social icons in the footer are decorative until real accounts and the demo video exist. The original design-tool
 export (`Main.dc.html`) is not part of this app.

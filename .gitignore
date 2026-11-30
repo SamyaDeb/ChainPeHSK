@@ -42,3 +42,6 @@ apps/web/public/data/*
 apps/landing/.next/
 apps/landing/out/
 apps/landing/next-env.d.ts
+# G6/G9 (ADR-029): the real host names and the Caddyfile rendered from them (npm run vps:caddy); the template is tracked
+ops/vps/hosts.env
+ops/vps/caddy/Caddyfile
