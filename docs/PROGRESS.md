@@ -2,7 +2,7 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
-## Phase A steps 5–7 (2026-12-01) — hosts DONE, Turnstile WAITING ON KEYS, OKX probe FAILED (code fix for Phase B)
+## Phase A steps 5–7 (2026-12-01) — hosts DONE, Turnstile DONE, OKX probe FAILED (code fix for Phase B)
 - Branch `phase7-hosts` (off phase7-mainnet; ff-merge is the owner's). proof / try / guardian / landing.chainpe.tech → VPS,
   nginx sites + certs (other projects' sites checked before/after; reload only). `chainpe.tech` untouched (owner's site).
 - OKX: CLI 4.6.13 logged in, wallet `0xbf67…486b`, 20 Sepolia USDC. `e2e:okx --sign-only` (run from main) stopped at the

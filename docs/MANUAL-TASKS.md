@@ -53,7 +53,12 @@ Left on 177: smoke 0.140 · deployer 0.738 · writer 12.269 · principal 2.18 ·
   Next.js landing is `landing.chainpe.tech` (ADR-029). nginx sites + Let's Encrypt certs (expiry 2027-02-28) for all four;
   today proof 403 / try 502 / guardian 502 / landing 404 (nothing deployed behind them yet). `ops/vps/hosts.env` filled
   (git-ignored, on main). Rows in ops/vps/README.md. Note: the box's ACME account has no contact e-mail.
-- [ ] **A6 Turnstile:** widget "ChainPe try", hostnames `proof.chainpe.tech` + `try.chainpe.tech`, Managed. Keys → `.env`.
+- [x] **A6 Turnstile** (done 2026-12-01): widget "ChainPe try", hostnames `proof.chainpe.tech` + `try.chainpe.tech`, Managed
+  (owner). `.env`: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAME`, `SANDBOX_TURNSTILE_TEST=no`. Checked:
+  siteverify with a dummy token → `invalid-input-response` (secret accepted; a made-up secret → `invalid-input-secret`);
+  sandbox unit tests 16/16; the sandbox schema raises no Turnstile issue with `SANDBOX_NETWORK=mainnet`; not a test key.
+  The site key reaches the web build at runtime (sandbox `/status` → `captcha.siteKey`), so no `VITE_*` variable is needed.
+  Phase B copies these 4 lines into `/etc/chainpe/sandbox.env` on the VPS.
   **`TURNSTILE_HOSTNAME=proof.chainpe.tech`** (Cloudflare reports the page where the widget ran = the explorer's `#/try`;
   the `<try host>` hint in `chainpe-sandbox.service` would refuse every mainnet run as `hostname-mismatch`).
 - [x] **A9 OKX CLI** (done 2026-12-01): `onchainos 4.6.13` installed + logged in on this Mac (owner's OKX account, Google
