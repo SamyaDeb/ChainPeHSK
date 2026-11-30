@@ -25,12 +25,14 @@ if [[ "$APPLY" != "yes" ]]; then echo "dry run only — re-run with APPLY=yes"; 
 echo "== 3. npm ci + units + Caddyfile on the VPS (units installed DISABLED)"
 ssh "$VPS" 'set -e
   id chainpe >/dev/null 2>&1 || useradd --system --home /var/lib/chainpe --shell /usr/sbin/nologin chainpe
-  install -d -m 0700 -o chainpe -g chainpe /var/lib/chainpe /var/lib/chainpe/sellers /etc/chainpe /etc/chainpe/sellers
+  install -d -m 0711 -o chainpe -g chainpe /var/lib/chainpe   # 0711: Caddy may traverse to web/ + landing/ (nothing listable)
+  install -d -m 0700 -o chainpe -g chainpe /var/lib/chainpe/sellers /etc/chainpe /etc/chainpe/sellers
+  install -d -m 0755 -o chainpe -g chainpe /var/lib/chainpe/web /var/lib/chainpe/web/data /var/lib/chainpe/landing
   install -d -m 0750 -o chainpe -g chainpe /var/log/chainpe
   cd /opt/chainpe && npm ci --omit=dev --no-audit --no-fund
-  install -m 0644 ops/vps/systemd/chainpe-guardian.service ops/vps/systemd/chainpe-seller@.service ops/vps/systemd/chainpe-backend@.service /etc/systemd/system/
+  install -m 0644 ops/vps/systemd/chainpe-guardian.service ops/vps/systemd/chainpe-seller@.service ops/vps/systemd/chainpe-backend@.service ops/vps/systemd/chainpe-ledger-cron.service ops/vps/systemd/chainpe-ledger-alarm.service /etc/systemd/system/
   systemctl daemon-reload
-  if command -v caddy >/dev/null; then install -m 0644 ops/vps/caddy/Caddyfile /etc/caddy/Caddyfile.chainpe; echo "Caddyfile staged at /etc/caddy/Caddyfile.chainpe (edit the DNS names, then include it)"; fi
+  if command -v caddy >/dev/null; then install -m 0644 ops/vps/caddy/Caddyfile /etc/caddy/Caddyfile.chainpe; echo "Caddyfile staged at /etc/caddy/Caddyfile.chainpe (rendered by npm run vps:caddy; import it next to existing sites)"; fi
   echo "units installed (disabled): chainpe-guardian, chainpe-seller@<slug>, chainpe-backend@<slug>"'
 
 echo "== 4. env files: copy them YOURSELF with scp (0600), never as arguments — see ops/vps/README.md §5"

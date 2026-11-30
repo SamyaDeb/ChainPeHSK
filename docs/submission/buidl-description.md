@@ -38,7 +38,7 @@ Every payment an agent makes through HSP:
 | ReceiptRegistry | ⟨link — TODO(Dec 1)⟩ |
 | ERC-8004 IdentityRegistry | ⟨link — TODO(Dec 1)⟩ |
 | ERC-8004 ReputationRegistry | ⟨link — TODO(Dec 1)⟩ |
-Ownership of both ERC-8004 proxies sits with a cold wallet (MAINNET_OWNER), checked by `npm run verify:deployment`; the
+Ownership of both ERC-8004 proxies goes to a cold wallet (MAINNET_OWNER; the deploy refuses without it), checked by `npm run verify:deployment`; the
 Mandate and Receipt registries have no owner and no upgrade path.
 Contracts are frozen (`contracts/FROZEN.json`): the deployed runtime equals the frozen bytecode (`npm run freeze:check -- --onchain`).
 
@@ -57,7 +57,7 @@ Never paste a testnet or mock number here. For reference, the testnet snapshot (
   "detection only" fallback⟩). Roadmap: a TEE or an independent operator.
 - The MPC co-signer uses DKLs23 under Silence Laboratories' Non-Commercial licence: licensed for the hackathon; the
   production path is a commercial licence or an Apache-licensed threshold-ECDSA library.
-- The operational role keys are hot keys with small balances (≤ 24 HSK in all); contract ownership sits with a cold wallet.
+- The operational role keys are hot keys with small balances (≤ 24 HSK in all); on mainnet, contract ownership sits with a cold wallet.
 - AP2-aligned (EIP-712 profile), not SD-JWT-conformant.
 - Reputation is payment-backed, not Sybil-proof. Disputes affect reputation; there is no escrow.
 - OKX: OKX states its keys live in a TEE. For us that backend is detection only. Labelled **"okx (mock — no API key)"**; this line changes to "real payment, detection only" with its Card link only if

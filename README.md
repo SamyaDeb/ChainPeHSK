@@ -54,15 +54,16 @@ a reservation it reads from HSK itself: **no reservation, no signature** (Preven
 is watched by the rogue alarm instead (detection).
 
 ## Honest scope
-- **Payments:** HSP settles test USDC on Base Sepolia / Eth Sepolia through HSP's QA environment (live since Nov 25 for
-  our egress IP). Contracts, identities, reservations, receipts and a direct payment rail live on HSK. Anything made
+- **Payments:** HSP settles test USDC through HSP's QA environment: live on Base Sepolia since Nov 25 (3 payments); Eth Sepolia
+  ⟨TODO(Dec 1): after the first-sepolia unit⟩. Contracts, identities, reservations, receipts and a direct payment rail live on HSK. Anything made
   through our local HSP mock is labelled "HSP mock" and never counted.
 - **Who runs what:** the Guardian and the co-signer are separate deterministic services with separate key shares, both run
   by us today. On testnet both shares sat on one machine (not 2-of-2 security, ADR-007 D7); mainnet refuses that and needs
   a second host (topology (b), ⟨confirmed or "detection only" fallback — TODO(Dec 1)⟩). An unreserved signature needs both
   services to collude, and is detected in any case. Roadmap: a TEE or an independent co-signer operator.
 - **Keys:** the operational role keys (deployer, Guardian writer, principal, agent) are hot keys with small balances
-  (≤ 24 HSK in all); contract ownership sits with a cold wallet (`verify:deployment` checks it, docs/evidence/g10-ownership.md).
+  (≤ 24 HSK in all); on mainnet (from Dec 1) contract ownership sits with a cold wallet — the deploy refuses without it and
+  `verify:deployment` checks it (docs/evidence/g10-ownership.md). The testnet contracts are owned by the deployer.
 - **Standards:** mandates are AP2-aligned (an EIP-712 profile), not SD-JWT-conformant. Reputation is payment-backed, not
   Sybil-proof. Disputes affect reputation; there is no escrow.
 - **OKX Agentic Wallet:** a signer backend, detection only (OKX signs whatever the logged-in agent asks). Labelled

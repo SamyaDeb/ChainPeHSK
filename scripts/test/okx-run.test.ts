@@ -81,5 +81,6 @@ describe("okx run: the mainnet gate line", () => {
     expect(hasGateLine("x\nMAINNET_DEPLOY: APPROVED\ny", "MAINNET_DEPLOY: APPROVED")).toBe(true);
     expect(hasGateLine("- `MAINNET_DEPLOY: APPROVED` on its own line", "MAINNET_DEPLOY: APPROVED")).toBe(false);
     expect(hasGateLine("MAINNET_DEPLOY: APPROVED later", "MAINNET_DEPLOY: APPROVED")).toBe(false);
+    expect(hasGateLine("    MAINNET_DEPLOY: APPROVED", "MAINNET_DEPLOY: APPROVED")).toBe(false); // an indented (code-block) line never counts
   });
 });

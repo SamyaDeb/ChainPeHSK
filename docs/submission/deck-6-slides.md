@@ -26,7 +26,7 @@ question. ChainPe answers all four for every payment.*
 - ChainPe wraps every HSP payment in a signed budget, a reservation on HashKey Chain, a signed delivery and a public
   receipt.
 
-*We use all eight HSP tools, live on HashKey's QA environment since Nov 25.*
+*We use all eight HSP tools, live on HashKey's test environment since Nov 25.*
 
 ---
 
@@ -55,10 +55,10 @@ The payer key is split in two. One half lives with the co-signer, which reads th
 
 ## 5 · Proof anyone can check (acronym: **HSK**)
 - Contracts on HSK mainnet, frozen, owned by a cold wallet: TODO(Dec 1) links.
-- TODO(Dec 1): N payments on 2 test networks · N direct payments on mainnet · N attacks refused · N outside sellers.
+- TODO(Dec 1): N payments on ⟨1 or 2⟩ test networks · N direct payments on mainnet · N attacks refused · N outside sellers.
 - Every receipt re-verifies in the browser in five steps from public nodes — even with our servers off.
 
-**Honest scope:** payments settle in test dollars on Sepolia through the payment network's QA environment; both services
+**Honest scope:** payments settle in test dollars on Sepolia through the payment network's test environment; both services
 are ours today (on two hosts, or "detection only" — TODO(Dec 1)); the signing library is licensed for non-commercial use;
 reputation is payment-backed, not Sybil-proof.
 

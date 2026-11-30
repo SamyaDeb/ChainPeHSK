@@ -126,5 +126,5 @@ export function redactCliOutput(raw: { command: string; exitCode: number; stdout
 
 /** A gate line from docs/MANUAL-TASKS.md: exactly this text on a line of its own (backticks never count). */
 export function hasGateLine(manualTasks: string, line: string): boolean {
-  return manualTasks.split("\n").some((l) => l.trim() === line);
+  return manualTasks.split("\n").some((l) => l.replace(/\r$/, "") === line); // column 0, whole line (one rule everywhere)
 }

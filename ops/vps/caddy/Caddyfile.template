@@ -44,9 +44,12 @@
 {{PROOF_HOST}} {
 	encode zstd gzip
 	handle_path /api/* {
-		@public path /v1/public/*
-		reverse_proxy @public 127.0.0.1:8870
-		respond 404
+		# `route` keeps this order: Caddy would otherwise run `respond` before `reverse_proxy` and 404 every request
+		route {
+			@public path /v1/public/*
+			reverse_proxy @public 127.0.0.1:8870
+			respond 404
+		}
 	}
 	handle {
 		root * /var/lib/chainpe/web
