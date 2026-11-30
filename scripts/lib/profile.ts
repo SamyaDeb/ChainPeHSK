@@ -97,13 +97,24 @@ export const MEASURED_RUN_COST: Record<"phase4" | "phase5", Partial<Record<strin
 // gas × 500 gwei × 1.5, deployer × 2 + ≤ 5 outside sellers), so preflight GO means "enough for the Dec 1 batch, live or mock".
 // The agent key was 0.1 HSK: the 9 reviews + the dispute alone cost 0.93 HSK at 500 gwei.
 const M = (testnet: number, main: number) => E(mainnet() ? main : testnet);
+/**
+ * ADR-027: the mainnet floors per evidence tier (`EVIDENCE_TIER`, default minimum). `lean` = the ≤ 24 HSK plan: the measured
+ * `--budget --tier lean` (500 gwei, ×1.15 every role, ×1.02 the deployer, 3 public /try runs) rounded up to 0.01 HSK; plus
+ * the 0.2 smoke key the whole funding is 23.78 HSK. Other tiers keep the minimum-tier floors (unchanged).
+ */
+export const MAINNET_FLOORS: Record<"minimum" | "lean", Record<"deployer" | "guardianHskWriter" | "principal" | "agent", number>> = {
+  minimum: { deployer: 17.5, guardianHskWriter: 25.3, principal: 2.4, agent: 1.4 },
+  lean: { deployer: 7.94, guardianHskWriter: 12.88, principal: 2.01, agent: 0.77 },
+};
+const floor = (role: keyof (typeof MAINNET_FLOORS)["minimum"]): number =>
+  (process.env.EVIDENCE_TIER === "lean" ? MAINNET_FLOORS.lean : MAINNET_FLOORS.minimum)[role];
 export const ROLES: RoleDef[] = [
-  { role: "deployer", env: "DEPLOYER_PRIVATE_KEY", purpose: "deploys + verifies contracts, owns ERC-8004 registrations, mints test Bridged USDC", native: { [HSK_TESTNET]: M(0.08, 17.5) } },
-  { role: "guardianHskWriter", env: "GUARDIAN_HSK_WRITER_KEY", purpose: "Guardian reserve/settle/release/anchor + direct-rail transferWithAuthorization on 133", native: { [HSK_TESTNET]: M(0.012, 25.3) }, nativeTarget: { [HSK_TESTNET]: M(0.025, 25.3) } },
+  { role: "deployer", env: "DEPLOYER_PRIVATE_KEY", purpose: "deploys + verifies contracts, owns ERC-8004 registrations, mints test Bridged USDC", native: { [HSK_TESTNET]: M(0.08, floor("deployer")) } },
+  { role: "guardianHskWriter", env: "GUARDIAN_HSK_WRITER_KEY", purpose: "Guardian reserve/settle/release/anchor + direct-rail transferWithAuthorization on 133", native: { [HSK_TESTNET]: M(0.012, floor("guardianHskWriter")) }, nativeTarget: { [HSK_TESTNET]: M(0.025, floor("guardianHskWriter")) } },
   { role: "guardianPaymentWriter", env: "GUARDIAN_PAYMENT_WRITER_KEY", purpose: "cancelAuthorization txs on payment chains; submits the rogue demo transfer", native: { [BASE_SEPOLIA]: E(0.002) } },
   { role: "hspMockRelayer", env: "HSP_MOCK_RELAYER_KEY", purpose: "hsp-mock chain settlement: broadcasts the signed EIP-3009 transfer on Base Sepolia (HSP mock)", native: { [BASE_SEPOLIA]: E(0.002) } },
-  { role: "principal", env: "PRINCIPAL_KEY", purpose: "testnet demo principal: signs + registers mandates", native: { [HSK_TESTNET]: M(0.005, 2.4) }, nativeTarget: { [HSK_TESTNET]: M(0.01, 2.4) } },
-  { role: "agent", env: "AGENT_KEY", purpose: "buyer agent key: signs closed mandates, ERC-8004 feedback, disputes", native: { [HSK_TESTNET]: M(0.002, 1.4) }, nativeTarget: { [HSK_TESTNET]: M(0.005, 1.4) } },
+  { role: "principal", env: "PRINCIPAL_KEY", purpose: "testnet demo principal: signs + registers mandates", native: { [HSK_TESTNET]: M(0.005, floor("principal")) }, nativeTarget: { [HSK_TESTNET]: M(0.01, floor("principal")) } },
+  { role: "agent", env: "AGENT_KEY", purpose: "buyer agent key: signs closed mandates, ERC-8004 feedback, disputes", native: { [HSK_TESTNET]: M(0.002, floor("agent")) }, nativeTarget: { [HSK_TESTNET]: M(0.005, floor("agent")) } },
   { role: "sandboxAgent", env: "SANDBOX_AGENT_KEY", purpose: "/try sandbox agent (Phase 6)", native: {} },
   { role: "localPayer", env: "PAYER_PRIVATE_KEY", purpose: "single-key payer: rogue VIOLATION demo (no reservation)", usdc: { [BASE_SEPOLIA]: U(0.05) }, usdcTarget: { [BASE_SEPOLIA]: U(1) } },
   { role: "sellerKrData", env: "SELLER_KR_DATA_KEY", purpose: "seller agentWallet (receives payments, signs checkouts) — no gas needed" },

@@ -25,4 +25,10 @@ describe("network profile switch", () => {
   it("rehearsal always wins (local chains, never 177)", () => {
     expect(probe({ CHAINPE_REHEARSAL: "1", CHAINPE_NETWORK: "mainnet" })).toMatchObject({ chain: 133, profile: "rehearsal" });
   });
+  it("ADR-027: EVIDENCE_TIER=lean lowers the mainnet floors to the ≤ 24 HSK plan; the default stays the minimum tier", () => {
+    const floors = (env: Record<string, string>) =>
+      JSON.parse(execFileSync(`${ROOT}/node_modules/.bin/tsx`, ["-e", `import("./scripts/lib/profile.ts").then((p) => console.log(JSON.stringify(Object.fromEntries(p.ROLES.filter((r) => r.native?.[177]).map((r) => [r.role, Number(r.native[177]) / 1e18])))))`], { cwd: ROOT, env: { PATH: process.env.PATH!, HOME: process.env.HOME!, ...env } }).toString().trim().split("\n").pop()!);
+    expect(floors({ CHAINPE_NETWORK: "mainnet" })).toEqual({ deployer: 17.5, guardianHskWriter: 25.3, principal: 2.4, agent: 1.4 });
+    expect(floors({ CHAINPE_NETWORK: "mainnet", EVIDENCE_TIER: "lean" })).toEqual({ deployer: 7.94, guardianHskWriter: 12.88, principal: 2.01, agent: 0.77 });
+  });
 });

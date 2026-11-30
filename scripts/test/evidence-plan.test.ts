@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { budget, costKey, countEvidence, expandPlan, measureGas, requirementGaps, validatePlan, type GasTable, type JournalRow } from "../lib/evidence-plan.js";
+import { budget, costKey, countEvidence, expandPlan, measureGas, requirementGaps, tierRequirements, validatePlan, type GasTable, type JournalRow } from "../lib/evidence-plan.js";
+import { MAINNET_FLOORS } from "../lib/profile.js";
 
 const ROOT = join(__dirname, "../..");
 const raw = JSON.parse(readFileSync(join(ROOT, "ops/phase7/evidence-plan.json"), "utf8"));
@@ -108,5 +109,41 @@ describe("evidence plan (Phase 7 A2, ROADMAP §4 as data)", () => {
     ];
     const m = measureGas(rows, 177, (r) => (r.item === "direct-kr" ? (r.reviewed ? "direct+review" : "direct") : undefined));
     expect(m).toEqual({ "direct+review": { guardianHskWriter: 2000, agent: 200 } });
+  });
+
+  describe("ADR-027: the lean tier (whole funding ≤ 24 HSK)", () => {
+    const units = expandPlan(plan, "lean");
+    const gas = JSON.parse(readFileSync(join(ROOT, "ops/phase7/gas-table.json"), "utf8")) as GasTable;
+    const ms = [...new Set(units.map((u) => u.item.mandate).filter((x): x is string => !!x))];
+    const b = budget({ plan, tier: "lean", units, gas, baseFeeWei: 500n * 10n ** 9n, setupKeys: ["deploy", "sellers", "sandboxMandate", "outsideSeller", ...ms.map((m) => `mandate:${m}`)] });
+    const hsk = (wei: bigint) => Number(wei) / 1e18;
+
+    it("keeps every §4 category, with 10 HSP rows (one LiveGuard session) on both networks", () => {
+      const ids = (k: string) => units.filter((u) => u.item.kind === k);
+      const hsp = units.filter((u) => u.item.kind === "hsp" || u.item.kind === "outside");
+      expect(hsp.length).toBe(10);
+      const chainOf = (id: string) => plan.mandates.find((m) => m.id === id)!.chain;
+      expect(new Set(hsp.map((u) => chainOf(u.item.mandate!)))).toEqual(new Set([84532, 11155111]));
+      expect(ids("direct").length).toBe(8);
+      expect(units.some((u) => u.item.approval && u.item.kind === "hsp") && units.some((u) => u.item.approval && u.item.kind === "direct")).toBe(true);
+      expect(units.some((u) => u.item.cancel) && units.some((u) => u.item.dispute) && ids("outside").length === 1).toBe(true);
+      for (const id of ["refusals", "a1", "a2", "a3", "a4", "a5", "rogue"]) expect(units.some((u) => u.item.id === id)).toBe(true);
+      const reviews: Record<string, number> = {};
+      for (const u of units) if (u.review) reviews[u.item.seller!] = (reviews[u.item.seller!] ?? 0) + 1;
+      for (const s of plan.requirements.sellers) expect(reviews[s]).toBeGreaterThanOrEqual(2);
+      expect(tierRequirements(plan, "lean")).toMatchObject({ hspPayments: 10, directPayments: 8, reviewsPerSeller: 2 });
+    });
+
+    it("budget at 500 gwei, incl. the 3 public /try runs and the 0.2 smoke key, is ≤ 24 HSK; nothing unmeasured", () => {
+      expect(b.unmeasured).toEqual([]);
+      expect(hsk(b.totalWithHeadroom) + 0.2).toBeLessThanOrEqual(24);
+      expect(hsk(b.total)).toBeGreaterThan(20); // sanity: the plan is not accidentally empty
+    });
+
+    it("the lean preflight floors cover the lean budget (with headroom) role by role, and sum ≤ 24 with the smoke key", () => {
+      for (const r of b.rows) expect(MAINNET_FLOORS.lean[r.role as keyof typeof MAINNET_FLOORS.lean]).toBeGreaterThanOrEqual(hsk(r.withHeadroom));
+      const sum = Object.values(MAINNET_FLOORS.lean).reduce((a, x) => a + x, 0) + 0.2;
+      expect(sum).toBeLessThanOrEqual(24);
+    });
   });
 });
