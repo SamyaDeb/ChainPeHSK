@@ -17,7 +17,7 @@ import { createPublicClient, formatEther, formatUnits, hashDomain, http, type Ad
 import { MOCK_USDC_ABI } from "@chainpe/core";
 import {
   ROOT, ROLES, MPC_PAYER_ROLE, SEPOLIA_ROLES, SEPOLIA_MPC_PAYER, BASE_SEPOLIA, ETH_SEPOLIA, HSK_TESTNET, PUBLIC_USDC, EXPECTED_USDC_DOMAIN, EXPECTED_HSK_USDC_DOMAIN, EXPLORER,
-  loadEnv, rpcs, roleAddress, readManifest, rehearsal, mainnet, type RoleDef,
+  loadEnv, loadCosignerEnv, rpcs, roleAddress, readManifest, rehearsal, mainnet, type RoleDef,
 } from "./lib/profile.js";
 import { defaultStackConfig, ensureKeys, mpcAddress, mpcKeygen, paths, ports, profileName } from "./lib/stack.js";
 import { SpendLedger } from "@chainpe/node-kit";
@@ -44,7 +44,94 @@ export interface Preflight {
   sepolia: { role: string; address?: string; balances: Record<string, string>; needs: string[]; funded: boolean }[];
   /** Phase 7 A7: the direct-rail payer's Bridged USDC on the HSK chain (mainnet: the real 0x054e…8D0a) */
   directPayer?: { address: string; token: string; balance: string; need: string; ok: boolean };
+  /** ADR-028 (G11): mainnet only — neither the Guardian nor the co-signer may read 177 from public RPCs alone */
+  mainnetRpc: MainnetRpcCheck;
   fundingTasks: string[];
+}
+
+// ------------------------------------------------------------------ ADR-028: keyed 177 RPC (pure, unit-tested)
+export const OFFICIAL_HSK_MAINNET_RPC = "https://mainnet.hsk.xyz";
+
+/**
+ * Is this 177 RPC a shared public endpoint (no key)? `official` = mainnet.hsk.xyz (any path: rate-limits and banned our IP,
+ * ADR-025 O7); `public` = the bare `https://hashkey.drpc.org` (the profile's default fallback, the same shared free tier — a
+ * drpc URL WITH a key in its path or query counts as keyed); `invalid` = not a URL. Anything else is treated as keyed.
+ */
+export function publicHskRpc(url: string): "official" | "public" | "invalid" | undefined {
+  let u: URL;
+  try {
+    u = new URL(url.trim());
+  } catch {
+    return "invalid";
+  }
+  const host = u.hostname.toLowerCase().replace(/\.$/, "");
+  if (host === "mainnet.hsk.xyz") return "official";
+  if (host === "hashkey.drpc.org" && (u.pathname === "" || u.pathname === "/") && !u.search) return "public";
+  return undefined;
+}
+
+export interface MainnetRpcSide {
+  side: "guardian" | "cosigner";
+  /** where the list came from (env names, never values) */
+  source: string;
+  /** hosts only — a keyed URL carries its key in the path/query, which is never printed */
+  hosts: string[];
+  applicable: boolean;
+  ok: boolean;
+  reason: string;
+}
+export interface MainnetRpcCheck {
+  applicable: boolean;
+  ok: boolean;
+  sides: MainnetRpcSide[];
+}
+
+const hostOnly = (u: string): string => {
+  try {
+    return new URL(u.trim()).host;
+  } catch {
+    return "(invalid URL)";
+  }
+};
+
+/**
+ * ADR-028 — PURE. On `mainnet` each side's 177 RPC list (in priority order) must have a KEYED primary: NO-GO when the list
+ * is empty or its first entry is a public endpoint (`publicHskRpc`), i.e. when it would read 177 from public RPCs only or
+ * first. For the co-signer, GO also notes when `COSIGNER_HSK_RPC_URL_2` is not the official RPC (ADR-028: the second RPC
+ * every read is cross-checked against). `cosigner: undefined` = no co-signer in use (CHAINPE_SIGNER=local, fallback (c)).
+ * testnet / rehearsal: not applicable (always ok).
+ */
+export function checkMainnetRpcs(o: {
+  network: "mainnet" | "testnet" | "rehearsal";
+  guardian: string[];
+  guardianSource: string;
+  cosigner?: string[];
+  cosignerSource: string;
+}): MainnetRpcCheck {
+  const applicable = o.network === "mainnet";
+  const side = (name: MainnetRpcSide["side"], list: string[] | undefined, source: string, primaryEnv: string): MainnetRpcSide => {
+    const urls = (list ?? []).map((x) => x.trim()).filter(Boolean);
+    const hosts = urls.map(hostOnly);
+    if (!applicable) return { side: name, source, hosts, applicable: false, ok: true, reason: `n/a (${o.network}: ADR-028 applies to HSK mainnet 177 only)` };
+    if (list === undefined) return { side: name, source, hosts, applicable: false, ok: true, reason: "n/a (CHAINPE_SIGNER=local: no co-signer, detection only)" };
+    if (!urls.length) return { side: name, source, hosts, applicable: true, ok: false, reason: `no 177 RPC configured — set ${primaryEnv}=<keyed 177 RPC> (ADR-028)` };
+    const kinds = urls.map(publicHskRpc);
+    if (kinds[0]) {
+      const only = kinds.every(Boolean);
+      return {
+        side: name, source, hosts, applicable: true, ok: false,
+        reason: `${only ? "only public 177 RPCs" : "the primary 177 RPC is public"} (${hosts[0]}${kinds[0] === "invalid" ? "" : `: ${kinds[0]}`}) — mainnet.hsk.xyz rate-limits and banned our IP under this load (ADR-025 O7); set ${primaryEnv}=<keyed 177 RPC> (ADR-028)`,
+      };
+    }
+    const notes: string[] = [];
+    if (name === "cosigner" && (urls.length < 2 || publicHskRpc(urls[1]!) !== "official")) notes.push(`set COSIGNER_HSK_RPC_URL_2=${OFFICIAL_HSK_MAINNET_RPC} as the cross-check RPC`);
+    return { side: name, source, hosts, applicable: true, ok: true, reason: `keyed primary ${hosts[0]}${notes.length ? ` — note: ${notes.join("; ")}` : ""}` };
+  };
+  const sides = [
+    side("guardian", o.guardian, o.guardianSource, "HSK_MAINNET_RPC_URL"),
+    side("cosigner", o.cosigner, o.cosignerSource, "COSIGNER_HSK_RPC_URL"),
+  ];
+  return { applicable: sides.some((x) => x.applicable), ok: sides.every((x) => x.ok), sides };
 }
 
 const hostOf = (u: string) => (rehearsal() ? u : new URL(u).host);
@@ -247,7 +334,18 @@ export async function runPreflight(): Promise<Preflight> {
   // ADR-019 c-M1 / Phase 7: on mainnet the direct rail also needs the payer's Bridged USDC (else HSP rail only, labelled)
   if (mainnet() && directPayer && !directPayer.ok) ready.direct = false;
   const fundingTasks = roles.filter((x) => !x.funded && x.address).map((x) => `${x.role} ${x.address}: ${x.needs.join(", ")}`);
-  return { at: new Date().toISOString(), profile: profileName(), rpcs: rpcRows, roles, tokens, gate, cosigner, spend, ready, fundingTasks, sepolia, ...(directPayer ? { directPayer } : {}) };
+  // ADR-028 (G11): the co-signer's 177 RPCs as its env file sets them (.env.cosigner mirrors the co-signer host's
+  // cosigner.env); without COSIGNER_HSK_RPC_URL there, the profile's list (what scripts/lib/stack.ts writes for a local one)
+  const cenv = loadCosignerEnv();
+  const cosHsk = cenv.COSIGNER_HSK_RPC_URL ? [cenv.COSIGNER_HSK_RPC_URL, cenv.COSIGNER_HSK_RPC_URL_2 ?? ""] : r.cosignerHsk;
+  const mainnetRpc = checkMainnetRpcs({
+    network: rehearsal() ? "rehearsal" : mainnet() ? "mainnet" : "testnet",
+    guardian: r.hsk,
+    guardianSource: "HSK_MAINNET_RPC_URL + HSK_MAINNET_RPC_FALLBACK_URL (.env)",
+    ...(local ? {} : { cosigner: cosHsk }),
+    cosignerSource: cenv.COSIGNER_HSK_RPC_URL ? "COSIGNER_HSK_RPC_URL + _2 (.env.cosigner)" : "COSIGNER_HSK_MAINNET_RPC_URL (.env; no COSIGNER_HSK_RPC_URL in .env.cosigner)",
+  });
+  return { at: new Date().toISOString(), profile: profileName(), rpcs: rpcRows, roles, tokens, gate, cosigner, spend, ready, mainnetRpc, fundingTasks, sepolia, ...(directPayer ? { directPayer } : {}) };
 }
 
 function print(p: Preflight): void {
@@ -267,8 +365,13 @@ function print(p: Preflight): void {
   say(`Live HSP gate: ${p.gate.open ? "OPEN" : "CLOSED"} — ${p.gate.reason}`);
   say(`Co-signer: ${p.cosigner.ok ? "✓" : "✗"} ${p.cosigner.url} ${p.cosigner.detail ?? ""}`);
   say(`Session spend: ${formatUnits(BigInt(p.spend.usdcRaw), 6)} / ${formatUnits(BigInt(p.spend.caps.usdcTotal), 6)} test-USDC · gas ${Object.entries(p.spend.gasWei).map(([k, v]) => `${k}: ${formatEther(BigInt(v))}`).join(", ") || "0"}`);
+  if (p.mainnetRpc.applicable) {
+    say("Mainnet 177 RPCs (ADR-028: a keyed primary, never public RPCs only):");
+    for (const x of p.mainnetRpc.sides) say(`  ${x.ok ? "✓" : "✗"} ${x.side.padEnd(9)} ${(x.hosts.join(", ") || "—").padEnd(38)} ${x.reason} [${x.source}]`);
+  }
   say("Go / no-go:");
   for (const [k, v] of Object.entries(p.ready)) say(`  ${mark(v)} ${k}`);
+  if (p.mainnetRpc.applicable) say(`  ${mark(p.mainnetRpc.ok)} mainnetRpc${p.mainnetRpc.ok ? "" : ` — ${p.mainnetRpc.sides.filter((x) => !x.ok).map((x) => x.side).join(" + ")} on public 177 RPCs (ADR-025 O7 / ADR-028)`}`);
   if (p.fundingTasks.length) {
     say("Funding needed (manual task; faucets: HSK https://faucet.hsk.xyz · USDC https://faucet.circle.com · Base Sepolia ETH https://docs.base.org/base-chain/tools/network-faucets):");
     for (const t of p.fundingTasks) say(`  - ${t}`);

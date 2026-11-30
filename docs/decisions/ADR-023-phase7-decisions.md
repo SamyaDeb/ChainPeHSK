@@ -86,6 +86,9 @@ on the fork.
    co-signer stays on the official `https://mainnet.hsk.xyz` alone**: it is the security boundary, and a lying
    third-party RPC could fake a reservation for it. The judge noted that being listed on DefiLlama's chainlist is not an
    endorsement by HashKey.
+   **Amended by ADR-028 (2026-11-30):** the co-signer now reads a **keyed** 177 RPC as `COSIGNER_HSK_RPC_URL` and the
+   official RPC as `COSIGNER_HSK_RPC_URL_2`, which every reservation read is cross-checked against. The reason is
+   ADR-025 O7: the public RPC rate-limited and banned our IP.
 4. **The caching read proxy** is built only if the A4 services rehearsal still shows 429s (see ADR-021).
 
 ## D4 — HSP goes live mid-day

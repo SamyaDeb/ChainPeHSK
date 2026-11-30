@@ -165,11 +165,13 @@ export function rpcs(env = loadEnv()): Rpcs {
     return {
       // D3 (ADR-023): the official RPC first; the fallback (HSK_MAINNET_RPC_FALLBACK_URL, else hashkey.drpc.org — checked
       // 2026-11-25: chainId 177 and the same block hash as the official RPC) serves the Guardian + scripts ONLY. The
-      // co-signer (the security boundary) stays on the official RPC alone (cosignerHsk below).
+      // co-signer (the security boundary): ADR-028 amends D3 — a KEYED 177 RPC first (COSIGNER_HSK_MAINNET_RPC_URL), the
+      // official RPC second; it cross-checks every reservation read against both (packages/cosigner), so a lying provider
+      // can only cause a refusal. Without a keyed URL it is the official RPC alone (preflight: mainnetRpc NO-GO).
       hsk: list(env.HSK_MAINNET_RPC_URL || "https://mainnet.hsk.xyz", env.HSK_MAINNET_RPC_FALLBACK_URL || MAINNET_FALLBACK_RPC),
       base: list(env.BASE_SEPOLIA_RPC_URL || "https://sepolia.base.org", env.BASE_SEPOLIA_RPC_FALLBACK_URL),
       sepolia: list(env.SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com"),
-      cosignerHsk: list(env.COSIGNER_HSK_MAINNET_RPC_URL || "https://mainnet.hsk.xyz"),
+      cosignerHsk: list(env.COSIGNER_HSK_MAINNET_RPC_URL || "https://mainnet.hsk.xyz", "https://mainnet.hsk.xyz"),
       cosignerBase: env.COSIGNER_BASE_SEPOLIA_RPC_URL || "https://base-sepolia-rpc.publicnode.com",
       cosignerSepolia: env.COSIGNER_SEPOLIA_RPC_URL || "https://sepolia.gateway.tenderly.co",
     };

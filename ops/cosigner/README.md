@@ -43,8 +43,9 @@ Copy `server.crt`, `server.key`, `ca.crt` to `/etc/chainpe-cosigner/` (0600, own
 
 ## 4. Env file + keygen ceremony (one time, on the real hosts)
 `/etc/chainpe-cosigner/cosigner.env` (0600) from `.env.cosigner.example`: set `COSIGNER_MPC_SHARE_B_PASSPHRASE`
-(`openssl rand -base64 32`), `COSIGNER_HSK_RPC_URL` (its **own** RPC; e.g. a different provider than the Guardian),
-optional `COSIGNER_HSK_RPC_URL_2`, `COSIGNER_MANDATE_REGISTRY`, TLS paths, `COSIGNER_GUARDIAN_CERT_SHA256`,
+(`openssl rand -base64 32`), `COSIGNER_HSK_RPC_URL` (its **own** RPC; e.g. a different provider than the Guardian;
+on mainnet a **keyed** 177 RPC, ADR-028), `COSIGNER_HSK_RPC_URL_2` (optional on testnet; on mainnet the official
+`https://mainnet.hsk.xyz`; every reservation read must agree on both, or the co-signer refuses), `COSIGNER_MANDATE_REGISTRY`, TLS paths, `COSIGNER_GUARDIAN_CERT_SHA256`,
 `COSIGNER_DATA_DIR=/var/lib/chainpe-cosigner`, `COSIGNER_MPC_SHARE_B_PATH=/var/lib/chainpe-cosigner/share-b.enc.json`,
 `COSIGNER_HOST=0.0.0.0`, `COSIGNER_PUBLIC_HOST=0.0.0.0`.
 
@@ -108,12 +109,18 @@ separate machine user on the VPS is NOT enough on mainnet: shares A and B must b
 Mainnet values for `/etc/chainpe-cosigner/cosigner.env`:
 ```
 COSIGNER_HSK_CHAIN_ID=177
-COSIGNER_HSK_RPC_URL=https://mainnet.hsk.xyz          # the OFFICIAL RPC only (ADR-023 D3: never a third-party RPC)
+COSIGNER_HSK_RPC_URL=<keyed 177 RPC>                   # primary: a KEYED provider (ADR-028; the public RPC banned our IP, ADR-025 O7)
+COSIGNER_HSK_RPC_URL_2=https://mainnet.hsk.xyz        # the OFFICIAL RPC: both are read and must agree, else a refusal (no failover)
 COSIGNER_PAYMENT_RPC_URLS=84532=https://base-sepolia-rpc.publicnode.com,11155111=https://sepolia.gateway.tenderly.co
 COSIGNER_MANDATE_REGISTRY=<MandateRegistry from contracts/deployments/hsk-mainnet.json>
 COSIGNER_ALLOWED_PRINCIPALS=<the mainnet demo principal address>
 COSIGNER_HOST=0.0.0.0  COSIGNER_PUBLIC_HOST=0.0.0.0
 ```
+Why a keyed primary (ADR-028, amending ADR-023 D3): a lying RPC could fake a reservation, so the official RPC stays
+in every read as `_2`. A broken or lying keyed provider can only cause a refusal, never a signature. Use a key of its
+own for the co-signer, from a different provider than the Guardian's `HSK_MAINNET_RPC_URL` if you can. Mirror both
+values into the Mac's `.env.cosigner`: `CHAINPE_NETWORK=mainnet npm run preflight` reports **NO-GO `mainnetRpc`** if the
+Guardian or the co-signer would read 177 from `mainnet.hsk.xyz` (or the bare public drpc default) first.
 The Guardian side (VPS `/opt/chainpe/.env`): `COSIGNER_REMOTE_URL=wss://<COSIGNER_IP>:8548`,
 `COSIGNER_REMOTE_CERT_SHA256=<server.crt fingerprint>`, `GUARDIAN_TLS_CERT/KEY/CA=<client.crt, client.key, ca.crt>`.
 `testnet:up` then starts no local co-signer (scripts/lib/stack.ts).

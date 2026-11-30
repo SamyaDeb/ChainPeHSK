@@ -125,8 +125,8 @@ docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/ru
   in `.env` as `HSK_MAINNET_RPC_URL` (primary) and in the co-signer env as `COSIGNER_HSK_RPC_URL`; keep `mainnet.hsk.xyz`
   as the fallback. ADR-025 O7.
 - [ ] **A second 177 RPC (optional):** `HSK_MAINNET_RPC_FALLBACK_URL` is now `https://hashkey.drpc.org` by default.
-  Checked: chain 177 and the same block hash as the official RPC. Set a keyed one if you have it. The co-signer always
-  uses the official RPC alone.
+  Checked: chain 177 and the same block hash as the official RPC. Set a keyed one if you have it. The co-signer now reads a
+  **keyed** 177 RPC first (`COSIGNER_HSK_RPC_URL`) and the official one as `COSIGNER_HSK_RPC_URL_2` (ADR-028).
 - [ ] **A9 + outside sellers:** docs/runbooks/outside-seller.md now has the 177 re-sign steps and the outreach notes. Claude
   sends nothing. Today there are 0 outside sellers.
 
