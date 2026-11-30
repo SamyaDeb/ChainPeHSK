@@ -34,6 +34,7 @@ use it. The Guardian session needs build tools or a prebuilt binary.
 | kr-market-data-direct | 8818 | 0 | direct HSK rail | 8821 |
 | sanctions-screen-direct | 8819 | 3 | direct HSK rail | 8823 |
 
+HSK RPC: the keyed dRPC endpoint (switched 2026-11-30; it was `mainnet.hsk.xyz` at first).
 HSP: `HSP_MODE=live`, `HSP_IP_FAMILY=4` (the VPS IPv6 is not allowlisted), no egress proxy (this IS the allowlisted IP).
 
 ## Checks

@@ -2,6 +2,10 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Keyed 177 RPC (2026-11-30) — DONE
+- dRPC free key = primary (`HSK_MAINNET_RPC_URL`), official `mainnet.hsk.xyz` = fallback; VPS sellers switched and restarted.
+  Free plan caps `eth_getLogs` at 100 blocks: the chunked reader copes (correct, slower). Preflight RPCs all ✓.
+
 ## Phase 7: sellers live on the VPS (2026-11-30) — DONE (sellers only)
 - `VPS_DEPLOY: APPROVED`. https://sellers.chainpe.tech serves 6 seller instances (3 HSP live + 3 direct rail; agents 0, 1, 3)
   behind nginx + certbot on the shared VPS; served registration files == on-chain agentURIs. docs/evidence/vps-sellers.md.

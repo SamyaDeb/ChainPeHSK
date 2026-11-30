@@ -138,7 +138,12 @@ docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/ru
   `HSP_EGRESS_PROXY=socks5://127.0.0.1:1080` (+ `HSP_IP_FAMILY=4`). **Before any live HSP run: `npm run hsp:tunnel`** in
   its own terminal (check: `scripts/hsp-tunnel.sh --check` → `189.72.154.215`). Tunnel down = gate closed = HSP mock.
   Verified: gate OPEN through the tunnel, closed without it. Nothing changes on the VPS.
-- [ ] **🔴 NEW (2026-11-26): a keyed HSK mainnet RPC is now REQUIRED, not optional.** The fork rehearsal measured the
+- [x] **Keyed 177 RPC** (done 2026-11-30): dRPC free key in `.env` as `HSK_MAINNET_RPC_URL`, `HSK_MAINNET_RPC_FALLBACK_URL=https://mainnet.hsk.xyz`;
+  the VPS sellers use it too. Checked: chain 177, same block hash, 30 parallel requests OK. **Limit: `eth_getLogs` ≤ 100 blocks
+  on the free plan** (official: 5000) — the chunked reader halves to 100 and stays correct, but long history scans are slow
+  (2085 blocks = 51 calls, 17 s). The key was pasted in chat once: rotate it in the dRPC dashboard if that matters, then
+  update `.env` and `/etc/chainpe/sellers/*.env` on the VPS. Still open: `COSIGNER_HSK_MAINNET_RPC_URL` for the co-signer host.
+- [ ] ~~(superseded)~~ **🔴 NEW (2026-11-26): a keyed HSK mainnet RPC is now REQUIRED, not optional.** The fork rehearsal measured the
   services' own read load at up to **23 req/s**; replaying that against `mainnet.hsk.xyz` gave 57 % HTTP 429 and then a
   **temporary Cloudflare ban of the IP (error 1015)**. On Dec 1 that would stall the Guardian and, worse, the co-signer
   (it reads the official RPC only, so it would refuse to sign). Get a keyed 177 RPC (any provider with chain 177), put it
