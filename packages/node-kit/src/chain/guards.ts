@@ -1,11 +1,11 @@
 /**
  * Chain-id guard (Phase 3 hard rule). Every tx-sending path in this repo calls `assertSendAllowed` with the RPC's own
- * `eth_chainId` BEFORE signing. Mainnets are not in the allowlist: HSK mainnet (177) is unlocked only by the Phase 7
- * code change documented in docs/runbooks/deploy.md ("Mainnet unlock") — never by configuration.
+ * `eth_chainId` BEFORE signing. PHASE 7 (ops/phase7/mainnet-unlock.patch, owner-reviewed): HSK mainnet 177 is allowed,
+ * under the mainnet session caps in spend.ts. Every other mainnet stays refused.
  */
 
-/** Chains this code base may SEND transactions to: Hardhat, HSK testnet, Base Sepolia, Ethereum Sepolia. */
-export const SEND_ALLOWED_CHAIN_IDS: ReadonlySet<number> = new Set([31337, 133, 84532, 11155111]);
+/** Chains this code base may SEND transactions to: Hardhat, HSK testnet, HSK MAINNET (Phase 7), Base Sepolia, Ethereum Sepolia. */
+export const SEND_ALLOWED_CHAIN_IDS: ReadonlySet<number> = new Set([31337, 133, 177, 84532, 11155111]);
 
 /** Known mainnets (read-only `eth_call`s are fine; sends are refused). */
 export const KNOWN_MAINNETS: ReadonlySet<number> = new Set([1, 10, 56, 137, 177, 8453, 42161, 43114]);

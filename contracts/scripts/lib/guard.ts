@@ -14,11 +14,11 @@ import { assertFrozenCreation, assertFrozenRuntime } from "./frozen";
 /** Any signer that can send (ethers Signer or HardhatEthersSigner). */
 export type Signer = { getAddress(): Promise<string>; sendTransaction(tx: TransactionRequest): Promise<TransactionResponse> };
 
-export const SEND_ALLOWED_CHAIN_IDS: ReadonlySet<number> = new Set([31337, 133, 84532, 11155111]);
+export const SEND_ALLOWED_CHAIN_IDS: ReadonlySet<number> = new Set([31337, 133, 177, 84532, 11155111]);
 /** ADR-007 D2 confirmation depths (loopback RPCs: 1). */
 export const CONFIRMATIONS: Record<number, number> = { 31337: 1, 133: 5, 177: 5, 84532: 50, 11155111: 3 };
 /** Session native-gas caps (Phase 3): 5 testnet HSK, 0.05 ETH on the payment testnets. */
-export const NATIVE_CAP_WEI: Record<number, bigint> = { 133: 5n * 10n ** 18n, 84532: 5n * 10n ** 16n, 11155111: 5n * 10n ** 16n };
+export const NATIVE_CAP_WEI: Record<number, bigint> = { 133: 5n * 10n ** 18n, 177: 50n * 10n ** 18n, 84532: 5n * 10n ** 16n, 11155111: 5n * 10n ** 16n };
 export const GAS_BUFFER_BPS = 2500n;
 export const TX_TIMEOUT_MS = 180_000;
 
