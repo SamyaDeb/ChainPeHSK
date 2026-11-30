@@ -54,13 +54,16 @@ The runtime bytecode of every contract is proven equal to the frozen build by `f
 |---|---|---|---|
 | kr-market-data | 0 | `0xaC6f2b7bFaa9b117Ca315A9f95Bf75710441F4BA` | complete (register, setAgentURI, setAgentWallet) |
 | translate-en-kr | 1 | `0x743e959Ce9489A1765E939dF48Bd6Cdba1A68cf6` | complete |
-| sanctions-screen | 2 | (unset: still the deployer) | **partial**: registered; setAgentURI + setAgentWallet not sent |
+| sanctions-screen | **3** | `0x43b7027Ea8B5F2c82487c901bAd615Ad3A291440` | complete (second run, after a 0.6 HSK top-up from the writer) |
+| (orphan) | 2 | deployer (default) | registered by the first run, no URI, no wallet: unused, harmless |
 
-sanctions-screen: the `setAgentURI` at nonce 19 was refused by the RPC five times (never mined, no HSK spent). Cause: the
-sender reserves gas limit × 1000 gwei max fee ≈ 1.15 HSK up front (1.85 HSK after its fee bumps), the deployer had 0.663.
-The real cost is ≈ 0.45 HSK (the other two: 0.464, 0.441). agentId 2 is recorded in the manifest so the next
-`register:testnet` resumes on it (no duplicate). Skipped by the owner for now; resume = top up the deployer (~1.3 HSK),
-then `CHAINPE_NETWORK=mainnet SELLER_BASE_URL=https://sellers.chainpe.tech npm run register:testnet`.
+sanctions-screen, first run: the `setAgentURI` at nonce 19 was refused by the RPC five times (never mined, no HSK
+spent). Cause: the sender reserves gas limit × 1000 gwei max fee ≈ 1.15 HSK up front, the deployer had 0.663. The owner
+moved 0.6 HSK from the Guardian HSK writer to the deployer. Before the re-run, agentId 2 was written into the manifest so
+the run would resume on it, but a `verify:testnet` run that was still in progress saved its own copy of the manifest
+over that edit, and the change was committed without a re-check. The re-run therefore registered a new agent: **agentId 3**
+(complete; `verify-deployment` 35/35). agentId 2 stays on-chain owned by the deployer with an empty URI and the default
+wallet; nothing references it. Extra cost of the duplicate: one `register`, 0.047 HSK.
 The endpoints are not served yet (VPS + DNS `sellers.chainpe.tech` are a later session); the agent cards only name them.
 
 ## Transactions and HSK per step (deployer `0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9`)
@@ -85,17 +88,21 @@ The endpoints are not served yet (VPS + DNS `sellers.chainpe.tech` are a later s
 | translate-en-kr register | [`0x2128b6facb…`](https://hsk.blockscout.com/tx/0x2128b6facb46e38c3b222db973cd2d751b58bbfe15117b9de797315a465f32be) | 0.047296 |
 | translate-en-kr setAgentURI | [`0x197b1138e2…`](https://hsk.blockscout.com/tx/0x197b1138e2fab3058c6a7f9df22e28e21da0deafe47aa842b4555dd0ff955dc6) | 0.441003 |
 | translate-en-kr setAgentWallet | [`0x056bb60dff…`](https://hsk.blockscout.com/tx/0x056bb60dffd3ce1248299306fbcb3c6254df5919c450d695168fcaa57cb7e5ce) | 0.025018 |
-| sanctions-screen register | [`0x6b579a9b77…`](https://hsk.blockscout.com/tx/0x6b579a9b771069c11f4dc853eecd3258d2e238ca6b04c1570a79c97f1a6239f8) | 0.047296 |
+| sanctions-screen register (agentId 2, orphan) | [`0x6b579a9b77…`](https://hsk.blockscout.com/tx/0x6b579a9b771069c11f4dc853eecd3258d2e238ca6b04c1570a79c97f1a6239f8) | 0.047296 |
+| sanctions-screen register (agentId 3) | [`0x4fea278ecdad…`](https://hsk.blockscout.com/tx/0x4fea278ecdada6c553e139252004f015f2421a72d633229239a37543140fd87e) | 0.047296 |
+| sanctions-screen setAgentURI | [`0xaed3c5b23f3f…`](https://hsk.blockscout.com/tx/0xaed3c5b23f3ff581bf3908189a4d67e9737b8144bed4f6e34a47459b1168477e) | 0.452464 |
+| sanctions-screen setAgentWallet | [`0x273223d9c92b…`](https://hsk.blockscout.com/tx/0x273223d9c92b297179d57eefdafb5df36381415bf264ef504151533bf692af48) | 0.025018 |
 
 | Phase | HSK |
 |---|---|
 | Deploy (12 txs, incl. 2 ownership transfers) | 6.157568 |
-| Sellers (7 txs) | 1.113963 |
-| Ledger total | 7.271532 |
-| Deployer balance change (7.94 → 0.663270) | 7.276730 |
+| Sellers, first run (7 txs) | 1.113963 |
+| Sellers, second run (3 txs: sanctions-screen agentId 3) | 0.524778 |
+| Ledger total | 7.796310 |
+| Deployer balance change (7.94 + 0.6 top-up → 0.738372) | 7.801628 |
 
-The 0.0052 HSK between the ledger and the balance change is not attributed in the ledger (no other tx from the
-deployer: nonce 19 = 19 mined txs).
+The 0.0053 HSK between the ledger and the balance change is not attributed in the ledger (no other tx from the
+deployer: nonce 22 = 22 mined txs).
 
 Earlier the same day: mainnet smoke test (smoke key) 0.060057 HSK — [mainnet-smoke.md](./mainnet-smoke.md).
 
@@ -104,11 +111,12 @@ Earlier the same day: mainnet smoke test (smoke key) 0.060057 HSK — [mainnet-s
 | Role | Address | Funded | Left |
 |---|---|---|---|
 | smoke | `0x272f1E7d8D0e65062C72a1D61CaA2bd0B6eAf5C4` | 0.20 | 0.139883 |
-| deployer | `0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9` | 7.94 | 0.663270 |
-| Guardian HSK writer | `0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF` | 12.88 | 12.88 |
+| deployer | `0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9` | 7.94 + 0.6 | 0.738372 |
+| Guardian HSK writer | `0xE488E269fb61eb7F465a9A3c508AE5063DDd2bDF` | 12.88 | 12.269489 (0.6 to the deployer + 0.0105 gas, sent by the owner) |
 | principal | `0x476410BeD24520F0649530204E9B6f6B9c34bee0` | 2.18 | 2.18 |
 | agent | `0x30CCd3EE7aAcd2723b0C9bd62Af05c5C12699dA1` | 0.77 | 0.77 |
 | owner (cold) | `0x34557D84775E5bb74ce92450eBe8ac6E104506c6` | — | 0 |
 
-**Budget note:** the lean sheet allowed 1.42 HSK for 3 sellers; the measured cost is ≈ 0.54 HSK each (≈ 1.6). The
-outside seller (0.23) also comes from the deployer, so the deployer needs a top-up before both.
+**Budget note:** the lean sheet allowed 1.42 HSK for 3 sellers; the measured cost is ≈ 0.52 HSK each (1.64 incl. the
+orphan register). The deployer's 0.738 covers the outside seller (0.23). The writer now holds 12.27 against an expected
+spend of 11.19 (lean, before headroom).

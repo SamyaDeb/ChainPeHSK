@@ -19,7 +19,7 @@ Built for the **HSK Chain Horizon Hackathon · Seoul — Track 2: Agent Payments
 | ReceiptRegistry | [`0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0`](https://hsk.blockscout.com/address/0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0) |
 
 The frozen contracts (`contracts-frozen-2026-11-30`, runtime bytecode matches `FROZEN.json` on-chain). Both ERC-8004 proxies
-are owned by a cold wallet. Seller agents 0 and 1 are registered; 2 is pending. No mainnet payments have run yet.
+are owned by a cold wallet. Seller agents 0, 1 and 3 are registered (2 is an unused orphan). No mainnet payments have run yet.
 Every address, tx and HSK spent: [docs/evidence/mainnet-deploy.md](./docs/evidence/mainnet-deploy.md).
 
 ## Judge quickstart (2 minutes, no wallet)

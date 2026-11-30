@@ -2,7 +2,7 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
-## Phase 7: HSK mainnet deploy (2026-11-30, interactive session) — DONE except sanctions-screen + some verification (branch phase7-mainnet, not pushed)
+## Phase 7: HSK mainnet deploy (2026-11-30, interactive session) — DONE except some Blockscout verification (branch phase7-mainnet, not pushed)
 - **Gates:** `MAINNET_SMOKE: APPROVED`, `MAINNET_DEPLOY: APPROVED`, `MAINNET_OWNER: 0x34557D84775E5bb74ce92450eBe8ac6E104506c6`
   (cold wallet, given in chat; not any `.env` key). Role balances re-checked first: all 5 matched their `.env` keys and the sheet.
 - **Smoke:** SmokeTest `0x07172c850cC15110D6c64FD2a7B082AbDB9004E4`, verified, 0.060 HSK (docs/evidence/mainnet-smoke.md).
@@ -14,9 +14,11 @@
   ReceiptRegistry `0xeF5736…15D0`; both proxies' `owner()` = cold wallet (read on-chain); verify-deployment 23/23;
   `freeze check --onchain mainnet` OK 6/6. Deployer spent 6.16 HSK.
 - **Sellers** (`https://sellers.chainpe.tech/<slug>`, not served yet): agentId 0 kr-market-data, 1 translate-en-kr complete;
-  **2 sanctions-screen partial** — setAgentURI refused by the RPC (upfront gas×maxFee ≈ 1.15 HSK > 0.663 balance; real cost
-  ≈ 0.45). agentId 2 recorded in the manifest so a re-run resumes. Owner chose to skip for now. Sellers cost ≈ 0.54 HSK each
-  (sheet assumed 0.47).
+  **sanctions-screen = agentId 3** (complete, 35/35). First run: setAgentURI refused by the RPC (upfront gas × maxFee ≈ 1.15
+  HSK > 0.663 balance). Owner moved 0.6 HSK writer → deployer. The agentId-2 manifest entry was overwritten by a concurrent
+  `verify:testnet` run before commit, so the re-run minted agentId 3; **agentId 2 is an unused orphan** (+0.047 HSK).
+  Lesson: never edit the manifest while a deploy/verify/register script is running; re-read it before a re-run.
+  Sellers cost ≈ 0.52 HSK each (sheet assumed 0.47). Left: deployer 0.738, writer 12.269.
 - **Verification:** Blockscout rate-limited this IP (HTTP 429). See docs/evidence/mainnet-deploy.md for which are verified.
 - **Next sessions:** see MANUAL-TASKS "After the mainnet deploy".
 

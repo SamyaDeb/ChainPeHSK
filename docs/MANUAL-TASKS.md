@@ -20,11 +20,10 @@ MAINNET_DEPLOY: APPROVED
 MAINNET_OWNER: 0x34557D84775E5bb74ce92450eBe8ac6E104506c6
 
 ## ✅ After the mainnet deploy (2026-11-30) — what is next, in order
-Done: smoke, unlock (`fe87b65`), deploy + owner = cold wallet, sellers 0 and 1. Evidence: docs/evidence/mainnet-deploy.md.
-Left on 177: smoke 0.140 · deployer 0.663 · writer 12.88 · principal 2.18 · agent 0.77.
-- [ ] **Top up the deployer ≈ 1.3 HSK**, then `CHAINPE_NETWORK=mainnet SELLER_BASE_URL=https://sellers.chainpe.tech npm run register:testnet`
-  (resumes sanctions-screen on agentId 2: setAgentURI ≈ 0.45 + setAgentWallet ≈ 0.03; the rest covers the outside seller 0.23).
-  The sender needs ≈ 1.15 HSK *available* (gas limit × 1000 gwei max fee) even though it spends ≈ 0.45.
+Done: smoke, unlock (`fe87b65`), deploy + owner = cold wallet, sellers 0, 1, 3. Evidence: docs/evidence/mainnet-deploy.md.
+Left on 177: smoke 0.140 · deployer 0.738 · writer 12.269 · principal 2.18 · agent 0.77.
+- [x] **Deployer top-up + sanctions-screen** (done 2026-11-30: you moved 0.6 HSK writer → deployer; sanctions-screen is
+  **agentId 3**; agentId 2 is an unused orphan, docs/evidence/mainnet-deploy.md). The deployer's 0.738 covers the outside seller.
 - [ ] **Finish source verification** when Blockscout stops rate-limiting: `CHAINPE_NETWORK=mainnet npm run verify:testnet`
   (no gas; idempotent). Status per contract: docs/evidence/mainnet-deploy.md.
 - [ ] **DNS:** A record `sellers` → the VPS (`189.72.154.215`) in Hostinger for `chainpe.tech`, before the VPS session.
