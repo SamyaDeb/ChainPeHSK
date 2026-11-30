@@ -13,6 +13,48 @@ without the backticks):
 
 Each item says: what · why · how (command / link) · deadline · what it unblocks.
 
+## 🎯 Gaps G1–G12 — owner items (added by the gaps session, 2026-11-30; deadline order, IST)
+Branch `gaps-g1-g12` (not pushed, not merged). What closed and why the rest is gated: docs/PROGRESS.md (top section).
+- [ ] **(Nov 30, now) Merge + push.** What: review `gaps-g1-g12`, merge it into `main`, push `main` and the tag
+  `contracts-frozen-2026-11-30`. Why: every later step (VPS deploy, mainnet day) runs from `main`. How:
+  `git switch main && git merge --no-ff gaps-g1-g12 && git push origin main contracts-frozen-2026-11-30`. Unblocks: C1, D1-1.
+- [ ] **(Nov 30, 23:00) `MAINNET_OWNER: 0x<cold wallet>`** on its own line (G10). Why: `deploy:testnet` under
+  `CHAINPE_NETWORK=mainnet` now **refuses** without it, and `verify:deployment` checks both ERC-8004 proxies are owned by
+  it (single-step ownership: no `acceptOwnership` needed). Unblocks: D1-4. Optional later: move the seller agent NFTs to it
+  too (ADR-008 MED-4; not done by the deploy).
+- [ ] **(Nov 30, 23:00) Keyed HSK 177 RPC, twice if you can** (G11, ADR-028). `.env`: `HSK_MAINNET_RPC_URL=<keyed>`. The
+  co-signer host's env: `COSIGNER_HSK_RPC_URL=<keyed, ideally another provider>`, `COSIGNER_HSK_RPC_URL_2=https://mainnet.hsk.xyz`.
+  Check: `CHAINPE_NETWORK=mainnet npm run preflight` shows the `mainnetRpc` row GO (it is NO-GO while either side's
+  primary is public). Unblocks: D1-3.
+- [ ] **(Nov 30, 23:30) OKX login + the real-CLI probe** (G4, OKX-PLAN step 1). Why: the real `onchainos` output has never
+  been seen (no `OKX_MODE=cli` in `.env`), so the OKX row stays "okx (mock — no API key)". How:
+  `npx -y @okxweb3/onchainos-installer install` → `onchainos --version` → `onchainos wallet login` (browser, this Mac) →
+  `.env`: `OKX_MODE=cli`, `OKX_WALLET_ADDRESS=<addr>`, `OKX_CLI_VERSION=<exact output>`, `OKX_CHAIN_IDS=11155111` →
+  1.5 Sepolia USDC to `<addr>` (faucet.circle.com, Ethereum Sepolia) → tell Claude, who runs
+  `npm run e2e:okx -- --network testnet --sign-only` (writes nothing on chain; records docs/reference/okx/live-cli-output.json).
+  Unblocks: the testnet OKX payment (D1-1) and the mainnet one (D1-11).
+- [ ] **(Nov 30, 23:59) G3 — Sepolia funds** (faucets, by hand; Claude never uses faucets). Preflight on Nov 30: payment
+  writer `0x5E242a2c57C176648E77eC6013488B2d9453ff54` and mock relayer `0x9BA8242E209f7B9F500dbAbD24255E6Ad1486acE` hold
+  **0 Sepolia ETH** → `sepoliaE2e` NO-GO. How: 0.05 Sepolia ETH + 10 Sepolia USDC to the testnet funder
+  `0xC58D4bd2505fCeA07419ccde1E2C9d83BD607b45` → `npm run fund:roles -- --send --sepolia` → `npm run preflight`
+  (`sepoliaE2e` GO). Then `bash scripts/vps-testnet-rehearsal.sh --run` runs G3: `npm run hsp:tunnel` check →
+  `testnet:up` → `evidence:batch -- --tier lean --only first-sepolia` → cron + verify. Unblocks: the lean `first-sepolia`
+  gate unit on Dec 1.
+- [ ] **(Nov 30, 23:59) G2 — the co-signer host.** Add `COSIGNER_HOST: <name> APPROVED`, provision the host, then
+  ops/cosigner/README.md §2–§5 + §8 yourself (the **production keygen** across the two real hosts and the four separate
+  backups are owner-only). Put `COSIGNER_REMOTE_URL` + the cert pin in `.env`. Then `bash scripts/vps-testnet-rehearsal.sh`
+  prints and (with `--run`) runs the (b) checks and one co-signed live testnet payment. Not done by 01:00 → fallback (c)
+  `CHAINPE_SIGNER=local` on purpose (detection only; tell Claude to reword the pitch).
+- [ ] **(Dec 1, 07:00) G1 — `VPS_DEPLOY: APPROVED`** on its own line, plus `ops/vps/hosts.env` (copy
+  `ops/vps/hosts.env.example`, real hostnames + ACME e-mail; DNS A records → `189.72.154.215`). Then
+  `bash scripts/vps-testnet-rehearsal.sh` (plan) → `--run`: inventory first (the VPS hosts other projects; nothing of theirs
+  is touched), deploy the testnet stack, publish `/proof` + landing, health checks; evidence to
+  docs/evidence/vps-testnet-rehearsal.md. Unblocks: D1-1 and every public link.
+- [ ] **(Dec 1, 18:00) OKX on mainnet (60-min box), only if the testnet OKX payment went green.** Pause `/try`, let the VPS
+  Guardian drain, `npm run hsp:tunnel`, then `CHAINPE_NETWORK=mainnet EVIDENCE_TIER=lean npm run e2e:okx -- --network mainnet`
+  with `OKX_MAIN_GUARDIAN_URL=https://<GUARDIAN_HOST>` and `OKX_MAIN_SANDBOX_URL=https://<TRY_HOST>` (the drain gate reads
+  both; unreachable = refused). Needs `MAINNET_DEPLOY: APPROVED`. Unpause `/try` after. No-go → keep "okx (mock — no API key)".
+
 ## 💰 Mainnet funding sheet: the `lean` tier, ≤ 24 HSK in all (ADR-027, 2026-11-30)
 Use this instead of the 46.6 HSK figures below.
 - Each address is derived from the matching key in `.env`, and the same keys are used on mainnet.
