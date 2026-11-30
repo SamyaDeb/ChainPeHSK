@@ -113,17 +113,43 @@ export function parseCliSignature(stdout: string): Hex {
   return sig as Hex;
 }
 
-/** OKX-ASSUMPTION: `wallet status` prints JSON with an EVM address list (`data.addresses[]` / `addresses[]` of strings or {address}). */
+/**
+ * The logged-in account's EVM addresses. Confirmed against onchainos 4.6.13 (docs/reference/okx/live-cli-output.json):
+ * `wallet addresses --chain 11155111` → `{"ok":true,"data":{"evm":[{"address","chainIndex","chainName"}],…}}`. Still accepts
+ * the older recorded shapes (`data.addresses[]` / `data.evm.addresses[]`, strings or {address}). Deduplicated.
+ */
 export function parseCliAddresses(stdout: string): Address[] {
   const j = JSON.parse(stdout.trim().split("\n").filter(Boolean).pop() ?? "{}") as Record<string, unknown>;
   const pick = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
   const d = (j.data ?? j) as Record<string, unknown>;
-  const raw = [...pick(d.addresses), ...pick((d.evm as Record<string, unknown> | undefined)?.addresses)];
-  return raw.map((a) => (typeof a === "string" ? a : (a as { address?: unknown })?.address)).filter((a): a is string => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a)).map((a) => getAddress(a));
+  const raw = [...pick(d.addresses), ...pick(d.evm), ...pick((d.evm as Record<string, unknown> | undefined)?.addresses)];
+  const all = raw.map((a) => (typeof a === "string" ? a : (a as { address?: unknown })?.address)).filter((a): a is string => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a)).map((a) => getAddress(a));
+  return [...new Set(all)];
+}
+
+/** EIP-712 domain fields in their canonical order with their types (eth_signTypedData_v4). */
+const EIP712_DOMAIN_FIELDS = [
+  { name: "name", type: "string" },
+  { name: "version", type: "string" },
+  { name: "chainId", type: "uint256" },
+  { name: "verifyingContract", type: "address" },
+  { name: "salt", type: "bytes32" },
+] as const;
+
+/**
+ * The `--message` JSON for `sign-message --type eip712`: eth_signTypedData_v4 form, i.e. `types` INCLUDES `EIP712Domain`
+ * (built from the domain fields present). onchainos 4.6.13 answers `missing msgHash in gen-msg-hash response` without it
+ * (live probe 2026-12-01). The digest is unchanged (the domain type is implied by the domain); bigints → decimal strings.
+ */
+export function okxTypedDataJson(typed: { domain?: unknown; types: Record<string, unknown>; primaryType: string; message: unknown }, chainId: number): string {
+  const domain: Record<string, unknown> = { ...(typed.domain as Record<string, unknown>), chainId };
+  const EIP712Domain = EIP712_DOMAIN_FIELDS.filter((f) => domain[f.name] !== undefined).map((f) => ({ ...f }));
+  const { EIP712Domain: _ignored, ...rest } = typed.types;
+  return JSON.stringify({ types: { EIP712Domain, ...rest }, primaryType: typed.primaryType, domain, message: typed.message }, (_k, x) => (typeof x === "bigint" ? x.toString() : x));
 }
 
 /** The real CLI (subprocess, no shell; arguments passed as an argv array — the typed data JSON is never interpolated). */
-export function onchainosCli(o: { bin?: string; timeoutMs?: number; /** extra env for the child (default: PATH + HOME only) */ env?: Record<string, string>; /** every raw answer (probe record) */ onOutput?: (r: OkxRawOutput) => void } = {}): OkxCli {
+export function onchainosCli(o: { bin?: string; timeoutMs?: number; /** chain whose address is read (default Eth Sepolia, the only chain this signer signs on) */ addressChainId?: number; /** extra env for the child (default: PATH + HOME only) */ env?: Record<string, string>; /** every raw answer (probe record) */ onOutput?: (r: OkxRawOutput) => void } = {}): OkxCli {
   const run = (args: string[]) =>
     new Promise<string>((resolve, reject) => {
       execFile(o.bin ?? "onchainos", args, { timeout: o.timeoutMs ?? 30_000, maxBuffer: 1024 * 1024, env: { PATH: process.env.PATH, HOME: process.env.HOME, ...(o.env ?? {}) } }, (err, stdout, stderr) => {
@@ -145,7 +171,8 @@ export function onchainosCli(o: { bin?: string; timeoutMs?: number; /** extra en
     });
   return {
     mode: "cli",
-    addresses: async () => parseCliAddresses(await run(["wallet", "status", "--format", "json"])),
+    // 4.6.13: `wallet status` has no --format and lists no addresses; `wallet addresses --chain <id>` does (live probe, 2026-12-01)
+    addresses: async () => parseCliAddresses(await run(["wallet", "addresses", "--chain", String(o.addressChainId ?? 11155111)])),
     signTypedData: async (p) => parseCliSignature(await run(["wallet", "sign-message", "--chain", String(p.chainId), "--from", p.from, "--type", "eip712", "--message", p.typedDataJson, "--force"])),
     version: async () => (await run(["--version"])).trim(),
   };
@@ -162,7 +189,7 @@ export function recordedOkxCli(o: { testKey: Hex; failTimes?: number; /** answer
   let confirms = o.confirmTimes ?? 0;
   return {
     mode: "mock",
-    addresses: async () => parseCliAddresses(JSON.stringify({ ok: true, data: { addresses: [{ address: acct.address, chainIndex: "11155111" }] } })),
+    addresses: async () => parseCliAddresses(JSON.stringify({ ok: true, data: { evm: [{ address: acct.address, chainIndex: "11155111", chainName: "sepolia_eth" }] } })),
     async signTypedData(p) {
       o.onCall?.(++calls);
       if (fails > 0) {
@@ -250,7 +277,7 @@ export async function okxSigner(o: {
       return prev.signature;
     }
     if (!prev) journal.put({ key, digest: v.digest, at: new Date().toISOString() });
-    const typedDataJson = JSON.stringify({ ...v.typed, domain: { ...v.typed.domain, chainId } }, (_k, x) => (typeof x === "bigint" ? x.toString() : x));
+    const typedDataJson = okxTypedDataJson(v.typed, chainId);
     const now = o.confirm?.now ?? Date.now;
     const sleep = o.confirm?.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
     const maxWait = o.confirm?.maxWaitMs ?? OKX_CONFIRM_WAIT_MS;

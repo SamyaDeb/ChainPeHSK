@@ -11,7 +11,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { buildTransferWithAuthorization, randomBytes32 } from "@chainpe/core";
-import { cliConfirmScene, OkxConfirmPendingError, OkxConfirmTimeoutError, okxSigner, onchainosCli, parseCliAddresses, parseCliSignature, recordedOkxCli, type OkxCli, type OkxRawOutput } from "../src/signers/okx.js";
+import { hashTypedData } from "viem";
+import { cliConfirmScene, OkxConfirmPendingError, OkxConfirmTimeoutError, okxSigner, okxTypedDataJson, onchainosCli, parseCliAddresses, parseCliSignature, recordedOkxCli, type OkxCli, type OkxRawOutput } from "../src/signers/okx.js";
 import { loadGuardianConfig } from "../src/config.js";
 
 const FAKE = fileURLToPath(new URL("./okx-contract/fake-onchainos.mjs", import.meta.url));
@@ -31,6 +32,15 @@ describe("okx recorded contract: CLI output parsing", () => {
     expect(() => parseCliSignature(JSON.stringify({ ok: true, data: [{ signature: "0x1234" }] }))).toThrow(/65-byte/);
     expect(() => parseCliSignature("not json")).toThrow(/not JSON/);
     expect(parseCliAddresses(JSON.stringify({ ok: true, data: { addresses: [{ address: acct.address }, "junk", { address: "0x12" }] } }))).toEqual([acct.address]);
+    // onchainos 4.6.13 needs eth_signTypedData_v4 JSON: types.EIP712Domain present, canonical order, same digest
+    const typed = { domain: { name: "USDC", version: "2", chainId: 11155111n, verifyingContract: acct.address }, types: { TransferWithAuthorization: [{ name: "from", type: "address" }, { name: "value", type: "uint256" }] }, primaryType: "TransferWithAuthorization", message: { from: acct.address, value: 10_000n } };
+    const j = JSON.parse(okxTypedDataJson(typed, 11155111));
+    expect(j.types.EIP712Domain.map((f: { name: string }) => f.name)).toEqual(["name", "version", "chainId", "verifyingContract"]);
+    expect(j.domain.chainId).toBe(11155111);
+    expect(j.message.value).toBe("10000");
+    expect(hashTypedData({ ...j, message: { ...j.message, value: 10_000n } })).toBe(hashTypedData(typed as never));
+    // onchainos 4.6.13 `wallet addresses --chain 11155111` (live shape): data.evm[] of {address, chainIndex, chainName}, deduplicated
+    expect(parseCliAddresses(JSON.stringify({ ok: true, data: { accountId: "x", bitcoin: [], evm: [{ address: acct.address.toLowerCase(), chainIndex: "11155111", chainName: "sepolia_eth" }, { address: acct.address, chainIndex: "1", chainName: "eth" }], solana: [] } }))).toEqual([acct.address]);
   });
 });
 
@@ -150,7 +160,7 @@ describe("okx K3: confirmation prompts (confirming / approval_code_sent)", () =>
     const cli = onchainosCli({ bin: FAKE, env: { FAKE_OKX_KEY: key, FAKE_OKX_CONFIRM: "2", FAKE_OKX_CONFIRM_STATE: join(dir, "n") }, onOutput: (r) => raw.push(r) });
     const s = await okxSigner({ cli, chainAllowlist: [SEP], confirm: { now: () => t, sleep: async (ms) => void (t += ms) } });
     expect(await s.signTransfer(transfer(), ctx)).toMatch(/^0x[0-9a-f]{130}$/);
-    expect(raw.map((r) => r.command)).toEqual(["wallet status", "wallet sign-message", "wallet sign-message", "wallet sign-message"]);
+    expect(raw.map((r) => r.command)).toEqual(["wallet addresses", "wallet sign-message", "wallet sign-message", "wallet sign-message"]);
     expect(JSON.parse(raw[1]!.stdout).data.scene).toBe("approval_code_sent");
     expect(await cli.version!()).toBe("onchainos 2.3.1");
   });
