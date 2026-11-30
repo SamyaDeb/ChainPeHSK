@@ -55,6 +55,9 @@ Branch `gaps-g1-g12` (not pushed, not merged). What closed and why the rest is g
   in tracked files (this file's ALLOWLIST line and history notes, PROGRESS, ADR-024/026). The VPS IP is fine (a public
   server). Decide: keep (it is on HSP's allowlist record anyway) or replace with `<home IP>` in the docs — the ALLOWLIST
   gate line itself must stay exact while live HSP runs from the Mac. Git history keeps old copies either way.
+- [ ] **(Dec 1, any time before publishing) Re-run `npm run clean-browser`** once `testnet.hsk.xyz` stops answering
+  Cloudflare 1015 to this IP (Nov 30: rate-limited after two full regress runs). Nov 30: landing + `/try` axe passed; the
+  `/proof` rows and the statement download need the public RPC.
 - [ ] **(Dec 1, 18:00) OKX on mainnet (60-min box), only if the testnet OKX payment went green.** Pause `/try`, let the VPS
   Guardian drain, `npm run hsp:tunnel`, then `CHAINPE_NETWORK=mainnet EVIDENCE_TIER=lean npm run e2e:okx -- --network mainnet`
   with `OKX_MAIN_GUARDIAN_URL=https://<GUARDIAN_HOST>` (or `https://<PROOF_HOST>/api` if you dropped the guardian host block)

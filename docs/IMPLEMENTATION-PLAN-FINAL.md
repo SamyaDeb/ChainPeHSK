@@ -23,20 +23,22 @@
 ---
 
 ## 1. Second check: what else is missing (verified in the code, Nov 30)
+Status after the gaps session (branch `gaps-g1-g12`, Nov 30): ✓ done · ⏳ owner = gated on an owner action (docs/MANUAL-TASKS.md, top section) · ✗ not done.
+
 | # | Gap | Evidence | Fix (step) |
 |---|---|---|---|
-| G1 | **The stack has never run on the VPS.** Every earlier session ran without the `VPS_DEPLOY` approval, so the first real deploy would happen on mainnet day | PROGRESS.md (VPS_DEPLOY gate never given); ops/vps untested on the host | Deploy the **testnet** stack to the VPS first (D1-1) |
-| G2 | **Topology (b) has never run** across two real hosts. The MPC payer key has only ever been on one machine | ADR-007 D7, ADR-023 D1 | Second host + keygen tonight (D0-A3), one co-signed testnet payment through (b) (D1-1) |
-| G3 | **Eth Sepolia has never had a live HSP payment.** The lean plan's `first-sepolia` gate depends on it | PROGRESS (funder 0 Sepolia funds) | Fund Sepolia tonight; one live testnet payment on Sepolia (D1-1) |
-| G4 | **The OKX real-payment path is not implemented** (it returns early off rehearsal; the checks always use the mock) | `e2e/okx.ts` | OKX-PLAN, steps D0-C6 and D1-1 |
-| G5 | `npm run e2e:okx` is referenced in docs but **doesn't exist** in package.json | grep of the runbooks | D0-C6 |
-| G6 | The **Next.js landing is not hosted anywhere**: the Caddyfile has sellers / guardian / proof / try, but no landing site | ops/vps/caddy/Caddyfile | D0-C5: serve the landing at the proof host's root, with the explorer under it, or give it its own host block |
-| G7 | A **fresh clone's `/proof` is empty**: the snapshot data is git-ignored | `.gitignore` `data/` | D0-C3 |
-| G8 | Submission text is unfinished: **9 ⟨…⟩ placeholders** in the BUIDL text, 3 in the deck outline, 2 in the judge quickstart. The README status still reads Nov 24 | `docs/submission/*` | D0-C2, D2 |
-| G9 | Landing numbers and `LIVE_RECEIPT` point at the **testnet**. The Caddyfile is all `example.org` | apps/landing/lib/links.ts, Caddyfile | D0-C5, D1-9 |
-| G10 | `.env` keys are reused on mainnet (they have sat in a dev `.env`). Acceptable at about 24 HSK, but contract **ownership must go to a cold wallet** (`MAINNET_OWNER`) | profile.ts, mainnet-day.md | D0-B2 |
-| G11 | The co-signer must read a **keyed** 177 RPC (the public one banned our IP). The code accepts any URL, but ADR-023 D3 said "official RPC only" | cosigner config.ts, ADR-025 O7 | D0-A4: use the keyed RPC as `COSIGNER_HSK_RPC_URL` and the official one as `_2`, and record it in an ADR line |
-| G12 | The LLM planner (Claude) exists but nothing a judge sees uses it | packages/buyer/src/agent/llm.ts | Don't build anything. The **Claude Desktop MCP hire** is the AI beat (D1-8, D2) |
+| G1 ⏳ owner | **The stack has never run on the VPS.** Every earlier session ran without the `VPS_DEPLOY` approval, so the first real deploy would happen on mainnet day | PROGRESS.md (VPS_DEPLOY gate never given); ops/vps untested on the host | Deploy the **testnet** stack to the VPS first (D1-1) |
+| G2 ⏳ owner | **Topology (b) has never run** across two real hosts. The MPC payer key has only ever been on one machine | ADR-007 D7, ADR-023 D1 | Second host + keygen tonight (D0-A3), one co-signed testnet payment through (b) (D1-1) |
+| G3 ⏳ owner | **Eth Sepolia has never had a live HSP payment.** The lean plan's `first-sepolia` gate depends on it | PROGRESS (funder 0 Sepolia funds) | Fund Sepolia tonight; one live testnet payment on Sepolia (D1-1) |
+| G4 ✓ code (real run ⏳ owner) | **The OKX real-payment path is not implemented** (it returns early off rehearsal; the checks always use the mock) | `e2e/okx.ts` | OKX-PLAN, steps D0-C6 and D1-1 |
+| G5 ✓ | `npm run e2e:okx` is referenced in docs but **doesn't exist** in package.json | grep of the runbooks | D0-C6 |
+| G6 ✓ | The **Next.js landing is not hosted anywhere**: the Caddyfile has sellers / guardian / proof / try, but no landing site | ops/vps/caddy/Caddyfile | D0-C5: serve the landing at the proof host's root, with the explorer under it, or give it its own host block |
+| G7 ✓ | A **fresh clone's `/proof` is empty**: the snapshot data is git-ignored | `.gitignore` `data/` | D0-C3 |
+| G8 ✓ (TODO(Dec 1) left) | Submission text is unfinished: **9 ⟨…⟩ placeholders** in the BUIDL text, 3 in the deck outline, 2 in the judge quickstart. The README status still reads Nov 24 | `docs/submission/*` | D0-C2, D2 |
+| G9 ✓ | Landing numbers and `LIVE_RECEIPT` point at the **testnet**. The Caddyfile is all `example.org` | apps/landing/lib/links.ts, Caddyfile | D0-C5, D1-9 |
+| G10 ✓ | `.env` keys are reused on mainnet (they have sat in a dev `.env`). Acceptable at about 24 HSK, but contract **ownership must go to a cold wallet** (`MAINNET_OWNER`) | profile.ts, mainnet-day.md | D0-B2 |
+| G11 ✓ (keyed RPC ⏳ owner) | The co-signer must read a **keyed** 177 RPC (the public one banned our IP). The code accepts any URL, but ADR-023 D3 said "official RPC only" | cosigner config.ts, ADR-025 O7 | D0-A4: use the keyed RPC as `COSIGNER_HSK_RPC_URL` and the official one as `_2`, and record it in an ADR line |
+| G12 ✓ | The LLM planner (Claude) exists but nothing a judge sees uses it | packages/buyer/src/agent/llm.ts | Don't build anything. The **Claude Desktop MCP hire** is the AI beat (D1-8, D2) |
 | ✓ | Unlock patch applies cleanly · no secrets in tracked files or in git history · the co-signer's remote keygen exists (WSS) · Caddy has `/try` + sandbox routes | checked | — |
 
 ## 2. Budget (fund exactly this; ≤ 24 HSK)

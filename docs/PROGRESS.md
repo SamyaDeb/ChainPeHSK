@@ -2,6 +2,35 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Gaps G1–G12 (2026-11-30, autonomous session; branch `gaps-g1-g12`, not pushed, not merged)
+Prompt: docs/prompts/AUTONOMOUS-GAPS-G1-G12.md. Base: `phase7-open-items` @ 705f863 + the audit worktree's uncommitted plan
+docs (commit G0). Contracts untouched (`freeze:check --onchain` OK: 8 contracts, 7/7). No gate line except `ALLOWLIST`
+exists, so nothing touched the VPS, a co-signer host, HSK mainnet or live HSP.
+
+| Gap | Status | What |
+|---|---|---|
+| G5 | ✓ | `npm run e2e:okx` (self-contained rehearsal; `--network testnet\|mainnet`, `--sign-only`); rehearsal 3/3 green |
+| G4 | ✓ code · ⏳ real run | real-CLI probe + redacted record, K3 confirm wait (≤ 4 min → REFUSED OKX_CONFIRM_TIMEOUT), K4 drain gate + main Guardian stopped for the window, live Eth Sepolia hire + rogue VIOLATION, 177 only with the real CLI (ADR-030); lean budget 9 batch HSP + 1 OKX, principal 2.18, **23.97 HSK**. No `OKX_MODE=cli` in `.env` → the probe is an owner task (G4 f) |
+| G7 | ✓ | the testnet `/proof` snapshot is tracked (33 receipts, secret-scanned); a fresh clone keeps `network.json` |
+| G6 + G9 | ✓ | `ops/vps/hosts.env` → `npm run vps:caddy`; the landing on its own host so every `#/…` judge link stays valid (ADR-029); `landing:refresh -- --network <net>` |
+| G11 | ✓ · ⏳ keyed RPC | co-signer: keyed 177 RPC first, official as `_2` (ADR-028); mainnet preflight `mainnetRpc` NO-GO on public-only RPCs |
+| G10 | ✓ | the mainnet deploy refuses without the cold `MAINNET_OWNER`; `verify:deployment` checks proxy owners, ERC-1967 admin, unowned impls / registries (local Hardhat deploy proves it) |
+| G8 + G12 | ✓ | README rewrite; submission ⟨…⟩ filled or `TODO(Dec 1)`; 6-slide deck text; 3-min video script with the 20-s Claude Desktop hire |
+| G1, G2, G3 | ⏳ owner | `scripts/vps-testnet-rehearsal.sh` (plan; `--run` → inventory then stop; `--run --after-inventory`). Gates absent: `VPS_DEPLOY`, `COSIGNER_HOST`; G3: preflight `sepoliaE2e` NO-GO (0 Sepolia ETH on the payment writer + mock relayer) |
+
+**Reviews:** G4 reviewer (0 HIGH, 4 MED, 7 LOW) and final reviewer (0 HIGH, 6 MED, 11 LOW): every MED fixed, LOWs fixed or
+recorded (L4 mainnetRpc is a warning row, not in `ready`; L8 the VPS cron has no `.env`; L9 `cosignerRefusalsUrl` is
+loopback in the testnet snapshot).
+
+**Verification (Nov 30):**
+- `npm run regress`: **ALL 8 STAGES GREEN** (17 m 49 s): contracts 113 · Vitest 526 + 1 skipped · e2e:all · rehearsal:all ·
+  e2e:phase4/5/6 (Playwright 5 / 5 / 3). The first run stopped at phase4 only because the Playwright browser was not
+  installed (installed with the owner's OK).
+- `freeze:check --onchain`: OK.
+- `npm run clean-browser`: **not green: blocked by the public testnet RPC.** Tests 1–2 (landing + axe, `/try` recorded + axe)
+  pass; test 3 passed in run 1, test 4 (statement download) timed out; runs 2–3 failed test 3. A direct probe of
+  `testnet.hsk.xyz` returned **Cloudflare 1015** (this IP rate-limited after two regress runs). Re-run later from a cool IP.
+
 ## Phase 7 open items closed (2026-11-26, interactive session) — DONE (ADR-025; not committed)
 - **Final `npm run regress`: ALL 8 STAGES GREEN** (17 m 25 s): contracts 113 · Vitest 460 · e2e:all · rehearsal:all ·
   e2e:phase4/5/6 (Playwright 5 / 5 / 3; judge run 16.5 s). `regress.test.ts` 6/6 (was 2 red).
