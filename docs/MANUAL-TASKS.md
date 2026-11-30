@@ -65,10 +65,12 @@ Left on 177: smoke 0.140 · deployer 0.738 · writer 12.269 · principal 2.18 ·
   login); EVM wallet `0xbf673d09973b0121b835ac27d7cf0f399ad9486b` (confirmed by the owner); `.env` has `OKX_MODE=cli`,
   `OKX_WALLET_ADDRESS`, `OKX_CLI_VERSION=onchainos 4.6.13`, `OKX_CHAIN_IDS=11155111`; 20.0 Sepolia USDC (Circle faucet).
   Wallet policy: no double confirmation, single-tx limit 3000 USD, no whitelist → keep only small balances there.
-  - [ ] **K2 `--sign-only` FAILED (fail closed, nothing signed):** the signer calls `onchainos wallet status --format json`;
-    4.6.13 has no `--format` and `status` lists no addresses. Fix for Phase B (code, `packages/guardian/src/signers/okx.ts`
-    `addresses()`): `onchainos wallet addresses --chain 11155111` → `data.evm[].address`. `sign-message` flags match the
-    help (`--chain --from --type eip712 --message --force`). Redacted record: docs/reference/okx/live-cli-output.json.
+  - [x] **K2 `--sign-only` PASSES** (2026-12-01, after a fix on branch `okx-cli-addresses` off main, `e31f44b`). The first
+    real probe found two wrong OKX-ASSUMPTIONs (both failed closed, nothing signed): (1) `wallet status --format json` does
+    not exist → the address now comes from `wallet addresses --chain 11155111` (`data.evm[].address`); (2) `sign-message
+    --type eip712` needs eth_signTypedData_v4 JSON with `types.EIP712Domain`, else "missing msgHash in gen-msg-hash
+    response". Re-run: 1/1 PASS, one self-transfer signature (never submitted) recovers to the OKX wallet. Redacted record:
+    docs/reference/okx/live-cli-output.json (identical on both branches). Merging `okx-cli-addresses` is the owner's call.
 - [ ] Later sessions: co-signer second host + production keygen → new mainnet MPC payer → USDC.e ≥ 5 + Base/Eth Sepolia
   test USDC · keyed 177 RPC · VPS deploy + domains + Turnstile · mandates, lean evidence batch, HSP live sessions, /try,
   OKX (docs/OKX-PLAN-2026-11-30.md) · gaps G1–G12 (branch claude/nice-ellis-233b9e, merge is yours).

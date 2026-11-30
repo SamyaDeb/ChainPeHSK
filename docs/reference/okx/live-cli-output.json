@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-11-30T19:01:39.995Z",
+  "recordedAt": "2026-11-30T19:20:55.942Z",
   "by": "npm run e2e:okx -- --sign-only (scripts/lib/okx-run.ts redactCliOutput)",
   "network": "testnet",
   "cliVersion": "onchainos 4.6.13",
@@ -16,12 +16,61 @@
       "stderr": ""
     },
     {
-      "command": "wallet status",
-      "exitCode": 2,
+      "command": "wallet addresses",
+      "exitCode": 0,
       "stdout": {
-        "nonJson": []
+        "ok": true,
+        "data": {
+          "accountId": "<string>",
+          "accountName": "<string>",
+          "bitcoin": [],
+          "evm": [
+            {
+              "address": "<OKX_WALLET_ADDRESS>",
+              "chainIndex": "11155111",
+              "chainName": "sepolia_eth"
+            }
+          ],
+          "solana": [],
+          "sui": [],
+          "xlayer": []
+        }
       },
-      "stderr": "error: unexpected argument '--format' found\n\nUsage: onchainos wallet status [OPTIONS]\n\nFor more information, try '--help'.\n"
+      "stderr": ""
+    },
+    {
+      "command": "wallet addresses",
+      "exitCode": 0,
+      "stdout": {
+        "ok": true,
+        "data": {
+          "accountId": "<string>",
+          "accountName": "<string>",
+          "bitcoin": [],
+          "evm": [
+            {
+              "address": "<OKX_WALLET_ADDRESS>",
+              "chainIndex": "11155111",
+              "chainName": "sepolia_eth"
+            }
+          ],
+          "solana": [],
+          "sui": [],
+          "xlayer": []
+        }
+      },
+      "stderr": ""
+    },
+    {
+      "command": "wallet sign-message",
+      "exitCode": 0,
+      "stdout": {
+        "ok": true,
+        "data": {
+          "signature": "<sig65>"
+        }
+      },
+      "stderr": ""
     }
   ]
 }
