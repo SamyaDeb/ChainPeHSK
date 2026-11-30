@@ -91,7 +91,7 @@ Paste the inventory summary, the three health codes, and `ufw status` into `docs
 > |---|---|---|---|
 > | `proof.chainpe.tech` | `chainpe-proof` | `/var/lib/chainpe/web` (explorer at the root) + `/api/v1/public/*` → 127.0.0.1:8870 | 403 (empty dir) |
 > | `try.chainpe.tech` | `chainpe-try` | → 127.0.0.1:8890 (sandbox; X-Forwarded-For replaced by the real peer) | 502 |
-> | `guardian.chainpe.tech` | `chainpe-guardian` | → 127.0.0.1:8870 (bearer-token API) | 502 |
+> | `guardian.chainpe.tech` | `chainpe-guardian` | **closed**: 404 for every path (the Guardian stays loopback-only; open = the commented proxy line) | 404 |
 > | `landing.chainpe.tech` | `chainpe-landing` | `/var/lib/chainpe/landing` (Next.js export) | 404 (empty dir) |
 >
 > `chainpe.tech` itself is the owner's main website on another host and is not touched. Certificates: `certbot --nginx

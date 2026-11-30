@@ -51,7 +51,7 @@ Left on 177: smoke 0.140 · deployer 0.738 · writer 12.269 · principal 2.18 ·
 - [x] **A5 domains** (done 2026-12-01): A records `proof`, `try`, `guardian`, `landing` → `189.72.154.215` (owner, Hostinger;
   `dig` @1.1.1.1 / @8.8.8.8 / Hostinger NS). `chainpe.tech` stays the owner's main website (another host, not touched); the
   Next.js landing is `landing.chainpe.tech` (ADR-029). nginx sites + Let's Encrypt certs (expiry 2027-02-28) for all four;
-  today proof 403 / try 502 / guardian 502 / landing 404 (nothing deployed behind them yet). `ops/vps/hosts.env` filled
+  today proof 403 / try 502 / guardian 404 (site CLOSED once the Guardian went live: it stays loopback-only) / landing 404 (nothing deployed behind them yet). `ops/vps/hosts.env` filled
   (git-ignored, on main). Rows in ops/vps/README.md. Note: the box's ACME account has no contact e-mail.
 - [x] **A6 Turnstile** (done 2026-12-01): widget "ChainPe try", hostnames `proof.chainpe.tech` + `try.chainpe.tech`, Managed
   (owner). `.env`: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAME`, `SANDBOX_TURNSTILE_TEST=no`. Checked:
