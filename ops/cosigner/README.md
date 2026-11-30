@@ -7,6 +7,9 @@ reads from HSK through **its own RPC** (DATA-FORMATS §11, ADR-001, ADR-005). Is
 - Production keygen runs on the **real hosts**, never on a laptop. The local `npm run dev:up` keys are throwaway test keys.
 - The passphrase of each share lives only in that party's env file / secret store, never next to the backup of the share.
 
+> **2026-12-01 (ADR-028):** the mainnet co-signer runs in a Multipass VM on the owner's Mac, reached over Tailscale
+> (`wss://100.64.221.19:8548`). Keygen done: payer `0xCA8356cf09B1A3Fb1A331706940d0f59D429430c`. docs/evidence/cosigner-keygen.md.
+
 ## 1. Host
 A second small VPS (preferred) or a separate machine user. Ubuntu/Debian, Node ≥ 22.15.
 

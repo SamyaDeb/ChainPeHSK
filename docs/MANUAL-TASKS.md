@@ -19,6 +19,7 @@ MAINNET_SMOKE: APPROVED
 MAINNET_DEPLOY: APPROVED
 MAINNET_OWNER: 0x34557D84775E5bb74ce92450eBe8ac6E104506c6
 VPS_DEPLOY: APPROVED
+COSIGNER_HOST: mac-vm APPROVED
 
 ## ✅ After the mainnet deploy (2026-11-30) — what is next, in order
 Done: smoke, unlock (`fe87b65`), deploy + owner = cold wallet, sellers 0, 1, 3. Evidence: docs/evidence/mainnet-deploy.md.
@@ -27,6 +28,19 @@ Left on 177: smoke 0.140 · deployer 0.738 · writer 12.269 · principal 2.18 ·
   **agentId 3**; agentId 2 is an unused orphan, docs/evidence/mainnet-deploy.md). The deployer's 0.738 covers the outside seller.
 - [x] **Finish source verification** (done 2026-11-30: all 8 verified, 4 via Sourcify): `CHAINPE_NETWORK=mainnet npm run verify:testnet`
   (no gas; idempotent). Status per contract: docs/evidence/mainnet-deploy.md.
+- [x] **Co-signer host + production keygen** (done 2026-12-01, ADR-028): share B in the Multipass VM `chainpe-cosigner`
+  on your Mac, share A on the VPS, over Tailscale. **Mainnet MPC payer: `0xCA8356cf09B1A3Fb1A331706940d0f59D429430c`** —
+  the direct-rail USDC.e (≥ 5) and the Base/Eth Sepolia test USDC go HERE. docs/evidence/cosigner-keygen.md.
+- [ ] **🔴 Backups (do today), four different places, never a share next to its own passphrase:**
+  - share B + journal → e.g. a USB stick:
+    `multipass exec chainpe-cosigner -- sudo tar -C /var/lib/chainpe-cosigner -cz share-b.enc.json journal.json signed.jsonl cosigned.jsonl > /Volumes/<USB>/chainpe-share-b.tgz`
+  - share A → somewhere else (a second USB / cloud drive): `ssh root@189.72.154.215 'tar -C /var/lib/chainpe -cz share-a.enc.json' > <other place>/chainpe-share-a.tgz`
+  - passphrase B → password-manager entry 1: `multipass exec chainpe-cosigner -- sudo grep PASSPHRASE /etc/chainpe-cosigner/cosigner.env`
+  - passphrase A → a different vault/entry: `ssh root@189.72.154.215 grep PASSPHRASE /etc/chainpe/guardian.env`
+  - `~/chainpe-ca/ca.key` → offline (USB), then delete it from the Mac.
+- [ ] **Keep the Mac awake and online** whenever payments run (incl. Dec 3–5): System Settings → Battery → Options →
+  "Prevent automatic sleeping when the display is off" (on power), or `caffeinate -dims` in a terminal. After a reboot:
+  `multipass start chainpe-cosigner` (Tailscale and the co-signer service start by themselves inside it).
 - [x] **VPS sellers** (done 2026-11-30, `VPS_DEPLOY: APPROVED`): 6 seller instances live at https://sellers.chainpe.tech (HSP live, nginx + certbot), docs/evidence/vps-sellers.md. Guardian/sandbox/proof/cron still open.
 - [x] **DNS:** A record `sellers` → the VPS (`189.72.154.215`) in Hostinger for `chainpe.tech` (done 2026-11-30; `dig` resolves on Hostinger's NS and 1.1.1.1).
 - [ ] Later sessions: co-signer second host + production keygen → new mainnet MPC payer → USDC.e ≥ 5 + Base/Eth Sepolia

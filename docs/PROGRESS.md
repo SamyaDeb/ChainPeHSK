@@ -2,6 +2,11 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Co-signer + production keygen (2026-12-01) — DONE (ADR-028)
+- Share B in a Multipass VM on the owner's Mac, share A on the VPS, mTLS over Tailscale (8548 only from the VPS tailnet IP).
+- **Mainnet MPC payer `0xCA8356cf09B1A3Fb1A331706940d0f59D429430c`**; restore test OK on both hosts; co-signer service up,
+  `/health` OK from the VPS. Open: owner backups, Guardian deploy (adapt preflight/mpcAddress to remote shares), USDC.e.
+
 ## Keyed 177 RPC (2026-11-30) — DONE
 - dRPC free key = primary (`HSK_MAINNET_RPC_URL`), official `mainnet.hsk.xyz` = fallback; VPS sellers switched and restarted.
   Free plan caps `eth_getLogs` at 100 blocks: the chunked reader copes (correct, slower). Preflight RPCs all ✓.
