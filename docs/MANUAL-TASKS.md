@@ -48,6 +48,22 @@ Left on 177: smoke 0.140 · deployer 0.738 · writer 12.269 · principal 2.18 ·
   `multipass start chainpe-cosigner` (Tailscale and the co-signer service start by themselves inside it).
 - [x] **VPS sellers** (done 2026-11-30, `VPS_DEPLOY: APPROVED`): 6 seller instances live at https://sellers.chainpe.tech (HSP live, nginx + certbot), docs/evidence/vps-sellers.md. Guardian/sandbox/proof/cron still open.
 - [x] **DNS:** A record `sellers` → the VPS (`189.72.154.215`) in Hostinger for `chainpe.tech` (done 2026-11-30; `dig` resolves on Hostinger's NS and 1.1.1.1).
+- [x] **A5 domains** (done 2026-12-01): A records `proof`, `try`, `guardian`, `landing` → `189.72.154.215` (owner, Hostinger;
+  `dig` @1.1.1.1 / @8.8.8.8 / Hostinger NS). `chainpe.tech` stays the owner's main website (another host, not touched); the
+  Next.js landing is `landing.chainpe.tech` (ADR-029). nginx sites + Let's Encrypt certs (expiry 2027-02-28) for all four;
+  today proof 403 / try 502 / guardian 502 / landing 404 (nothing deployed behind them yet). `ops/vps/hosts.env` filled
+  (git-ignored, on main). Rows in ops/vps/README.md. Note: the box's ACME account has no contact e-mail.
+- [ ] **A6 Turnstile:** widget "ChainPe try", hostnames `proof.chainpe.tech` + `try.chainpe.tech`, Managed. Keys → `.env`.
+  **`TURNSTILE_HOSTNAME=proof.chainpe.tech`** (Cloudflare reports the page where the widget ran = the explorer's `#/try`;
+  the `<try host>` hint in `chainpe-sandbox.service` would refuse every mainnet run as `hostname-mismatch`).
+- [x] **A9 OKX CLI** (done 2026-12-01): `onchainos 4.6.13` installed + logged in on this Mac (owner's OKX account, Google
+  login); EVM wallet `0xbf673d09973b0121b835ac27d7cf0f399ad9486b` (confirmed by the owner); `.env` has `OKX_MODE=cli`,
+  `OKX_WALLET_ADDRESS`, `OKX_CLI_VERSION=onchainos 4.6.13`, `OKX_CHAIN_IDS=11155111`; 20.0 Sepolia USDC (Circle faucet).
+  Wallet policy: no double confirmation, single-tx limit 3000 USD, no whitelist → keep only small balances there.
+  - [ ] **K2 `--sign-only` FAILED (fail closed, nothing signed):** the signer calls `onchainos wallet status --format json`;
+    4.6.13 has no `--format` and `status` lists no addresses. Fix for Phase B (code, `packages/guardian/src/signers/okx.ts`
+    `addresses()`): `onchainos wallet addresses --chain 11155111` → `data.evm[].address`. `sign-message` flags match the
+    help (`--chain --from --type eip712 --message --force`). Redacted record: docs/reference/okx/live-cli-output.json.
 - [ ] Later sessions: co-signer second host + production keygen → new mainnet MPC payer → USDC.e ≥ 5 + Base/Eth Sepolia
   test USDC · keyed 177 RPC · VPS deploy + domains + Turnstile · mandates, lean evidence batch, HSP live sessions, /try,
   OKX (docs/OKX-PLAN-2026-11-30.md) · gaps G1–G12 (branch claude/nice-ellis-233b9e, merge is yours).

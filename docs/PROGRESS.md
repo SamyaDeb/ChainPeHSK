@@ -2,6 +2,12 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Phase A steps 5–7 (2026-12-01) — hosts DONE, Turnstile WAITING ON KEYS, OKX probe FAILED (code fix for Phase B)
+- Branch `phase7-hosts` (off phase7-mainnet; ff-merge is the owner's). proof / try / guardian / landing.chainpe.tech → VPS,
+  nginx sites + certs (other projects' sites checked before/after; reload only). `chainpe.tech` untouched (owner's site).
+- OKX: CLI 4.6.13 logged in, wallet `0xbf67…486b`, 20 Sepolia USDC. `e2e:okx --sign-only` (run from main) stopped at the
+  address lookup (`wallet status --format json` is not in 4.6.13 → use `wallet addresses --chain 11155111`). MANUAL-TASKS A5/A6/A9.
+
 ## Guardian on the VPS (2026-12-01) — DONE
 - `chainpe-guardian` running on 127.0.0.1:8870: mpc, prevention=true, payer 0xCA83…430c, HSP live. mTLS to the co-signer VM
   proven (101 with the cert, refused without). Fixed before first use: HSP live-guard dir (`HSP_GUARD_DIR`) for Guardian +
