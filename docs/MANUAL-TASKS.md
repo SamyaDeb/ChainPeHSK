@@ -24,7 +24,7 @@ Done: smoke, unlock (`fe87b65`), deploy + owner = cold wallet, sellers 0, 1, 3. 
 Left on 177: smoke 0.140 · deployer 0.738 · writer 12.269 · principal 2.18 · agent 0.77.
 - [x] **Deployer top-up + sanctions-screen** (done 2026-11-30: you moved 0.6 HSK writer → deployer; sanctions-screen is
   **agentId 3**; agentId 2 is an unused orphan, docs/evidence/mainnet-deploy.md). The deployer's 0.738 covers the outside seller.
-- [ ] **Finish source verification** when Blockscout stops rate-limiting: `CHAINPE_NETWORK=mainnet npm run verify:testnet`
+- [x] **Finish source verification** (done 2026-11-30: all 8 verified, 4 via Sourcify): `CHAINPE_NETWORK=mainnet npm run verify:testnet`
   (no gas; idempotent). Status per contract: docs/evidence/mainnet-deploy.md.
 - [ ] **DNS:** A record `sellers` → the VPS (`189.72.154.215`) in Hostinger for `chainpe.tech`, before the VPS session.
 - [ ] Later sessions: co-signer second host + production keygen → new mainnet MPC payer → USDC.e ≥ 5 + Base/Eth Sepolia

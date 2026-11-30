@@ -30,23 +30,25 @@ ReputationRegistry.getIdentityRegistry, EIP-712 domains on 177, USDC.e domain). 
 **OK, 6/6 deployments match FROZEN.json** (`contracts-frozen-2026-11-30`).
 
 ## Source verification
-Blockscout answered HTTP 429 ("Too many requests") from this IP after the first submission. Two `verify:testnet` runs
-(the second stopped by hand after ~20 min of refused requests). Status read from the Blockscout API at the end of the session:
 
-| Address | Blockscout |
-|---|---|
-| IdentityRegistry proxy `0xC4893c…2783` | ✅ verified (ERC1967Proxy) |
-| IdentityRegistry implementation `0xB37f60…c009` | ✅ verified (IdentityRegistryUpgradeable) |
-| ReputationRegistry proxy `0xC025cf…63b6` | ✅ verified (ERC1967Proxy) |
-| ReputationRegistry implementation `0x7B9DF0…90E9` | ✅ verified (explorer refused the size, 413 → [Sourcify exact_match](https://repo.sourcify.dev/177/0x7B9DF0495dba4f3DCF2Bd4131366cbc97D3090E9), shown on Blockscout) |
-| MandateRegistry `0x84120F…849f` | ❌ not yet (429) |
-| ReceiptRegistry `0xeF5736…15D0` | ❌ not yet (429) |
-| bootstrap implementations `0x80ec93…Bb02`, `0xAAc5ed…C8D4` | ❌ not yet (429) |
+**All 8 addresses verified; Blockscout shows every one as verified** (API `is_verified: true`, read 2026-11-30).
+Blockscout's own API rate-limited this IP (HTTP 429) after its first submissions, so the rest went through Sourcify
+(the ADR-010 R1 fallback), which Blockscout imports and displays.
 
-The runtime bytecode of every contract is proven equal to the frozen build by `freeze check --onchain mainnet` (6/6) and
-`verify-deployment` (bytecode keccak == manifest), independent of the explorer. Finish with
-`CHAINPE_NETWORK=mainnet npm run verify:testnet` once the rate limit lifts (no gas; idempotent). The manifest's
-`verified` flags are still `false` because no run completed.
+| Address | How | Blockscout |
+|---|---|---|
+| IdentityRegistry proxy `0xC4893c…2783` | Blockscout | ✅ ERC1967Proxy |
+| IdentityRegistry implementation `0xB37f60…c009` | Blockscout | ✅ IdentityRegistryUpgradeable |
+| IdentityRegistry bootstrap impl `0x80ec93…Bb02` | Blockscout + [Sourcify exact_match](https://repo.sourcify.dev/177/0x80ec9360b6a904350dE9DA64E88d1efEDEBaBb02) | ✅ HardhatMinimalUUPS |
+| ReputationRegistry proxy `0xC025cf…63b6` | Blockscout | ✅ ERC1967Proxy |
+| ReputationRegistry implementation `0x7B9DF0…90E9` | [Sourcify exact_match](https://repo.sourcify.dev/177/0x7B9DF0495dba4f3DCF2Bd4131366cbc97D3090E9) (Blockscout 413: body too large) | ✅ ReputationRegistryUpgradeable |
+| ReputationRegistry bootstrap impl `0xAAc5ed…C8D4` | Blockscout + [Sourcify exact_match](https://repo.sourcify.dev/177/0xAAc5ed20F9AaD9553ea45213a0821ff0d211C8D4) | ✅ HardhatMinimalUUPS |
+| MandateRegistry `0x84120F…849f` | [Sourcify exact_match](https://repo.sourcify.dev/177/0x84120F91F829A8328ace664D0dB0a4093e21849f) | ✅ MandateRegistry |
+| ReceiptRegistry `0xeF5736…15D0` | [Sourcify exact_match](https://repo.sourcify.dev/177/0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0) | ✅ ReceiptRegistry |
+
+The Sourcify submissions used `contracts/scripts/lib/sourcify.ts` with each artifact's own build-info (from its
+`.dbg.json`; an older build-info in the folder gives `bytecode_length_mismatch`). Manifest `verified` flags: `true` =
+Blockscout, `"sourcify"` = Sourcify exact match.
 
 ## Sellers (ERC-8004 agents, endpoints `https://sellers.chainpe.tech/<slug>`)
 

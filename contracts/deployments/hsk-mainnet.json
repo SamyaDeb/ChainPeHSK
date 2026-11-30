@@ -3,7 +3,7 @@
   "hskNetwork": "mainnet",
   "chainId": 177,
   "deployer": "0xc0110E892fe14c9f71E5F5E3F3416c054f40eDB9",
-  "updatedAt": "2026-11-30T17:42:28.779Z",
+  "updatedAt": "2026-11-30T17:48:46.050Z",
   "contracts": {
     "IdentityRegistry": {
       "address": "0xC4893c235699E8Eb071972fC21DEba81131c2783",
@@ -16,10 +16,10 @@
       "bootstrapImplementation": "0x80ec9360b6a904350dE9DA64E88d1efEDEBaBb02",
       "upgradeTx": "0xd49af646f7ca84d20f35409c50c490db21dfca21f5e90cc0d9957238891c8310",
       "runtimeBytecodeKeccak": "0x7e95fa32cd2cceb269d4520b85bc2b9178017e9a29a91fbc5eb40c3634f64cc4",
-      "verified": false,
+      "verified": true,
       "explorer": "https://hsk.blockscout.com/address/0xC4893c235699E8Eb071972fC21DEba81131c2783",
       "owner": "0x34557D84775E5bb74ce92450eBe8ac6E104506c6",
-      "implementationVerified": false
+      "implementationVerified": true
     },
     "ReputationRegistry": {
       "address": "0xC025cf92b31Dd7a313F269a4f711d6baE54663b6",
@@ -34,7 +34,7 @@
       "bootstrapImplementation": "0xAAc5ed20F9AaD9553ea45213a0821ff0d211C8D4",
       "upgradeTx": "0x5ed590219004fd718bf80a6af72b97fe1ae0bd17093ad1d91673efa47750a89e",
       "runtimeBytecodeKeccak": "0xb24ec3c1df8a23dd4e76afba911273cd71b6c5eb525b4fd3e755b1c44d7e3590",
-      "verified": false,
+      "verified": true,
       "explorer": "https://hsk.blockscout.com/address/0xC025cf92b31Dd7a313F269a4f711d6baE54663b6",
       "owner": "0x34557D84775E5bb74ce92450eBe8ac6E104506c6",
       "implementationVerified": "sourcify"
@@ -48,7 +48,7 @@
       ],
       "contract": "MandateRegistry",
       "runtimeBytecodeKeccak": "0x172b7d41b58841dca5147b1bc83576de86e587dc4dc56b58bc79be10e225cd82",
-      "verified": false,
+      "verified": "sourcify",
       "explorer": "https://hsk.blockscout.com/address/0x84120F91F829A8328ace664D0dB0a4093e21849f"
     },
     "ReceiptRegistry": {
@@ -60,7 +60,7 @@
       ],
       "contract": "ReceiptRegistry",
       "runtimeBytecodeKeccak": "0x23f0c47d9616cca8cbeef66f3683d76d08902d5c0e394b7749492e2ad5277795",
-      "verified": false,
+      "verified": "sourcify",
       "explorer": "https://hsk.blockscout.com/address/0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0"
     },
     "BridgedUSDC": {

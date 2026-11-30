@@ -2,7 +2,7 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
-## Phase 7: HSK mainnet deploy (2026-11-30, interactive session) — DONE except some Blockscout verification (branch phase7-mainnet, not pushed)
+## Phase 7: HSK mainnet deploy (2026-11-30, interactive session) — DONE (branch phase7-mainnet, not pushed)
 - **Gates:** `MAINNET_SMOKE: APPROVED`, `MAINNET_DEPLOY: APPROVED`, `MAINNET_OWNER: 0x34557D84775E5bb74ce92450eBe8ac6E104506c6`
   (cold wallet, given in chat; not any `.env` key). Role balances re-checked first: all 5 matched their `.env` keys and the sheet.
 - **Smoke:** SmokeTest `0x07172c850cC15110D6c64FD2a7B082AbDB9004E4`, verified, 0.060 HSK (docs/evidence/mainnet-smoke.md).
@@ -19,7 +19,7 @@
   `verify:testnet` run before commit, so the re-run minted agentId 3; **agentId 2 is an unused orphan** (+0.047 HSK).
   Lesson: never edit the manifest while a deploy/verify/register script is running; re-read it before a re-run.
   Sellers cost ≈ 0.52 HSK each (sheet assumed 0.47). Left: deployer 0.738, writer 12.269.
-- **Verification:** Blockscout rate-limited this IP (HTTP 429). See docs/evidence/mainnet-deploy.md for which are verified.
+- **Verification: all 8 addresses verified** and shown as verified on Blockscout (4 via Blockscout, 4 via Sourcify exact_match after Blockscout 429s).
 - **Next sessions:** see MANUAL-TASKS "After the mainnet deploy".
 
 ## Phase 7 open items closed (2026-11-26, interactive session) — DONE (ADR-025; not committed)
