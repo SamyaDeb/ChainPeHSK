@@ -9,7 +9,8 @@
   the Mac reaches it with an extra `ssh -L 8816:127.0.0.1:8816`.
 - Preflight (mainnet lean, Dec 1 23:51 IST): sepoliaE2e GO (MPC payer 20 Eth Sepolia USDC; writer + relayer gas), HSK roles GO.
 - `evidence:batch --only first-sepolia`: mandate m-sepolia `0x74b6c0bb5a…` registered on 177; the payment was still in the
-  ERC-8004 discovery scan when Stage 1 moved to the "ChainPe HSK Phase B prep" session (that session owns the unit and the rest).
+  ERC-8004 discovery scan when Stage 1 moved to the "ChainPe HSK Phase B prep" session (that session owns the rest).
+  **first-sepolia DONE** (HSP live · translate-en-kr-sepolia #1 · chain 11155111 · receipt `0xe6801ba4f5…`): HSP live counted 2/9.
 - LiveGuard: the enforcing counter is the VPS one (`/var/lib/chainpe/hsp-guard/hsp-live-payments.json`, 1/10 after first-hsp).
   The Mac file (3 testnet payments of Nov 25) moved aside on the owner's yes → `.data/hsp-live-payments.testnet-2026-11-25.json`.
 - Notes: A2's first hire is a live HSP payment (one slot); hsp-cancel skips itself under live HSP (pending).
