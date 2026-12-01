@@ -15,19 +15,25 @@ Mitigation: the writer's balance is read before and after every unit (below).
 ## Units
 | Unit | Status | Txs | Notes |
 |---|---|---|---|
-| refusals | pending | — | needs share A + TLS client cert (VPS only) and stops/starts a local Guardian; not adapted (owner: pending) |
+| refusals | pending | — | needs share A + TLS client cert (VPS only) and stops/starts a local Guardian; not adapted (owner: pending). Stays pending: not runnable from the Mac |
 | a1 | **done** 4/4 | [`0x901faf…33ef`](https://hsk.blockscout.com/tx/0x901fafb2ab1d9451e999ddd386709224c45deebf50ee9f88dcacbfdeddac33ef) mandate register | Guardian REFUSED `PAYEE_NOT_ALLOWED` (checkout `0x1e0b87b5…b17c`, nothing reserved/signed); raw `payTo` → HTTP 422. Earlier tries: slow discovery killed, then a Wi-Fi switch (0 txs each) |
+| setup:sandboxMandate | **done** | [`0x2f106f…9b13`](https://hsk.blockscout.com/tx/0x2f106fc07f697273c7acaa78582568e6b89de37b7a0d4bf50f57c4f4ebc29b13) register | /try sandbox mandate `0xcc21bd…5d25`: budget 1.00 test-USDC, ≤ 0.52 per payment, payees #0/#1/#3, valid until 2026-12-15. Principal 334 055 gas = 0.167028 HSK. Journalled by hand (ADR-032); on the VPS in `sandbox.env`; sandbox still PAUSED |
 | a2 | pending (Stage 1) | — | makes a real live-HSP 0.20 USDC payment first → after the LiveGuard reset |
 | a3 | pending | — | 20:34 refused itself (preflight `hspE2e` NO-GO: principal 2.036 < the 2.18 whole-batch floor), 0 txs → ADR-032 |
 | a4 | pending (Stage 1) | — | needs an anchored mainnet receipt |
-| a5 | pending | — | |
-| rogue | pending | — | |
+| a5 | **done** 2/2 | [`0x76f920…f6c9`](https://hsk.blockscout.com/tx/0x76f92099e4a2c23baf6ccac045d7118818cd39e1032254be60997a98e059f6c9) fake review | A fake 100/100 review for agent #0 citing a receipt that does not exist: raw 0 → 1, payment-backed 0 → 0. Agent gas 219 738 (≈ 0.110 HSK). The first try (14:08) was killed during log discovery, 0 txs |
+| rogue | **done** 2/2 | [`0x1a45f3…1d26`](https://sepolia.basescan.org/tx/0x1a45f3d8e034fa74a21fb10485ba14dd4264333a6b6650ec1e6c22ce9e1d1d26) (Base Sepolia) | Single-key local payer → seller #3, 0.01 test-USDC, no reservation, no co-signer → **VIOLATION 5 ms** after the receipt (2 s poll, public RPCs). No HSK |
 
 ## Balances
 | When (UTC) | deployer | writer | principal | agent | MPC payer USDC@84532 | local payer USDC@84532 | payment writer ETH@84532 |
 |---|---|---|---|---|---|---|---|
 | 2026-11-30 19:57 (start) | 0.738372 | 12.269489 | 2.18 | 0.77 | 11.79874 | 0.96 | 0.002397 |
 | 20:33 after a1 (principal −0.143960) | 0.738372 | 12.269489 | 2.036040 | 0.77 | 11.79874 | 0.96 | 0.002397 |
+
+| 2026-12-01 16:10 after a5 + rogue + sandbox mandate | 0.738372 | 12.269489 | 1.724945 | 0.660050 | 11.79874 | 0.95 | 0.002397 |
+
+Stage 0 spend (2026-12-01): principal −0.167028 HSK (sandbox mandate) · agent −0.109950 HSK (a5) · local payer −0.01
+test-USDC (rogue). Eth Sepolia: the owner funded the payment writer `0x5E24…ff54` (2.5 ETH) for the Sepolia units.
 
 ## Guard change (owner OK, 2026-12-01): ADR-032
 The mainnet HSK floors were the whole batch budget, so a3 refused after a1. Now each floor is lowered by the PLANNED cost
