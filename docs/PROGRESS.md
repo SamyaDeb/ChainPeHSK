@@ -114,12 +114,12 @@ loopback in the testnet snapshot).
 - **Owner-side done:** local tag `contracts-frozen-2026-11-30` (not pushed). README status, landing roadmap, BUIDL text
   (context, merchant, honest scope, built-vs-reused, repo link) updated.
 - **HSP egress via the VPS (ADR-026):** `HSP_EGRESS_PROXY` + `npm run hsp:tunnel` (ssh -D). Gate OPEN through it
-  (`189.72.154.215`), closed without it (`223.185.29.124`). HSP not contacted.
-- **New owner items (MANUAL-TASKS):** home IP changed (223.185.29.124 ≠ allowlisted 223.185.33.100); a keyed 177 RPC is
+  (`189.72.154.215`), closed without it (`<later home IP, redacted>`). HSP not contacted.
+- **New owner items (MANUAL-TASKS):** home IP changed (<later home IP, redacted> ≠ allowlisted <home IP, redacted>); a keyed 177 RPC is
   now required; the repo is PRIVATE; the spike-key delete (blocked for Claude).
 
 ## HSP live on testnet (2026-11-25, interactive session) — DONE (branch hsp-live-testnet)
-- **Allowlist:** HSP confirmed. `/health` once per host: Mac `223.185.33.100` v4 200; VPS `189.72.154.215` v4 200; VPS v6
+- **Allowlist:** HSP confirmed. `/health` once per host: Mac `<home IP, redacted>` v4 200; VPS `189.72.154.215` v4 200; VPS v6
   `2a02:4780:63:daeb::1` **403**. The gate line has the IPv4 addresses only; `.env` has `HSP_IP_FAMILY=4`;
   `HSP_MODE=mock` is commented out; `HSP_MCP_URL` is explicit. The preflight gate is OPEN.
 - **Live runs (from the Mac):**

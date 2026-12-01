@@ -113,10 +113,11 @@ Branch `gaps-g1-g12` (not pushed, not merged). What closed and why the rest is g
   `bash scripts/vps-testnet-rehearsal.sh` (plan) → `--run`: inventory first (the VPS hosts other projects; nothing of theirs
   is touched), deploy the testnet stack, publish `/proof` + landing, health checks; evidence to
   docs/evidence/vps-testnet-rehearsal.md. Unblocks: D1-1 and every public link.
-- [ ] **(Dec 1, 21:00, before making the repo public) Scrub your home IP.** `223.185.33.100` (and `223.185.29.124`) appear
-  in tracked files (this file's ALLOWLIST line and history notes, PROGRESS, ADR-024/026). The VPS IP is fine (a public
-  server). Decide: keep (it is on HSP's allowlist record anyway) or replace with `<home IP>` in the docs — the ALLOWLIST
-  gate line itself must stay exact while live HSP runs from the Mac. Git history keeps old copies either way.
+- [~] **(Dec 1, 21:00, before making the repo public) Scrub your home IP.** Owner decided 2026-12-01: replace. Done on
+  `phase-b-prep`: every doc now reads `<home IP, redacted>` / `<later home IP, redacted>`, EXCEPT the `ALLOWLIST: CONFIRMED`
+  line below and `scripts/test/preflight.test.ts` (3 lines), which the preflight gate + its test parse; change those two
+  together after Step 1 lands. Git history (11 commits) still holds the IP; rewriting it is a separate owner decision.
+  Secret scan of the same branch (gitleaks + every `.env` value searched in all history): no secret in tree or history.
 - [ ] **(Dec 1, any time before publishing) Re-run `npm run clean-browser`** once `testnet.hsk.xyz` stops answering
   Cloudflare 1015 to this IP (Nov 30: rate-limited after two full regress runs). Nov 30: landing + `/try` axe passed; the
   `/proof` rows and the statement download need the public RPC.
@@ -229,7 +230,7 @@ docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/ru
 - [x] **(by Nov 30) `MAINNET_OWNER: 0x…`** (done 2026-11-30: `0x34557D84775E5bb74ce92450eBe8ac6E104506c6`, owns both proxies) on its own line: a cold wallet you control. Contract ownership goes there.
 - [x] **(Dec 1, morning) `MAINNET_DEPLOY: APPROVED`** (done 2026-11-30: unlock `fe87b65`, contracts deployed, docs/evidence/mainnet-deploy.md) on its own line, after the unlock commit (mainnet-day.md 08:00: the
   three commands, run by you on `phase7-mainnet`).
-- [x] **(2026-11-26) Your home IP changed** (`223.185.29.124`, allowlist has `223.185.33.100`). **Fixed via the VPS
+- [x] **(2026-11-26) Your home IP changed** (`<later home IP, redacted>`, allowlist has `<home IP, redacted>`). **Fixed via the VPS
   (ADR-026):** live HSP now leaves from `189.72.154.215` through an SSH tunnel; `.env` has
   `HSP_EGRESS_PROXY=socks5://127.0.0.1:1080` (+ `HSP_IP_FAMILY=4`). **Before any live HSP run: `npm run hsp:tunnel`** in
   its own terminal (check: `scripts/hsp-tunnel.sh --check` → `189.72.154.215`). Tunnel down = gate closed = HSP mock.
@@ -343,7 +344,7 @@ ALLOWLIST: CONFIRMED 189.72.154.215, 223.185.33.100; merchant_name=ChainPe
 ## Notes / results (fill in)
 - See History → "Notes / results" for the values recorded so far (HSP `/health` codes, testnet MPC payer address).
 - Self-test outside seller on testnet: agentId 3, wallet `0xe3FA3eCF2F06E0ddfb847cC6f5bEeA8635F0158B` (labelled self-test).
-- **HSP `/health`, 2026-11-25 (one check from each host, no retries):** Mac `223.185.33.100` gave IPv4 200 (the Mac has no
+- **HSP `/health`, 2026-11-25 (one check from each host, no retries):** Mac `<home IP, redacted>` gave IPv4 200 (the Mac has no
   separate IPv6 egress). VPS `189.72.154.215` gave IPv4 200. VPS IPv6 `2a02:4780:63:daeb::1` gave **403**. Fix:
   `HSP_IP_FAMILY=4` in `.env`, and `testnet:up` carries it into the generated guardian/seller env files that are copied to
   the VPS. Optionally ask HSP to add the IPv6 address as well. A 200 only proves the Cloudflare edge lets the IP through;
@@ -408,7 +409,7 @@ off and add notes inline; the next session reads this file.
 - [ ] **The moment HSP confirms the allowlist: add the gate line, then follow `docs/runbooks/go-live-merge.md`.** Zero code
   changes: `npm run preflight` (gate OPEN) → `npm run go-live` → `npm run testnet:up` → `npm run e2e:phase4 -- --network testnet --hsp live`.
   The gate now checks BOTH IPv4 and IPv6 egress (ADR-010 B18): list every address HashKey confirms, e.g.
-  `ALLOWLIST: CONFIRMED 189.72.154.215, 2a02:4780:63:daeb::1, 223.185.33.100; merchant_name=ChainPe` — or, if only one family is
+  `ALLOWLIST: CONFIRMED 189.72.154.215, 2a02:4780:63:daeb::1, <home IP, redacted>; merchant_name=ChainPe` — or, if only one family is
   allowlisted, put `HSP_IP_FAMILY=4` in `.env`. Absolute cut-off Dec 1 morning.
 - [x] **VPS HSP check** (done 2026-11-25: IPv4 200, IPv6 403; see the Notes at the top): run the 3 `curl` lines of `ops/vps/README.md` §2 once ON THE VPS and paste the codes into "Notes"
   below (the Mac already got 403; the VPS result is still unknown).
@@ -435,7 +436,7 @@ off and add notes inline; the next session reads this file.
   - Why: the only remaining Phase 3 item that needs HSP (first live payment, golden-hash test T14, M1–M24 re-check).
     Absolute cut-off Dec 1 morning.
   - Do: write this exact line anywhere in this file (with the IPs HashKey confirmed and the exact registered name):
-    `ALLOWLIST: CONFIRMED 189.72.154.215, 223.185.33.100; merchant_name=ChainPe` — then, from a machine whose egress IP is
+    `ALLOWLIST: CONFIRMED 189.72.154.215, <home IP, redacted>; merchant_name=ChainPe` — then, from a machine whose egress IP is
     on that line: `npm run preflight` (gate must say OPEN) → `npm run go-live`.
   - It refuses unless the gate is open, makes **one** live purchase (≤ 1 req/s, ≤ 10 live payments/session, stops on the
     first 403/challenge), writes fixtures to `docs/reference/hsp-mcp-live-fixtures/live-<date>/`, runs the golden-hash check
@@ -495,7 +496,7 @@ off and add notes inline; the next session reads this file.
 
 - [ ] **HSP QA allowlist — chase on every channel, daily until confirmed.**
   - Why: PRD A1; live HSP is needed from Nov 27 (absolute cut-off Dec 1 morning). Unblocks Phase 3 golden-hash test and all live payments.
-  - Send IPs `189.72.154.215`, `2a02:4780:63:daeb::1` (VPS) and `223.185.33.100` (home, dynamic); team label + ask them to
+  - Send IPs `189.72.154.215`, `2a02:4780:63:daeb::1` (VPS) and `<home IP, redacted>` (home, dynamic); team label + ask them to
     confirm the exact registered `merchant_name` (we use `ChainPe`, PRD A4).
   - Channels: India-edition allowlist form https://docs.google.com/forms/d/e/1FAIpQLScPgTst1_F8mBFrIo1M3tuXkkVODpVyrfc3i-KsXovHFt7Vcg/viewform
     (note "Seoul hackathon") · Telegram @w3frances · dingyunpeng@hashkey.com · Seoul group https://t.me/+o8jNDBE_cf44NWFl.
@@ -619,7 +620,7 @@ Generate fresh keys with Foundry `cast wallet new`, or `node -e "console.log('0x
 
 ## Notes / results (fill in)
 
-- HSP `/health` codes, checked 2026-11-24: VPS 189.72.154.215 / 2a02:4780:63:daeb::1 → ipv4 403, ipv6 403 (Cloudflare HTML) · Mac 223.185.33.100 → 403. **Not allowlisted yet.** Do not re-probe; wait for HashKey to confirm. (This Mac's key `samya@local` was added to the VPS root via the Hostinger API on 2026-11-24.)
+- HSP `/health` codes, checked 2026-11-24: VPS 189.72.154.215 / 2a02:4780:63:daeb::1 → ipv4 403, ipv6 403 (Cloudflare HTML) · Mac <home IP, redacted> → 403. **Not allowlisted yet.** Do not re-probe; wait for HashKey to confirm. (This Mac's key `samya@local` was added to the VPS root via the Hostinger API on 2026-11-24.)
 - VPS inventory summary: …
 - HSP-confirmed `merchant_name`: …
 - MPC payer address (production ceremony): …

@@ -3,8 +3,8 @@
 - **Status:** accepted (2026-11-26)
 - **Scope:** network path of live HSP calls only. No contract, payment-policy, LiveGuard or allowlist change. Nothing is
   installed or changed on the VPS (it is an `ssh -D` session; the VPS also hosts other projects and stays untouched).
-- **Context:** the HSP QA server is IP-allowlisted (`ALLOWLIST: CONFIRMED 189.72.154.215, 223.185.33.100`). The home IP is
-  dynamic and changed to `223.185.29.124` on 2026-11-26, so the gate closed on this Mac. A full VPS deploy of the stack
+- **Context:** the HSP QA server is IP-allowlisted (`ALLOWLIST: CONFIRMED 189.72.154.215, <home IP, redacted>`). The home IP is
+  dynamic and changed to `<later home IP, redacted>` on 2026-11-26, so the gate closed on this Mac. A full VPS deploy of the stack
   (ADR-023 topology (b)) still needs the co-signer host and `VPS_DEPLOY: APPROVED`.
 
 ## Decision
@@ -22,7 +22,7 @@ a SOCKS5 proxy: `npm run hsp:tunnel` (= `ssh -N -D 127.0.0.1:1080 root@189.72.15
   that differs from `.env` closes the gate, like `HSP_IP_FAMILY`.
 
 ## Proof (2026-11-26)
-- Gate without the proxy: closed, `IPv4 egress 223.185.29.124 is not on the allowlist line`.
+- Gate without the proxy: closed, `IPv4 egress <later home IP, redacted> is not on the allowlist line`.
 - Gate with the tunnel: **open**, `IPv4 egress 189.72.154.215 on the line … via egress proxy 127.0.0.1:1080`.
 - HSP itself was not contacted. Tests: `packages/hsp/test/family-fetch.test.ts` (parse, SOCKS routing atyp 1/3, proxy down → error).
 
