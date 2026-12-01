@@ -83,7 +83,7 @@ export async function startSandbox(o: SandboxOptions): Promise<{ url: string; se
     }
     if (req.method === "GET" && u.pathname === "/health") return sendJson(res, 200, { status: "ok" });
     if (req.method === "GET" && u.pathname === "/v1/sandbox/tasks") {
-      const tasks = await Promise.all(TASKS.map(async (t) => ({ id: t.id, title: t.title, description: t.description, inputLabel: t.inputLabel, defaultInput: t.defaultInput, priceUsd: await o.runner.priceOf(t).catch(() => null) })));
+      const tasks = await Promise.all(TASKS.map(async (t) => ({ id: t.id, title: t.title, description: t.description, inputLabel: t.inputLabel, defaultInput: t.defaultInput, priceUsd: await Promise.race([o.runner.priceOf(t), new Promise<null>((res) => setTimeout(() => res(null), 8000).unref())]).catch(() => null) })));
       return sendJson(res, 200, { tasks, label: o.hspLabel, signer: o.signerLabel });
     }
     if (req.method === "GET" && u.pathname === "/v1/sandbox/status") {

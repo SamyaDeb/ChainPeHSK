@@ -42,3 +42,12 @@ would fail at start (same as `guardian.env`).
 4. Ledger units: **`/opt/chainpe/node_modules/.bin/tsx` does not exist** (the VPS install is `--omit=dev`), so
    `chainpe-ledger-cron` / `-alarm` will fail as written. Either install tsx in `/opt/chainpe`, or run the cron from the
    Mac and rsync the snapshots. The static `/proof` works without them (public RPCs).
+
+## 2026-12-01 — task list / seller lookup fix
+`GET /v1/sandbox/tasks` hung on mainnet: pricing a task ran the buyer SDK's full `discover()` (a `Registered` log scan
+plus three reputation log scans per agent, through a 100-block getLogs RPC). The sandbox now reads only its three
+configured agent ids (`discoverIds`: tokenURI + getAgentWallet, no reputation, which the sandbox never used), warms
+that at start, refreshes in the background, and the task list answers within 8 s at worst. `hire()` still re-checks
+the seller-signed checkout against getAgentWallet on chain. Deployed: `packages/buyer/dist` + `packages/sandbox/dist`
+only (backup `/root/sandbox-buyer-dist.bak-2026-12-01.tgz`), `systemctl restart chainpe-sandbox` only; Guardian and
+sellers untouched. After: `/v1/sandbox/tasks` 200 in 0.18–0.28 s, prices 0.20 / 0.50 / 0.30, still paused.
