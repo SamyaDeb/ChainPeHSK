@@ -7,14 +7,14 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { getAddress, type Hex } from "viem";
 import type { AttackEvidence } from "@chainpe/ledger";
-import { rehearsal } from "../../scripts/lib/profile.js";
+import { mainnet, rehearsal } from "../../scripts/lib/profile.js";
 import { paths } from "../../scripts/lib/stack.js";
 import type { Ctx } from "../lib/testnet.js";
 
 export { check, main, setup, short, step, summary, evidence, registerMandate, writeEvidenceMarkdown } from "../lib/testnet.js";
 
 export function recordAttack(c: Ctx, ev: Omit<AttackEvidence, "at" | "network" | "mock">): AttackEvidence {
-  const rec: AttackEvidence = { ...ev, at: new Date().toISOString(), network: rehearsal() ? "rehearsal" : "testnet", mock: c.stack.hspMode !== "live" };
+  const rec: AttackEvidence = { ...ev, at: new Date().toISOString(), network: rehearsal() ? "rehearsal" : mainnet() ? "mainnet" : "testnet", mock: c.stack.hspMode !== "live" };
   mkdirSync(paths().shared, { recursive: true });
   appendFileSync(join(paths().shared, "attacks.jsonl"), JSON.stringify(rec) + "\n");
   return rec;

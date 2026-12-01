@@ -12,15 +12,15 @@ Setup: [recording-checklist.md](./recording-checklist.md).
 |---|---|---|---|---|
 | 0 | 0:00–0:12 | Hook | Black title card, the four questions one by one | **ready now** |
 | 1 | 0:12–0:30 | Blockscout contracts (mainnet) | hsk.blockscout.com: MandateRegistry `0x8412…849f` (verified ✓ tab) → ReceiptRegistry `0xeF57…15D0` → IdentityRegistry `0xC489…2783` "Read as proxy" → owner = the cold wallet | **ready now** |
-| 2 | 0:30–0:45 | `/try` hire | https://proof.chainpe.tech/#/try: pick "Translate to Korean", input "Thank you.", captcha, **Hire** | **needs Phase B evidence** (mainnet build deployed, sandbox mandate registered, sandbox unpaused) |
+| 2 | 0:30–0:45 | `/try` hire | https://chainpe.tech/app/#/try: pick "Translate to Korean", input "Thank you.", captcha, **Hire** | **needs Phase B evidence** (mainnet build deployed, sandbox mandate registered, sandbox unpaused) |
 | 3 | 0:45–1:00 | Timeline | The SSE timeline filling: reserve (HSK mainnet link) → co-sign (mpc) → HSP payment (Base Sepolia link) → settle → delivery → anchor (HSK mainnet link) | **needs Phase B evidence** |
 | 4 | 1:00–1:12 | Accountability Card | The Card: mandate, seller agent #1, delivery hash, liability line, "verified" | **needs Phase B evidence** |
-| 5 | 1:12–1:32 | `/proof` verify 5/5 | https://proof.chainpe.tech/#/proof: counters → the row just made → **Verify** → 5/5 green → **Download statement** | **needs Phase B evidence** (receipt TODO(after Phase B)) |
+| 5 | 1:12–1:32 | `/proof` verify 5/5 | https://chainpe.tech/app/#/proof: counters → the row just made → **Verify** → 5/5 green → **Download statement** | **needs Phase B evidence** (receipt TODO(after Phase B)) |
 | 6 | 1:32–2:02 | Attacks + rogue | `#/attacks`: A1 (mainnet: its mandate tx [`0x901faf…33ef`](https://hsk.blockscout.com/tx/0x901fafb2ab1d9451e999ddd386709224c45deebf50ee9f88dcacbfdeddac33ef), then the Guardian refused `PAYEE_NOT_ALLOWED`; nothing reserved or signed) + the other attacks TODO(after Phase B); the co-signer refusal feed ("no signature exists"); the rogue row turning red | A1 **ready now** (on Blockscout); the page **needs Phase B evidence** |
 | 7 | 2:02–2:24 | Claude Desktop MCP hire | Claude Desktop: the prompt → price shown → "yes" → Korean text + Card link → click → the same Card on `/proof` | **needs Phase B evidence** (a mainnet mandate for the MCP agent; receipt TODO(after Phase B)) |
-| 8 | 2:24–2:40 | Testnet tab: the direct rail | https://proof.chainpe.tech/testnet/#/proof: the "Direct HSK payments" counter → a "direct HSK rail (not HSP)" row → Verify 5/5. The chain names read "HSK testnet" | **ready now** locally (`npm run web:dev`); the hosted tab **needs Phase B** (testnet build under `/testnet/`) |
+| 8 | 2:24–2:40 | Testnet tab: the direct rail | https://chainpe.tech/testnet/#/proof: the "Direct HSK payments" counter → a "direct HSK rail (not HSP)" row → Verify 5/5. The chain names read "HSK testnet" | **ready now** locally (`npm run web:dev`); the hosted tab **needs Phase B** (testnet build under `/testnet/`) |
 | 9 | 2:40–2:52 | Honest scope | Text card: the scope line (3 lines) | **ready now** |
-| 10 | 2:52–3:00 | Close | Logo + "HSP moves the money. ChainPe proves it." + `proof.chainpe.tech/#/try` | **ready now** |
+| 10 | 2:52–3:00 | Close | Logo + "HSP moves the money. ChainPe proves it." + `chainpe.tech/try` | **ready now** |
 
 ## Voice-over
 | # | Voice-over |

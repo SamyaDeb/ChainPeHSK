@@ -94,7 +94,10 @@ Paste the inventory summary, the three health codes, and `ufw status` into `docs
 > | `guardian.chainpe.tech` | `chainpe-guardian` | **closed**: 404 for every path (the Guardian stays loopback-only; open = the commented proxy line) | 404 |
 > | `landing.chainpe.tech` | `chainpe-landing` | `/var/lib/chainpe/landing` (Next.js export) | 404 (empty dir) |
 >
-> `chainpe.tech` itself is the owner's main website on another host and is not touched. Certificates: `certbot --nginx
+> **2026-12-01, ADR-034:** everything moves to ONE origin, `https://chainpe.tech` (`ops/vps/nginx/chainpe-root.conf`):
+> landing at `/`, explorer at `/app/`, testnet explorer at `/testnet/`, sandbox API at `/v1/sandbox/`, Guardian public
+> routes at `/api/v1/public/`, short links `/proof` `/try` `/attacks`. (`chainpe.tech` was a Hostinger parked page.)
+> The rows below are the earlier per-host layout. Certificates: `certbot --nginx
 > --non-interactive -d <host> --cert-name <host> --redirect` (the box's existing ACME account; it has no contact e-mail),
 > expiry 2027-02-28, renewed by the host's `certbot.timer`. `/var/lib/chainpe` is 0711 (as `ops/deploy-testnet.sh` sets
 > it) so nginx reaches `web/` + `landing/` (0755); `sellers/` stays 0700. Deploy rule: copy the site, `ln -s` into

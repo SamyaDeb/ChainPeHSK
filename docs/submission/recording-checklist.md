@@ -4,10 +4,10 @@ Script and shot list: [video-script-3min.md](./video-script-3min.md). Record **a
 locally) can be recorded now.
 
 ## Before Phase B is done — do NOT record shots 2–7 until all of these hold
-- [ ] `https://proof.chainpe.tech/#/proof` serves the **mainnet** build (counters show HSK mainnet, not testnet).
-- [ ] `https://proof.chainpe.tech/testnet/#/proof` serves the **testnet** build (for shot 8).
+- [ ] `https://chainpe.tech/app/#/proof` serves the **mainnet** build (counters show HSK mainnet, not testnet).
+- [ ] `https://chainpe.tech/testnet/#/proof` serves the **testnet** build (for shot 8).
 - [ ] Sandbox mandate registered, `SANDBOX_MANDATE_ID` set on the VPS, `/var/lib/chainpe/sandbox/PAUSED` removed:
-      `curl -s https://try.chainpe.tech/v1/sandbox/status` → `"paused":false` and a non-zero `remaining` budget.
+      `curl -s https://chainpe.tech/v1/sandbox/status` → `"paused":false` and a non-zero `remaining` budget.
 - [ ] The co-signer VM on the Mac is running (topology (b): no Mac VM, no payment).
 - [ ] Claude Desktop configured with a **mainnet** mandate (docs/runbooks/claude-desktop.md), one dry run done.
 
@@ -23,11 +23,11 @@ locally) can be recorded now.
 2. hsk.blockscout.com — MandateRegistry `0x84120F91F829A8328ace664D0dB0a4093e21849f`
 3. hsk.blockscout.com — ReceiptRegistry `0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0`
 4. hsk.blockscout.com — IdentityRegistry `0xC4893c235699E8Eb071972fC21DEba81131c2783` (Read as proxy → owner)
-5. https://proof.chainpe.tech/#/try
-6. https://proof.chainpe.tech/#/proof
-7. https://proof.chainpe.tech/#/attacks
+5. https://chainpe.tech/app/#/try
+6. https://chainpe.tech/app/#/proof
+7. https://chainpe.tech/app/#/attacks
 8. Claude Desktop (separate window), chat empty, the ChainPe MCP server connected
-9. https://proof.chainpe.tech/testnet/#/proof
+9. https://chainpe.tech/testnet/#/proof
 10. Scope + close cards.
 
 ## Receipts / numbers to fill in after Phase B (from the mainnet `/proof` and docs/evidence/mainnet-evidence.md)
