@@ -12,7 +12,7 @@ Scope line (use verbatim wherever scope is described): **Live on HSK mainnet: co
 | `deck-outline.md` | superseded by `deck-6-slides.md` | — |
 | `teaser-storyboard.md` | the optional 60-second teaser | the clips |
 
-Hosts: `/proof` + `/try` UI at `https://proof.chainpe.tech` (`#/proof`, `#/try`), sandbox API `https://try.chainpe.tech`,
-testnet build `https://proof.chainpe.tech/testnet/`, landing `https://landing.chainpe.tech`, sellers
-`https://sellers.chainpe.tech`. Never paste a testnet or mock number as mainnet; every `TODO(after Phase B)` is filled
+Hosts (ADR-034, one origin): landing `https://chainpe.tech/`, explorer `https://chainpe.tech/app/` (`#/proof`, `#/try`,
+`#/attacks`; short links `chainpe.tech/proof`, `/try`, `/attacks`), testnet explorer `https://chainpe.tech/testnet/`, sandbox
+API `https://chainpe.tech/v1/sandbox/`, sellers `https://sellers.chainpe.tech`. Never paste a testnet or mock number as mainnet; every `TODO(after Phase B)` is filled
 from `docs/evidence/` or the mainnet `/proof`.

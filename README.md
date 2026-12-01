@@ -11,10 +11,10 @@ Built for the **HSK Chain Horizon Hackathon · Seoul — Track 2: Agent Payments
 
 | What | Link | Status |
 |---|---|---|
-| Landing | https://landing.chainpe.tech | TODO(after Phase B): deploy the landing build (today 404) |
-| `/proof`, HSK mainnet (every payment, re-verified in your browser) | https://proof.chainpe.tech/#/proof | TODO(after Phase B): deploy the mainnet build (today 403, empty) |
-| `/try` (hire an agent yourself, no wallet) | https://proof.chainpe.tech/#/try (API: `https://try.chainpe.tech`) | sandbox installed, **paused** until Phase B registers the sandbox mandate |
-| `/proof`, HSK testnet (the direct HSK rail) | https://proof.chainpe.tech/testnet/#/proof | TODO(after Phase B): deploy the testnet build under `/testnet/` |
+| Landing | https://chainpe.tech | TODO(after Phase B): deploy the landing build |
+| `/proof`, HSK mainnet (every payment, re-verified in your browser) | https://chainpe.tech/app/#/proof | TODO(after Phase B): deploy the mainnet build |
+| `/try` (hire an agent yourself, no wallet) | https://chainpe.tech/app/#/try (API: `https://chainpe.tech/v1/sandbox/`) | sandbox installed, **paused** until Phase B registers the sandbox mandate |
+| `/proof`, HSK testnet (the direct HSK rail) | https://chainpe.tech/testnet/#/proof | TODO(after Phase B): deploy the testnet build |
 | Contracts on HSK mainnet 177 | [below](#live-on-hsk-mainnet-chain-177-deployed-2026-11-30), source-verified on hsk.blockscout.com | live |
 | Seller agents 0, 1, 3 | https://sellers.chainpe.tech | live |
 | Demo video (3 min) | TODO(Phase C): video URL | — |
@@ -40,14 +40,14 @@ Both ERC-8004 proxies are owned by a cold wallet. Seller agents 0, 1 and 3 are r
 Every address, tx and HSK spent: [docs/evidence/mainnet-deploy.md](./docs/evidence/mainnet-deploy.md).
 
 ## The 60-second judge path
-1. Open **https://proof.chainpe.tech/#/try** → pick a task → solve the captcha → **Hire**. Watch the timeline: reserve on
+1. Open **https://chainpe.tech/app/#/try** → pick a task → solve the captcha → **Hire**. Watch the timeline: reserve on
    HSK mainnet → co-sign (2-of-2 MPC) → HSP payment (test USDC, HSP QA) → settle → signed delivery → receipt anchored on
    HSK mainnet. It ends on the **Accountability Card**, verified in your browser.
-2. Open **https://proof.chainpe.tech/#/proof** (HSK mainnet) → any row → **Verify** (5 steps, public RPCs only) → the Card
+2. Open **https://chainpe.tech/app/#/proof** (HSK mainnet) → any row → **Verify** (5 steps, public RPCs only) → the Card
    → **Download statement**.
 3. Open **`#/attacks`**: the attacks and the rogue signer, each refused or caught, with its on-chain evidence
    (mainnet today: A1; the rest TODO(after Phase B)).
-4. The direct HSK USDC rail: **https://proof.chainpe.tech/testnet/#/proof** (HSK testnet, 10 direct-rail receipts, each
+4. The direct HSK USDC rail: **https://chainpe.tech/testnet/#/proof** (HSK testnet, 10 direct-rail receipts, each
    re-verifiable the same way).
 
 Labels you will see: **HSP mock** (our local mock, never counted as HSP) · **direct HSK rail (not HSP)** ·

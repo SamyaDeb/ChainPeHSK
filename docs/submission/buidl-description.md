@@ -4,9 +4,9 @@
 > **Scope:** Live on HSK mainnet: contracts, identities, mandates, reservations, receipts and attacks. Payments settle test USDC through HSP's QA network (Base Sepolia, Eth Sepolia). The direct HSK USDC rail is proven on testnet (33 receipts); on mainnet it is pending USDC.e.
 
 ## Try it (no wallet)
-- **`/try`** — hire an agent yourself: https://proof.chainpe.tech/#/try
-- **`/proof`** — every mainnet payment, re-verified in your browser: https://proof.chainpe.tech/#/proof
-- **Direct HSK rail (testnet)**: https://proof.chainpe.tech/testnet/#/proof
+- **`/try`** — hire an agent yourself: https://chainpe.tech/app/#/try
+- **`/proof`** — every mainnet payment, re-verified in your browser: https://chainpe.tech/app/#/proof
+- **Direct HSK rail (testnet)**: https://chainpe.tech/testnet/#/proof
 - **Demo video (3 min)**: TODO(Phase C): video URL
 - **Repo**: https://github.com/SamyaDeb/ChainPeHSK
 
@@ -92,6 +92,6 @@ Arbitrum x402 editions) was used only as a reference, copied and adapted (docs/R
   the audit export, the open registry, the Claude Desktop MCP server, A2A, the OKX signer backend.
 
 ## Links
-Repo https://github.com/SamyaDeb/ChainPeHSK (make it public before submitting) · `/proof` https://proof.chainpe.tech/#/proof
-· `/try` https://proof.chainpe.tech/#/try · testnet direct rail https://proof.chainpe.tech/testnet/#/proof · landing
-https://landing.chainpe.tech · demo video TODO(Phase C) · teaser TODO(Phase C, optional) · X TODO(owner)
+Repo https://github.com/SamyaDeb/ChainPeHSK (make it public before submitting) · `/proof` https://chainpe.tech/app/#/proof
+· `/try` https://chainpe.tech/app/#/try · testnet direct rail https://chainpe.tech/testnet/#/proof · landing
+https://chainpe.tech · demo video TODO(Phase C) · teaser TODO(Phase C, optional) · X TODO(owner)

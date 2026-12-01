@@ -40,7 +40,7 @@ this prevention, not just monitoring." Diagram: the README's mermaid chart, redr
 - Four contracts live and source-verified on HSK mainnet; the upgradeable ones owned by a cold wallet.
 - Seller agents registered on mainnet with on-chain identities, served at sellers.chainpe.tech.
 - Every payment: mandate, reservation and receipt on mainnet. TODO(after Phase B): N receipts anchored.
-- Judges can hire an agent themselves at **proof.chainpe.tech/#/try** — no wallet, a budget enforced on chain.
+- Judges can hire an agent themselves at **chainpe.tech/try** — no wallet, a budget enforced on chain.
 
 *Speaker: "This isn't a testnet demo. The identities, mandates, reservations and receipts are on mainnet; the links are
 on the last slide and in the README." Screenshot: Blockscout contract page + the /try timeline.*
@@ -81,6 +81,6 @@ network is a QA environment today; everything that makes the payment accountable
 **Ask:** payment-network settlement on HashKey Chain mainnet, a production merchant account, and an introduction to a
 Korean payment partner for an agent-payments pilot.
 
-Links: proof.chainpe.tech · github.com/SamyaDeb/ChainPeHSK · video TODO(Phase C)
+Links: chainpe.tech · github.com/SamyaDeb/ChainPeHSK · video TODO(Phase C)
 
 *Speaker: close on the ask; leave the links slide up for Q&A.*
