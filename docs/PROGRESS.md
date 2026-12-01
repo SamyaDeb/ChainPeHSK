@@ -2,6 +2,18 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Phase B Stage 1 (2026-12-01 → 02) — Eth Sepolia seller on the VPS; first-sepolia started; Mac LiveGuard file moved aside
+- first-sepolia needs an Eth Sepolia seller in the stack; the VPS ran none. Added `chainpe-seller@translate-en-kr-sepolia`
+  (enabled; agentId 1, HSP on 11155111, 127.0.0.1:8816; config /var/lib/chainpe/sellers/translate-en-kr-sepolia/, env copied
+  from translate-en-kr.env). `.data/mainnet/stack.json` + `sepoliaSellers` / `sepoliaUsdc` (backup `stack.json.bak-pre-sepolia`);
+  the Mac reaches it with an extra `ssh -L 8816:127.0.0.1:8816`.
+- Preflight (mainnet lean, Dec 1 23:51 IST): sepoliaE2e GO (MPC payer 20 Eth Sepolia USDC; writer + relayer gas), HSK roles GO.
+- `evidence:batch --only first-sepolia`: mandate m-sepolia `0x74b6c0bb5a…` registered on 177; the payment was still in the
+  ERC-8004 discovery scan when Stage 1 moved to the "ChainPe HSK Phase B prep" session (that session owns the unit and the rest).
+- LiveGuard: the enforcing counter is the VPS one (`/var/lib/chainpe/hsp-guard/hsp-live-payments.json`, 1/10 after first-hsp).
+  The Mac file (3 testnet payments of Nov 25) moved aside on the owner's yes → `.data/hsp-live-payments.testnet-2026-11-25.json`.
+- Notes: A2's first hire is a live HSP payment (one slot); hsp-cancel skips itself under live HSP (pending).
+
 ## Phase B step 1 (2026-12-01) — floors + direct rail scripts-only fixes (ADR-033); PHASE-B-PROMPT.md rewritten
 - Preflight (read-only, mainnet lean): the 4 HSK roles GO as `budget − done` (deployer 7.94 − 7.6939 deploy+sellers = 0.2461;
   writer 12.26; principal 2.18 − 0.1655 a1 = 2.0145; agent 0.77), actual ledger spend printed beside it (principal 0.1439).

@@ -126,6 +126,8 @@ Until this is done, the testnet runtime runs on your laptop (`npm run testnet:up
 4. Caddy: edit `/etc/caddy/Caddyfile.chainpe` (DNS names, ACME email), import it, `systemctl reload caddy`.
 5. Start: `systemctl enable --now chainpe-backend@kr-market-data chainpe-seller@kr-market-data` (same for
    `translate-en-kr`, `sanctions-screen`), then `systemctl enable --now chainpe-guardian`.
+   Eth Sepolia HSP (Phase B Stage 1, 2026-12-01): `chainpe-seller@translate-en-kr-sepolia` — a copy of translate-en-kr's
+   config with `paymentChainId: 11155111`, port 8816, no publicUrl; env copied from `translate-en-kr.env` (0600, chainpe).
 6. Switch the agents' registration files to https (one `setAgentURI` each; ADR-007 D5):
    `SELLER_BASE_URL=https://sellers.<your-domain> npm run register:testnet` (from your laptop; idempotent).
 
