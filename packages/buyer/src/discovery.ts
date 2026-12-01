@@ -78,6 +78,42 @@ export interface FeedbackFile {
 export type { Registries } from "@chainpe/ledger";
 import type { Registries } from "@chainpe/ledger";
 
+/** A seller as its ERC-8004 registration states it, without the (log-scan heavy) reputation summary. */
+export type SellerListing = Omit<SellerCandidate, "reputation">;
+
+/** One agent → its listing: tokenURI → registration file → `io.chainpe` block + getAgentWallet. Throws on a bad agent. */
+export async function listingOf(pub: PublicClient, reg: Registries, agentId: bigint, opts: { allowLoopbackHttp: boolean; tag?: string }): Promise<SellerListing> {
+  const uri = (await pub.readContract({ address: reg.identity, abi: IDENTITY_REGISTRY_ABI, functionName: "tokenURI", args: [agentId] })) as string;
+  const file = await loadRegistration(uri, { allowLoopbackHttp: opts.allowLoopbackHttp });
+  const cp = file["io.chainpe"];
+  if (!cp || file.active === false) throw new Error("no io.chainpe block / inactive");
+  if (opts.tag && cp.tag !== opts.tag) throw new Error(`tag ${cp.tag} ≠ ${opts.tag}`);
+  const wallet = getAddress((await pub.readContract({ address: reg.identity, abi: IDENTITY_REGISTRY_ABI, functionName: "getAgentWallet", args: [agentId] })) as Address);
+  if (wallet === "0x0000000000000000000000000000000000000000") throw new Error("agentWallet unset");
+  const endpoint = file.services?.find((s) => s.name === "web")?.endpoint;
+  if (!endpoint) throw new Error("no web endpoint");
+  const u = new URL(endpoint);
+  // ADR-019 b-5: route paths from the (untrusted) registration file must be plain paths on the seller's host
+  const plain = (x: unknown) => typeof x === "string" && /^\/(?!\/)[A-Za-z0-9/_.~-]{0,80}$/.test(x);
+  const routes = (cp.routes ?? [{ method: "POST", path: u.pathname, priceUsd: cp.priceUsd }]).filter((r) => plain(r.path) && /^(GET|POST|PUT)$/.test(String(r.method)) && /^\d{1,4}(\.\d{1,6})?$/.test(String(r.priceUsd)));
+  if (!routes.length) throw new Error("no valid route in the registration file");
+  return { agentId, name: file.name, endpoint, baseUrl: `${u.protocol}//${u.host}`, agentWallet: wallet, agentURI: uri, settlement: cp.settlement, priceUsd: cp.priceUsd, ...(cp.tag ? { tag: cp.tag } : {}), routes };
+}
+
+/** Listings for KNOWN agent ids — no `Registered` log scan, no reputation (callers that do not rank sellers). */
+export async function discoverIds(pub: PublicClient, reg: Registries, ids: bigint[], opts: { allowLoopbackHttp: boolean }): Promise<{ sellers: SellerListing[]; skipped: { agentId: bigint; reason: string }[] }> {
+  const sellers: SellerListing[] = [];
+  const skipped: { agentId: bigint; reason: string }[] = [];
+  for (const agentId of [...new Set(ids)]) {
+    try {
+      sellers.push(await listingOf(pub, reg, agentId, opts));
+    } catch (e) {
+      skipped.push({ agentId, reason: (e as Error).message });
+    }
+  }
+  return { sellers, skipped };
+}
+
 export async function discover(pub: PublicClient, reg: Registries, opts: { allowLoopbackHttp: boolean; tag?: string }): Promise<{ sellers: SellerCandidate[]; skipped: { agentId: bigint; reason: string }[] }> {
   const logs = await getEventsChunked(pub, { address: reg.identity, abi: IDENTITY_REGISTRY_ABI as unknown as Abi, eventName: "Registered", fromBlock: reg.fromBlock ?? 0n });
   const ids = [...new Set(logs.map((l) => (l.args as { agentId: bigint }).agentId))];
@@ -85,25 +121,8 @@ export async function discover(pub: PublicClient, reg: Registries, opts: { allow
   const skipped: { agentId: bigint; reason: string }[] = [];
   for (const agentId of ids) {
     try {
-      const uri = (await pub.readContract({ address: reg.identity, abi: IDENTITY_REGISTRY_ABI, functionName: "tokenURI", args: [agentId] })) as string;
-      const file = await loadRegistration(uri, { allowLoopbackHttp: opts.allowLoopbackHttp });
-      const cp = file["io.chainpe"];
-      if (!cp || file.active === false) throw new Error("no io.chainpe block / inactive");
-      if (opts.tag && cp.tag !== opts.tag) throw new Error(`tag ${cp.tag} ≠ ${opts.tag}`);
-      const wallet = getAddress((await pub.readContract({ address: reg.identity, abi: IDENTITY_REGISTRY_ABI, functionName: "getAgentWallet", args: [agentId] })) as Address);
-      if (wallet === "0x0000000000000000000000000000000000000000") throw new Error("agentWallet unset");
-      const endpoint = file.services?.find((s) => s.name === "web")?.endpoint;
-      if (!endpoint) throw new Error("no web endpoint");
-      const u = new URL(endpoint);
-      // ADR-019 b-5: route paths from the (untrusted) registration file must be plain paths on the seller's host
-      const plain = (x: unknown) => typeof x === "string" && /^\/(?!\/)[A-Za-z0-9/_.~-]{0,80}$/.test(x);
-      const routes = (cp.routes ?? [{ method: "POST", path: u.pathname, priceUsd: cp.priceUsd }]).filter((r) => plain(r.path) && /^(GET|POST|PUT)$/.test(String(r.method)) && /^\d{1,4}(\.\d{1,6})?$/.test(String(r.priceUsd)));
-      if (!routes.length) throw new Error("no valid route in the registration file");
-      sellers.push({
-        agentId, name: file.name, endpoint, baseUrl: `${u.protocol}//${u.host}`, agentWallet: wallet, agentURI: uri, settlement: cp.settlement, priceUsd: cp.priceUsd,
-        ...(cp.tag ? { tag: cp.tag } : {}), routes,
-        reputation: await reputationOf(pub, reg, agentId, wallet),
-      });
+      const l = await listingOf(pub, reg, agentId, opts);
+      sellers.push({ ...l, reputation: await reputationOf(pub, reg, agentId, l.agentWallet) });
     } catch (e) {
       skipped.push({ agentId, reason: (e as Error).message });
     }

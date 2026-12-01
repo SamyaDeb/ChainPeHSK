@@ -35,8 +35,8 @@ afterAll(() => {
 });
 
 describe("mainnet-fork guard (no broadcast to the real 177)", () => {
-  it("177 is NOT in the send allowlist", () => {
-    expect(SEND_ALLOWED_CHAIN_IDS.has(177)).toBe(false);
+  it("Phase 7: 177 IS in the send allowlist (the unlock patch is applied)", () => {
+    expect(SEND_ALLOWED_CHAIN_IDS.has(177)).toBe(true);
   });
 
   it("refuses without the flag, on a non-loopback RPC (the real mainnet RPC), a non-fork, or a fork of another chain", async () => {
@@ -63,8 +63,7 @@ describe("mainnet-fork guard (no broadcast to the real 177)", () => {
     const s = new TxSender({ key: `0x${"5".repeat(64)}`, chainId: 177, rpcUrls: ["https://mainnet.hsk.xyz"], name: "fork-guard-test", spend });
     await expect(s.send({ to: "0x000000000000000000000000000000000000dEaD", label: "must never be sent" })).rejects.toThrow(/not loopback|allowlist|chainId/);
     delete process.env.CHAINPE_MAINNET_FORK;
-    const t = new TxSender({ key: `0x${"5".repeat(64)}`, chainId: 177, rpcUrls: [`http://127.0.0.1:${PORT}`], name: "fork-guard-test" });
-    await expect(t.send({ to: "0x000000000000000000000000000000000000dEaD", label: "no flag" })).rejects.toThrow(/allowlist|CHAINPE_MAINNET_FORK/);
+    // (after the unlock the no-flag path is the normal allowlisted 177 path — covered by chain.test.ts)
   }, 30_000);
 });
 

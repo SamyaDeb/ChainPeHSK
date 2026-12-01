@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AlarmWatcher, countersOf, type AlarmEvent, type Finding, type HskIndex, type LedgerNetwork, type PaymentRow, type VerifyResult } from "@chainpe/ledger";
 import { chainName, networkPinned, SHOW_MOCK, usd } from "../lib/net";
 import { indexFromChain, loadSnapshot, rowsFrom, verifyRow, type SnapshotData } from "../lib/data";
-import { Badge, Empty, Hash, Section, Tx } from "../components/ui";
+import { Badge, Empty, Hash, PageHero, Section, Tx } from "../components/ui";
 import { AttackPanel } from "./Attacks";
 import { StatementPanel } from "../components/Statement";
 
@@ -86,20 +86,17 @@ export function Proof({ net, focus }: { net: LedgerNetwork; focus?: string }) {
 
   return (
     <div>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[2.2rem] font-extrabold leading-tight tracking-tight">Proof of every agent payment</h1>
-          <p className="mt-1 max-w-[62ch] text-soft">Each row below is read from {net.label} and re-verified in your browser from public RPCs{networkPinned ? ", against contract addresses pinned into this page" : ""}. HSP status, attacks and refusals come from records our services publish, and are marked where they do.</p>
-        </div>
-        <div className="flex flex-wrap gap-2" data-testid="mode-badges">
+      <PageHero eyebrow={`Public ledger · ${net.label}`} title="Proof of every agent payment" lede={<>Each row below is read from {net.label} and re-verified in your browser from public RPCs{networkPinned ? ", against contract addresses pinned into this page" : ""}. HSP status, attacks and refusals come from records our services publish, and are marked where they do.</>}>
+        <div className="flex flex-wrap gap-2 pb-10" data-testid="mode-badges">
           <Badge tone="plain">{net.label}</Badge>
           {net.name === "rehearsal" ? <Badge tone="warn">local rehearsal</Badge> : null}
           {mockMode ? <Badge tone="warn" title="HSP calls went to the ChainPe HSP mock, not the real HSP server">HSP mock</Badge> : <Badge tone="ok">HSP live</Badge>}
+          {phase === "ready" ? <span className="hero-chip h-[26px] px-3 text-xs"><span className="live-dot" />re-reading every 15 s</span> : null}
         </div>
-      </header>
+      </PageHero>
 
       {violations.length ? (
-        <div role="alert" data-testid="rogue-banner" className="mt-6 flex items-start gap-4 border-2 border-bad bg-sheet px-5 py-4">
+        <div role="alert" data-testid="rogue-banner" className="mt-6 flex items-start gap-4 rounded-2xl border-2 border-bad bg-sheet px-5 py-4">
           <span aria-hidden className="stamp text-[2rem] leading-none text-bad">⚠</span>
           <div>
             {violations.slice(-3).map((v, i) => (
@@ -113,7 +110,7 @@ export function Proof({ net, focus }: { net: LedgerNetwork; focus?: string }) {
       ) : null}
       {liveFindings.some((f) => f.kind === "PENDING_SETTLE") ? <p className="mt-3 text-warn" data-testid="pending-settle">A payment landed and is waiting for its settle on HSK (normal for a few seconds).</p> : null}
 
-      <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-rule py-5 sm:grid-cols-3 lg:grid-cols-6" data-testid="counters">
+      <dl className="relative mx-2 -mt-12 grid grid-cols-2 gap-3 sm:mx-6 sm:grid-cols-3 lg:grid-cols-6" data-testid="counters">
         <Counter label="HSP payments" value={counters.hspPayments} detail={Object.entries(counters.hspPaymentsByNetwork).map(([k, v]) => `${k}: ${v}`).join(", ") || "live and verified only"} testid="c-hsp" />
         <Counter label="Direct HSK payments" value={counters.directHsk} detail="direct HSK rail (not HSP)" testid="c-direct" />
         <Counter label="Outside sellers" value={counters.outsideSellers} detail={`via the open registry, bound, not ours${counters.selfTestSellers ? ` · ${counters.selfTestSellers} self-test (not counted)` : ""} · identity not vetted`} testid="c-outside" />
@@ -124,11 +121,11 @@ export function Proof({ net, focus }: { net: LedgerNetwork; focus?: string }) {
       {SHOW_MOCK ? <p className="mt-2 text-sm text-soft" data-testid="c-mock">Mock rehearsal payments (not counted above): {counters.mockRehearsal}</p> : null}
 
       {phase === "loading" ? <p className="mt-8 text-soft" data-testid="loading">Verifying from chain… reading {net.label} through {net.hsk.rpcs.length === 1 ? "its single public RPC" : `${net.hsk.rpcs.length} public RPCs`}.</p> : null}
-      {phase === "error" ? <p className="mt-8 border-2 border-bad px-4 py-3 text-bad" data-testid="rpc-error">Could not read {net.label}: {err}. Rows are not verified and not counted. Try again in a moment.</p> : null}
+      {phase === "error" ? <p className="mt-8 rounded-2xl border-2 border-bad px-4 py-3 text-bad" data-testid="rpc-error">Could not read {net.label}: {err}. Rows are not verified and not counted. Try again in a moment.</p> : null}
 
       <Section title="Payments" aside={rpcHost ? <>Indexed via {rpcHost}{net.hsk.rpcs.length === 1 ? " (single public RPC)" : ""}</> : null}>
         {phase === "ready" && !rows.length ? <Empty>No settled payments on {net.label} yet.</Empty> : null}
-        <ul className="divide-y divide-rule border-y border-rule" data-testid="rows">
+        <ul className="list-card" data-testid="rows">
           {rows.map((r) => <PaymentItem key={r.reservationKey} net={net} row={r} disputeTx={r.receiptHash ? ix?.anchors.get(r.receiptHash.toLowerCase())?.disputeTx : undefined} result={r.receiptHash ? verified.get(r.receiptHash.toLowerCase()) : undefined} open={focus === r.receiptHash?.toLowerCase()} onResult={(v) => r.receiptHash && setVerified((m) => new Map(m).set(r.receiptHash!.toLowerCase(), v))} />)}
         </ul>
       </Section>
@@ -139,7 +136,7 @@ export function Proof({ net, focus }: { net: LedgerNetwork; focus?: string }) {
 
       <Section title="Co-signer refusals" aside="the co-signer published these; no signature exists for any of them">
         {(snap.refusals ?? []).length ? (
-          <ul className="divide-y divide-rule border-y border-rule" data-testid="refusals">
+          <ul className="list-card" data-testid="refusals">
             {snap.refusals!.map((x) => (
               <li key={x.sessionId} className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
                 <span className="font-semibold">{x.rule}</span>
@@ -168,10 +165,10 @@ export function Proof({ net, focus }: { net: LedgerNetwork; focus?: string }) {
 
 function Counter({ label, value, detail, tone, testid }: { label: string; value: number; detail: string; tone?: "ok" | "bad"; testid: string }) {
   return (
-    <div>
-      <dt className="text-sm text-soft">{label}</dt>
-      <dd className={`text-[2rem] font-extrabold leading-tight ${tone === "bad" ? "text-bad" : ""}`} data-testid={testid}>{value}</dd>
-      <dd className="text-xs text-soft">{detail}</dd>
+    <div className="stat shadow-[0_18px_36px_-22px_rgba(28,64,140,0.35)]">
+      <dt className="text-sm font-semibold text-soft">{label}</dt>
+      <dd className={`text-[2.2rem] font-bold leading-tight ${tone === "bad" ? "text-bad" : tone === "ok" ? "text-ok" : "gtext"}`} data-testid={testid}>{value}</dd>
+      <dd className="text-xs leading-snug text-soft">{detail}</dd>
     </div>
   );
 }
@@ -198,7 +195,7 @@ function PaymentItem({ net, row, result, open, onResult, disputeTx }: { net: Led
   };
   const hskId = net.hsk.chainId;
   return (
-    <li className="py-4" data-testid="row" data-receipt={row.receiptHash ?? ""} data-counts={row.countsAs}>
+    <li className="py-5" data-testid="row" data-receipt={row.receiptHash ?? ""} data-counts={row.countsAs}>
       <div className="grid gap-x-6 gap-y-2 md:grid-cols-[1.2fr_1fr_1fr]">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -219,9 +216,9 @@ function PaymentItem({ net, row, result, open, onResult, disputeTx }: { net: Led
           <p>Reserve <Tx net={net} chainId={hskId} tx={row.reserveTx} /> · settle <Tx net={net} chainId={hskId} tx={row.settleTx} /></p>
           <p>Anchor <Tx net={net} chainId={hskId} tx={row.anchorTx} />{disputeTx ? <> · dispute <Tx net={net} chainId={hskId} tx={disputeTx} /></> : null}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" disabled={busy || !row.receiptHash} onClick={() => void run(false)} className="rounded-sm border-2 border-ink px-3 py-1 font-semibold disabled:opacity-50" data-testid="verify">Verify</button>
-            <button type="button" disabled={busy || !row.receiptHash} onClick={() => void run(true)} className="rounded-sm border border-rule px-3 py-1 text-sm disabled:opacity-50" title="Changes the amount you are shown by 1 unit, then verifies — attack A4" data-testid="tamper">Verify a tampered copy</button>
-            {row.receiptHash ? <a href={`#/proof/card/${row.receiptHash}`} className="rounded-sm border-2 border-ink px-3 py-1 font-semibold text-ink no-underline" data-testid="card-link">Card</a> : null}
+            <button type="button" disabled={busy || !row.receiptHash} onClick={() => void run(false)} className="btn btn-dark disabled:opacity-50" data-testid="verify">Verify</button>
+            <button type="button" disabled={busy || !row.receiptHash} onClick={() => void run(true)} className="btn btn-ghost disabled:opacity-50" title="Changes the amount you are shown by 1 unit, then verifies — attack A4" data-testid="tamper">Verify a tampered copy</button>
+            {row.receiptHash ? <a href={`#/proof/card/${row.receiptHash}`} className="btn btn-ghost" data-testid="card-link">Card</a> : null}
           </div>
         </div>
       </div>
@@ -233,7 +230,7 @@ function PaymentItem({ net, row, result, open, onResult, disputeTx }: { net: Led
 
 export function StepTrail({ v }: { v: VerifyResult }) {
   return (
-    <ol className="mt-3 border-l-4 border-rule pl-4" data-testid="trail" data-ok={String(v.ok)} data-failed={v.failedStep ?? ""}>
+    <ol className="mt-4 rounded-2xl border border-rule bg-sheet px-4 py-3" data-testid="trail" data-ok={String(v.ok)} data-failed={v.failedStep ?? ""}>
       {v.steps.map((s) => (
         <li key={s.n} className="grid grid-cols-[2rem_1fr] gap-2 py-1" data-testid={`step-${s.n}`} data-status={s.status}>
           <span aria-label={s.status} className={`stamp text-[1.3rem] font-bold leading-6 ${s.status === "pass" ? "text-ok" : s.status === "fail" || s.status === "error" ? "text-bad" : "text-soft"}`}>
@@ -253,7 +250,7 @@ function FindingList({ net, live, snapshot }: { net: LedgerNetwork; live: Findin
   const all = [...live.map((f) => ({ f, src: "found by this page" })), ...snapshot.map((f) => ({ f, src: "from the snapshot (re-check with Verify)" }))].filter(({ f }) => f.kind !== "OK");
   if (!all.length) return <Empty>Every payment from a watched payer matches a reservation. Nothing to reconcile.</Empty>;
   return (
-    <ul className="divide-y divide-rule border-y border-rule" data-testid="findings">
+    <ul className="list-card" data-testid="findings">
       {all.map(({ f, src }, i) => (
         <li key={i} className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]" data-kind={f.kind}>
           <span className={`font-bold ${f.kind === "PENDING_SETTLE" ? "text-warn" : "text-bad"}`}>{f.kind.replace("_", " ")}</span>

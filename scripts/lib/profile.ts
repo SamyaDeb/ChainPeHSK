@@ -104,8 +104,9 @@ const M = (testnet: number, main: number) => E(mainnet() ? main : testnet);
  */
 export const MAINNET_FLOORS: Record<"minimum" | "lean", Record<"deployer" | "guardianHskWriter" | "principal" | "agent", number>> = {
   minimum: { deployer: 17.5, guardianHskWriter: 25.3, principal: 2.4, agent: 1.4 },
-  // ADR-030: principal 2.01 → 2.18 (+ the OKX mandate, 0.17); the writer keeps 12.88 (the OKX payment replaces the dropped HSP unit)
-  lean: { deployer: 7.94, guardianHskWriter: 12.88, principal: 2.18, agent: 0.77 },
+  // ADR-030: principal 2.01 → 2.18 (+ the OKX mandate, 0.17).
+  // ADR-031: the writer 12.88 → 12.26 (it holds 12.2695 after the owner moved 0.6 HSK to the deployer; headroom ×1.15 → ×1.09, every unit kept)
+  lean: { deployer: 7.94, guardianHskWriter: 12.26, principal: 2.18, agent: 0.77 },
 };
 const floor = (role: keyof (typeof MAINNET_FLOORS)["minimum"]): number =>
   (process.env.EVIDENCE_TIER === "lean" ? MAINNET_FLOORS.lean : MAINNET_FLOORS.minimum)[role];

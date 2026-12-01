@@ -13,7 +13,7 @@ Strategy (v2, see [WINNING-PLAN.md](./WINNING-PLAN.md)):
 
 | Action | Needed by |
 |---|---|
-| **HSP QA allowlist**, on every channel: India-edition allowlist form (REFERENCES.md) noting "Seoul hackathon", DM @w3frances, email dingyunpeng@hashkey.com, Seoul Telegram group. IPs `189.72.154.215`, `2a02:4780:63:daeb::1`, `223.185.33.100`. Ask HSP to confirm our registered `merchant_name`. **Ask swiftbotlabs (hsk-meter) how they got access.** **Chase daily until confirmed** | **Start Nov 24** · needed Nov 27 · absolute cut-off Dec 1 morning (the final batch runs that afternoon) |
+| **HSP QA allowlist**, on every channel: India-edition allowlist form (REFERENCES.md) noting "Seoul hackathon", DM @w3frances, email dingyunpeng@hashkey.com, Seoul Telegram group. IPs `189.72.154.215`, `2a02:4780:63:daeb::1`, `<home IP, redacted>`. Ask HSP to confirm our registered `merchant_name`. **Ask swiftbotlabs (hsk-meter) how they got access.** **Chase daily until confirmed** | **Start Nov 24** · needed Nov 27 · absolute cut-off Dec 1 morning (the final batch runs that afternoon) |
 | Ask in the Telegram group: (1) is a remote pitch allowed, and can a recorded video be played? (2) may outside builders' sellers run HSP orders under our `merchant_name`? (3) confirm Q25 (QA payments + mainnet contracts) still holds | Nov 24 |
 | **Decide the in-person presenter for Dec 5 (Seoul)** and book travel if possible | Nov 26 |
 | Register the BUIDL on DoraHacks (registration closes with submission) | Nov 24 |

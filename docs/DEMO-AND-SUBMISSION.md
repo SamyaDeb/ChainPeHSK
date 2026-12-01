@@ -1,5 +1,7 @@
 # Demo, Pitch and Submission
 
+> 2026-12-01: the final script, deck and BUIDL text are in `docs/submission/` (they supersede §2–§3 where they differ).
+
 ## 1. Story
 
 **Opening (real facts; cite the sources on the slide):**
@@ -15,7 +17,7 @@
 
 | Time | Scene | Must show |
 |---|---|---|
-| 0:00–0:20 | Opening + the four questions | One honest-scope line: **"HSP payments settle on Base/Eth Sepolia via HSP QA; contracts, identity, receipts and a direct rail are on HSK mainnet."** |
+| 0:00–0:20 | Opening + the four questions | One honest-scope line: **"Live on HSK mainnet: contracts, identities, mandates, reservations, receipts and attacks. Payments settle test USDC through HSP's QA network (Base Sepolia, Eth Sepolia). The direct HSK USDC rail is proven on testnet (33 receipts); on mainnet it is pending USDC.e."** |
 | 0:20–0:40 | Mandate | Finance lead signs in MetaMask: 5 USDC budget, 3 allowed seller agentIds (ERC-8004), approval above 1 USDC, expiry 24 h. `MandateRegistered` on hsk.blockscout.com |
 | 0:40–1:25 | Live hire | Agent ranks sellers by **payment-backed** reputation (raw vs backed counts visible) → `402` → **`Reserved` on HSK mainnet** → **co-signer verifies the reservation and signs** → HSP `payment-safe` (`attribution_verified: true`) → Korean deliverable → receipt anchored → **Accountability Card** with liability line |
 | 1:25–1:50 | **Rogue signer** | A compromised Guardian tries to pay without reserving → **co-signer refuses, no signature exists**. Then a single-key wallet (the design everyone else uses) does it anyway → `/proof` turns red within seconds: "Payment 0x… has no reservation on HSK 177 — violation" |
@@ -45,7 +47,7 @@ Also cut a **60-second teaser** (P1) for X and the BUIDL page.
 - **Q&A prep** (expected questions and honest answers):
   - *"Is spending enforced?"* — "Yes, for the MPC wallet: the payer key is split 2-of-2, and the second share only signs if HSK mainnet holds a matching reservation. No reservation, no signature. Both services are ours today, so collusion is the remaining trust; the roadmap moves the co-signer to a TEE or an independent operator. Any other wallet is covered by live detection."
   - *"Why not a smart account?"* — "HSP's `finalize_payment` requires a 65-byte EOA signature. Threshold ECDSA gives us smart-account-like policy while HSP still sees a normal EOA signature."
-  - *"Why Base Sepolia?"* — "Those are HSP QA's settlement networks, and HSK-testnet USDC is not obtainable. Q25 confirms QA payments with mainnet contracts are acceptable. The direct rail shows the same policy on HSK mainnet today."
+  - *"Why Base Sepolia?"* — "Those are HSP QA's settlement networks, and HSK-testnet USDC is not obtainable. Q25 confirms QA payments with mainnet contracts are acceptable. The direct HSK rail shows the same policy settling on HSK itself; it is proven on testnet and pending USDC.e on mainnet."
   - *"Is it AP2?"* — "AP2-aligned field model in an EIP-712 profile. SD-JWT export is on the roadmap."
   - *"Is reputation Sybil-proof?"* — "No. It's payment-backed: only reviews tied to an anchored, verified payment count, and disputes lower the weight. Raw ERC-8004 reviews are 59–91% Sybil on other chains (arXiv 2606.26028), which is why we show both counts."
   - *"Doesn't the Guardian ignore HSP's confirm-before-signing rule?"* — "Each HSP rule maps to a durable confirmation (HSP-INTEGRATION.md §10). Above the threshold, the principal approves exactly `pay_to`, payer and `token_total_raw`."

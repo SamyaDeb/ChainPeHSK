@@ -78,8 +78,11 @@ export function buildLedgerNetwork(): LedgerNetwork {
     ourAddresses: [...new Set([...ROLES.map((r) => roleAddress(env, r)).filter((a): a is Address => !!a), ...(mpc ? [getAddress(mpc)] : [])])],
     // the co-signer's public feed is loopback-only on this machine; a deployed /proof sets its own (VPS) URL
     cosignerRefusalsUrl: `http://127.0.0.1:${P.cosignerPublic}/v1/refusals`,
-    // ADR-007 D7: on testnet / rehearsal the co-signer is a separate local process, not a separate host
-    cosignerScope: "co-signer runs as a separate local process on this machine — not 2-of-2 security (testnet / rehearsal)",
+    // ADR-007 D7: on testnet / rehearsal the co-signer is a separate local process, not a separate host. ADR-035: on
+    // mainnet it is topology (b) (ADR-028) — a separate host — and the Card says so (both services are still run by us)
+    cosignerScope: main
+      ? "co-signer on a separate host (topology b: share B in a VM on the owner's Mac, mTLS over Tailscale; share A with the Guardian on the VPS) — both run by the ChainPe team (ADR-028)"
+      : "co-signer runs as a separate local process on this machine — not 2-of-2 security (testnet / rehearsal)",
   };
   return net;
 }

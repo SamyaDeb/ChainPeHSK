@@ -12,7 +12,7 @@ import {
   caip2, CHAINPE_TYPES, deliveryHash as computeDeliveryHash, hashCheckout, hashDispute, IDENTITY_REGISTRY_ABI, mandateDomain, randomBytes32, receiptDomain,
   MANDATE_REGISTRY_ABI, RECEIPT_REGISTRY_ABI, REPUTATION_REGISTRY_ABI, requestHash as computeRequestHash, type Checkout, type ClosedMandate,
 } from "@chainpe/core";
-import { discover, type FeedbackFile, type Registries, type SellerCandidate } from "./discovery.js";
+import { discover, discoverIds, type FeedbackFile, type Registries, type SellerListing } from "./discovery.js";
 import { TxSender, type SpendLedger } from "@chainpe/node-kit";
 
 export interface BuyerConfig {
@@ -85,6 +85,11 @@ export class BuyerSdk {
     return discover(this.pub, this.cfg.registries, { allowLoopbackHttp: this.cfg.local, ...(opts.tag ? { tag: opts.tag } : {}) });
   }
 
+  /** Listings for known agent ids (no registry scan, no reputation) — for callers that hire a fixed seller. */
+  discoverIds(ids: bigint[]) {
+    return discoverIds(this.pub, this.cfg.registries, ids, { allowLoopbackHttp: this.cfg.local });
+  }
+
   private async guardian<T>(method: string, path: string, body?: unknown): Promise<{ status: number; json: T }> {
     const r = await fetch(new URL(path, this.cfg.guardianUrl), {
       method, headers: { authorization: `Bearer ${this.cfg.guardianToken}`, "content-type": "application/json" }, ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
@@ -97,7 +102,7 @@ export class BuyerSdk {
    * SETTLED → retry with X-ChainPe-Payment → verify the delivery signature → POST /v1/receipts (acknowledged anchor).
    */
   async hire(p: {
-    seller: SellerCandidate; mandateId: Hex; path: string; method?: string; body?: string; waitMs?: number; retries?: number; onEvent?: (e: string, d?: unknown) => void;
+    seller: SellerListing; mandateId: Hex; path: string; method?: string; body?: string; waitMs?: number; retries?: number; onEvent?: (e: string, d?: unknown) => void;
     /** P1-4: an alternative transport for the SAME request (e.g. `a2aTransport` — JSON-RPC message/send). It must answer
      *  like the seller's HTTP route (402 quote / 200 delivery + X-ChainPe-Delivery); every check below still applies. */
     transport?: (headers?: Record<string, string>) => Promise<Response>;

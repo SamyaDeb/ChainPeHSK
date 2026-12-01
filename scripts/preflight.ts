@@ -19,6 +19,7 @@ import {
   ROOT, ROLES, MPC_PAYER_ROLE, SEPOLIA_ROLES, SEPOLIA_MPC_PAYER, BASE_SEPOLIA, ETH_SEPOLIA, HSK_TESTNET, PUBLIC_USDC, EXPECTED_USDC_DOMAIN, EXPECTED_HSK_USDC_DOMAIN, EXPLORER,
   loadEnv, loadCosignerEnv, rpcs, roleAddress, readManifest, rehearsal, mainnet, type RoleDef,
 } from "./lib/profile.js";
+import { batchSessionStart, doneBudget, DIRECT_PENDING_LINE, floorLines, ledgerGasSince, manifestSetupDone, remainingFloorsApply, TESTNET_DIRECT_EVIDENCE, validatePlan, type FloorLine, type GasTable, type JournalRow, type Tier } from "./lib/evidence-plan.js";
 import { defaultStackConfig, ensureKeys, mpcAddress, mpcKeygen, paths, ports, profileName } from "./lib/stack.js";
 import { SpendLedger } from "@chainpe/node-kit";
 import { familyFetch, parseEgressProxy, parseIpFamily, type EgressProxy } from "@chainpe/hsp";
@@ -47,6 +48,11 @@ export interface Preflight {
   /** ADR-028 (G11): mainnet only — neither the Guardian nor the co-signer may read 177 from public RPCs alone */
   mainnetRpc: MainnetRpcCheck;
   fundingTasks: string[];
+  /** ADR-032/033 (mainnet lean only): each HSK floor as `budget − done (planned)`, with the ACTUAL ledger spend of the batch
+   *  session beside it (the number the tier cap trusts); wei strings */
+  floors?: { tier: Tier; since?: string; sessionSpent: string; rows: { role: string; budget: string; done: string; need: string; actualSpent?: string }[] };
+  /** ADR-033: the direct rail's honest status line when it cannot run on mainnet (no USDC.e) */
+  directRail?: string;
 }
 
 // ------------------------------------------------------------------ ADR-028: keyed 177 RPC (pure, unit-tested)
@@ -134,6 +140,12 @@ export function checkMainnetRpcs(o: {
   ];
   return { applicable: sides.some((x) => x.applicable), ok: sides.every((x) => x.ok), sides };
 }
+
+/** a decimal ether string (as preflight prints balances) → wei */
+const parseEtherSafe = (x: string): bigint => {
+  const [i, d = ""] = x.split(".");
+  return BigInt(i || "0") * 10n ** 18n + BigInt((d + "0".repeat(18)).slice(0, 18) || "0");
+};
 
 const hostOf = (u: string) => (rehearsal() ? u : new URL(u).host);
 
@@ -240,6 +252,34 @@ export async function gateState(env: Record<string, string> = loadEnv()): Promis
   return { allowlistLine: true, ips, ...(egressIp ? { egressIp } : {}), ipMatch: d.ipMatch, cloudflareLatched: latched, open, reason: open ? `open — ${d.reason}` : !d.ipMatch ? d.reason : "Cloudflare latch tripped (.data/hsp-cloudflare-latch.json)" };
 }
 
+/**
+ * ADR-032 + ADR-033: on HSK mainnet's LEAN tier the HSK floors are the tier's whole batch budget (ADR-027), so the first
+ * unit's own gas turned every later script unit NO-GO. Each HSK floor becomes `budget − done`: lowered by the PLANNED cost
+ * of the work the batch journal records as done (`doneBudget`) and, for the deployer, of the one-off setup the manifest
+ * shows as done (deploy + sellers, Nov 30) — never by the actual spend, never raised. The minimum tier, testnet and
+ * rehearsal: unchanged (`remainingFloorsApply`). `floors` carries the honest preflight line per role.
+ */
+export function mainnetRemainingFloors(defs: RoleDef[], journalFile = join(paths().shared, "evidence-batch.jsonl")): { defs: RoleDef[]; floors: FloorLine[]; tier: Tier } {
+  const tier = (process.env.EVIDENCE_TIER === "lean" ? "lean" : "minimum") as Tier;
+  const network = rehearsal() ? "rehearsal" : mainnet() ? "mainnet" : "testnet";
+  if (!remainingFloorsApply(network, tier)) return { defs, floors: [], tier };
+  const plan = validatePlan(JSON.parse(readFileSync(join(ROOT, "ops/phase7/evidence-plan.json"), "utf8")));
+  const gas = JSON.parse(readFileSync(join(ROOT, "ops/phase7/gas-table.json"), "utf8")) as GasTable;
+  const journal = existsSync(journalFile) ? readFileSync(journalFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as JournalRow) : [];
+  const done = doneBudget({ plan, tier, journal, gas, profile: profileName(), setupDone: manifestSetupDone(readManifest(), plan.requirements.sellers) });
+  const budgets: Record<string, bigint> = {};
+  for (const d of defs) if (d.native?.[HSK_TESTNET] !== undefined) budgets[d.role] = d.native[HSK_TESTNET]!;
+  const floors = floorLines(budgets, done);
+  return {
+    tier,
+    floors,
+    defs: defs.map((d) => {
+      const f = floors.find((x) => x.role === d.role);
+      return f && f.done > 0n ? { ...d, native: { ...d.native, [HSK_TESTNET]: f.need } } : d;
+    }),
+  };
+}
+
 export async function runPreflight(): Promise<Preflight> {
   const env = loadEnv();
   const r = rpcs(env);
@@ -263,7 +303,8 @@ export async function runPreflight(): Promise<Preflight> {
   };
 
   const mpc = mpcAddress();
-  const roleDefs = [...ROLES, MPC_PAYER_ROLE];
+  const rem = mainnetRemainingFloors(ROLES);
+  const roleDefs = [...rem.defs, MPC_PAYER_ROLE];
   const check = async (defs: RoleDef[], out: Preflight["roles"]) => {
   for (const d of defs) {
     const address = d.role === "mpcPayer" ? mpc : roleAddress(env, d);
@@ -310,7 +351,8 @@ export async function runPreflight(): Promise<Preflight> {
   ]).then((xs) => xs.filter((x): x is NonNullable<typeof x> => !!x));
 
   const gate = await gateState();
-  const cosUrl = `http://127.0.0.1:${ports().cosignerPublic}/health`;
+  // ADR-028: the mainnet co-signer runs on another host — its read-only health URL comes from COSIGNER_HEALTH_URL
+  const cosUrl = env.COSIGNER_HEALTH_URL?.trim() || `http://127.0.0.1:${ports().cosignerPublic}/health`;
   let cosigner: Preflight["cosigner"] = { url: cosUrl, ok: false, detail: "not running (npm run testnet:up starts it)" };
   try {
     const h = await fetch(cosUrl, { signal: AbortSignal.timeout(2000) });
@@ -320,10 +362,15 @@ export async function runPreflight(): Promise<Preflight> {
   }
   const spend = new SpendLedger(paths().spendFile).report();
   const f = (role: string) => roles.find((x) => x.role === role)?.funded ?? false;
+  // ADR-033: a (re)deploy needs the deployer's WHOLE frozen floor — `budget − done` never makes `deploy` GO
+  const deployerRow = roles.find((x) => x.role === "deployer");
+  const deployerFrozen = ROLES.find((x) => x.role === "deployer")?.native?.[HSK_TESTNET];
+  const deployerBal = deployerRow?.balances[`native@${HSK_TESTNET}`];
+  const deployFunded = deployerFrozen !== undefined && deployerBal !== undefined && deployerBal !== "?" ? parseEtherSafe(deployerBal) >= deployerFrozen : f("deployer");
   const rpcOk = (id: number) => rpcRows.some((x) => x.chainId === id && x.ok);
   const deployed = !!manifest?.contracts.MandateRegistry?.address;
   const ready = {
-    deploy: rpcOk(HSK_TESTNET) && f("deployer"),
+    deploy: rpcOk(HSK_TESTNET) && deployFunded,
     register: deployed && f("deployer"),
     hspE2e: deployed && rpcOk(BASE_SEPOLIA) && f("guardianHskWriter") && f("principal") && f("agent") && f("mpcPayer") && (gate.open || f("hspMockRelayer")) && (tokens.find((t) => t.chainId === BASE_SEPOLIA)?.domainOk ?? false),
     direct: deployed && f("guardianHskWriter") && f("principal") && !!mpc,
@@ -334,6 +381,23 @@ export async function runPreflight(): Promise<Preflight> {
   };
   // ADR-019 c-M1 / Phase 7: on mainnet the direct rail also needs the payer's Bridged USDC (else HSP rail only, labelled)
   if (mainnet() && directPayer && !directPayer.ok) ready.direct = false;
+  // ADR-033: say WHY, and where the rail is proven (the batch skips the direct units before any spend: pending, never counted)
+  const directRail = mainnet() && !ready.direct ? `${DIRECT_PENDING_LINE} (${TESTNET_DIRECT_EVIDENCE.dir}; /proof testnet tab) — the batch skips the direct units before any spend: pending, never counted` : undefined;
+  // ADR-032/033: the floors' honest line — budget − done (planned), the actual ledger spend beside it
+  let floors: Preflight["floors"];
+  if (rem.floors.length) {
+    const jf = join(paths().shared, "evidence-batch.jsonl");
+    const journal = existsSync(jf) ? readFileSync(jf, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as JournalRow) : [];
+    const since = batchSessionStart(journal, rem.tier, profileName());
+    const led = since !== undefined && existsSync(paths().spendFile) ? ledgerGasSince(readFileSync(paths().spendFile, "utf8").split("\n"), since, HSK_TESTNET) : { total: 0n, bySender: new Map<string, bigint>() };
+    floors = {
+      tier: rem.tier, ...(since !== undefined ? { since: new Date(since).toISOString() } : {}), sessionSpent: led.total.toString(),
+      rows: rem.floors.map((x) => {
+        const a = roles.find((r) => r.role === x.role)?.address?.toLowerCase();
+        return { role: x.role, budget: x.budget.toString(), done: x.done.toString(), need: x.need.toString(), ...(a ? { actualSpent: (led.bySender.get(a) ?? 0n).toString() } : {}) };
+      }),
+    };
+  }
   const fundingTasks = roles.filter((x) => !x.funded && x.address).map((x) => `${x.role} ${x.address}: ${x.needs.join(", ")}`);
   // ADR-028 (G11): the co-signer's 177 RPCs as its env file sets them (.env.cosigner mirrors the co-signer host's
   // cosigner.env); without COSIGNER_HSK_RPC_URL there, the profile's list (what scripts/lib/stack.ts writes for a local one)
@@ -346,7 +410,7 @@ export async function runPreflight(): Promise<Preflight> {
     ...(local ? {} : { cosigner: cosHsk }),
     cosignerSource: cenv.COSIGNER_HSK_RPC_URL ? "COSIGNER_HSK_RPC_URL + _2 (.env.cosigner)" : "COSIGNER_HSK_MAINNET_RPC_URL (.env; no COSIGNER_HSK_RPC_URL in .env.cosigner)",
   });
-  return { at: new Date().toISOString(), profile: profileName(), rpcs: rpcRows, roles, tokens, gate, cosigner, spend, ready, mainnetRpc, fundingTasks, sepolia, ...(directPayer ? { directPayer } : {}) };
+  return { at: new Date().toISOString(), profile: profileName(), rpcs: rpcRows, roles, tokens, gate, cosigner, spend, ready, mainnetRpc, fundingTasks, sepolia, ...(directPayer ? { directPayer } : {}), ...(floors ? { floors } : {}), ...(directRail ? { directRail } : {}) };
 }
 
 function print(p: Preflight): void {
@@ -360,6 +424,13 @@ function print(p: Preflight): void {
     say("Eth Sepolia (Phase 7 A3 — gates only sepoliaE2e; fund with: npm run fund:roles -- --send --sepolia):");
     for (const x of p.sepolia) say(`  ${x.funded ? "✓" : "✗"} ${x.role.padEnd(22)} ${x.address ?? "—".padEnd(42)} ${Object.entries(x.balances).map(([k, v]) => `${k}=${v}`).join(" ")}${x.needs.length ? `  NEEDS ${x.needs.join("; ")}` : ""}`);
   }
+  if (p.floors) {
+    const h = (w: string) => Number(formatEther(BigInt(w))).toFixed(4);
+    say(`HSK floors (ADR-032/033, mainnet ${p.floors.tier}): need = budget − done (PLANNED cost of finished work; never the actual spend, never raised)`);
+    for (const x of p.floors.rows) say(`  ${x.role.padEnd(20)} budget ${h(x.budget)} − done ${h(x.done)} = need ${h(x.need)}${x.actualSpent !== undefined ? `   (actual spent this batch session: ${h(x.actualSpent)})` : ""}`);
+    say(`  batch session${p.floors.since ? ` since ${p.floors.since}` : " (not started)"}: ${h(p.floors.sessionSpent)} HSK spent on the session ledger — the tier cap (totalWithHeadroom) is checked against this, unchanged`);
+    say(`  deploy readiness keeps the deployer's whole frozen floor (a redeploy is not budget − done)`);
+  }
   if (p.directPayer) say(`Direct-rail payer: ${p.directPayer.ok ? "✓" : "✗"} ${p.directPayer.address} holds ${p.directPayer.balance} of ${p.directPayer.token} (needs ≥ ${p.directPayer.need})`);
   say("Token domains:");
   for (const t of p.tokens) say(`  ${t.domainOk ? "✓" : "✗"} ${String(t.chainId).padEnd(9)} ${t.address} "${t.name ?? "?"}"/"${t.version ?? "?"}" expected ${t.expected}${t.error ? ` (${t.error})` : ""}`);
@@ -371,7 +442,7 @@ function print(p: Preflight): void {
     for (const x of p.mainnetRpc.sides) say(`  ${x.ok ? "✓" : "✗"} ${x.side.padEnd(9)} ${(x.hosts.join(", ") || "—").padEnd(38)} ${x.reason} [${x.source}]`);
   }
   say("Go / no-go:");
-  for (const [k, v] of Object.entries(p.ready)) say(`  ${mark(v)} ${k}`);
+  for (const [k, v] of Object.entries(p.ready)) say(`  ${mark(v)} ${k}${k === "direct" && !v && p.directRail ? ` — ${p.directRail}` : ""}`);
   if (p.mainnetRpc.applicable) say(`  ${mark(p.mainnetRpc.ok)} mainnetRpc${p.mainnetRpc.ok ? "" : ` — ${p.mainnetRpc.sides.filter((x) => !x.ok).map((x) => x.side).join(" + ")} on public 177 RPCs (ADR-025 O7 / ADR-028)`}`);
   if (p.fundingTasks.length) {
     say("Funding needed (manual task; faucets: HSK https://faucet.hsk.xyz · USDC https://faucet.circle.com · Base Sepolia ETH https://docs.base.org/base-chain/tools/network-faucets):");

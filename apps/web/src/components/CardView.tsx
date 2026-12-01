@@ -35,7 +35,7 @@ function Stage({ n, title, children, last }: { n: number; title: string; childre
   return (
     <li className="relative grid grid-cols-[2.2rem_1fr] gap-3" data-testid={`stage-${n}`}>
       <div className="flex flex-col items-center">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-ink font-bold">{n}</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full orb text-sm font-bold">{n}</span>
         {last ? null : <span aria-hidden className="w-0.5 flex-1 bg-rule" />}
       </div>
       <div className="pb-5">
@@ -53,10 +53,10 @@ export function CardView({ net, card, reasonJson }: { net: LedgerNetwork; card: 
   const reason = card.delivered.disputed ? checkedReason({ ...(reasonJson ? { reasonJson } : {}), ...(card.delivered.reasonHash ? { reasonHash: card.delivered.reasonHash } : {}), receiptHash: card.receiptHash }) : undefined;
   const json = JSON.stringify(card, null, 2);
   return (
-    <article className="border-2 border-ink bg-sheet p-5 print:border-0" data-testid="card" data-receipt={card.receiptHash} data-verified={String(card.verified)}>
+    <article className="glass p-6 sm:p-8 print:border-0" data-testid="card" data-receipt={card.receiptHash} data-verified={String(card.verified)}>
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-rule pb-3">
         <div>
-          <h2 className="text-[1.5rem] font-extrabold tracking-tight">Accountability Card</h2>
+          <h2 className="text-[1.6rem] font-bold">Accountability <span className="gtext">Card</span></h2>
           <p className="text-sm text-soft">Receipt <Hash value={card.receiptHash} full /></p>
         </div>
         <div className="flex flex-wrap gap-2" data-testid="card-labels">
@@ -111,13 +111,13 @@ export function CardView({ net, card, reasonJson }: { net: LedgerNetwork; card: 
         </Stage>
       </ol>
 
-      <section className="mt-2 border-t-2 border-ink pt-3">
+      <section className="mt-2 border-t border-rule pt-4">
         <h3 className="text-sm font-bold uppercase tracking-wide text-soft">Liability (fixed template, no AI)</h3>
         <p className="mt-1 text-[1.05rem]" data-testid="liability">{card.liability}</p>
       </section>
       <div className="mt-4 flex flex-wrap gap-2 print:hidden">
-        <button type="button" className="rounded-sm border-2 border-ink px-3 py-1 font-semibold" data-testid="copy-json" onClick={() => void navigator.clipboard?.writeText(json).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })}>{copied ? "Copied ✓" : "Copy as JSON"}</button>
-        <button type="button" className="rounded-sm border border-rule px-3 py-1" onClick={() => window.print()}>Print / Save as PDF</button>
+        <button type="button" className="btn btn-dark" data-testid="copy-json" onClick={() => void navigator.clipboard?.writeText(json).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })}>{copied ? "Copied ✓" : "Copy as JSON"}</button>
+        <button type="button" className="btn btn-ghost" onClick={() => window.print()}>Print / Save as PDF</button>
       </div>
       <pre className="hidden" data-testid="card-json">{json}</pre>
       <p className="mt-3 hidden text-xs print:block">Printed view, not the record — the record is the Card JSON / the audit export (sha256 named on /proof).</p>

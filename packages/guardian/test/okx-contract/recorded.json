@@ -9,5 +9,5 @@
     ],
     "refusal": { "ok": false, "error": "session expired, please login again" }
   },
-  "status": { "argv": ["wallet", "status", "--format", "json"], "output": { "ok": true, "data": { "addresses": [{ "address": "<0x…>", "chainIndex": "11155111" }] } } }
+  "addresses": { "argv": ["wallet", "addresses", "--chain", "11155111"], "confirmed": "onchainos 4.6.13, live probe 2026-12-01 (`wallet status --format json` does not exist: exit 2)", "output": { "ok": true, "data": { "accountId": "<id>", "accountName": "<string>", "bitcoin": [], "evm": [{ "address": "<0x…>", "chainIndex": "11155111", "chainName": "sepolia_eth" }], "solana": [], "sui": [], "xlayer": [] } } }
 }

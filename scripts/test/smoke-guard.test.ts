@@ -41,11 +41,11 @@ describe("mainnet smoke guard", () => {
     expect(smokeApproved("x\nMAINNET_SMOKE: APPROVED\n")).toBe(true);
     expect(smokeApproved("Add `MAINNET_SMOKE: APPROVED` (and fund …)")).toBe(false);
     expect(smokeApproved("  MAINNET_SMOKE: APPROVED")).toBe(false);
-    expect(smokeApproved(readFileSync(new URL("../../docs/MANUAL-TASKS.md", import.meta.url), "utf8"))).toBe(false); // not approved today
+    expect(smokeApproved(readFileSync(new URL("../../docs/MANUAL-TASKS.md", import.meta.url), "utf8"))).toBe(true); // owner approved 2026-11-30
     expect(() => assertDedicatedKey("0x00000000000000000000000000000000000000aa", ["0x00000000000000000000000000000000000000AA"])).toThrow(/dedicated/);
     expect(smokeSpent([{ id: "a", wei: "100", phase: "hold" }, { id: "a", wei: "40", phase: "actual" }, { id: "b", wei: "9", phase: "hold" }, { id: "b", wei: "0", phase: "void" }])).toBe(40n);
   });
-  it("177 is still NOT in the general send allowlist (the reviewed unlock is Phase 7)", () => {
-    expect(SEND_ALLOWED_CHAIN_IDS.has(177)).toBe(false);
+  it("177 is in the general send allowlist since the Phase 7 unlock (2026-11-30)", () => {
+    expect(SEND_ALLOWED_CHAIN_IDS.has(177)).toBe(true);
   });
 });

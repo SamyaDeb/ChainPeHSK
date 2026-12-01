@@ -4,7 +4,7 @@
  * (reserve on HSK → co-signer → payment → settle) → delivery → receipt anchor. The sandbox never chooses a payee, an
  * amount or a network: the Guardian and the on-chain `reserve` enforce the sandbox mandate's budget and caps.
  */
-import { BuyerSdk, type SellerCandidate } from "@chainpe/buyer";
+import { BuyerSdk, type SellerListing } from "@chainpe/buyer";
 import { MANDATE_REGISTRY_ABI } from "@chainpe/core";
 import type { Address, Hex } from "viem";
 import { publicDetail, type RunStore } from "./runs.js";
@@ -50,17 +50,24 @@ export interface BuyerRunnerConfig {
 
 export function buyerRunner(cfg: BuyerRunnerConfig): Runner {
   const sdk = new BuyerSdk({ hskRpcUrl: cfg.hskRpcUrl, hskChainId: cfg.hskChainId, registries: cfg.registries, agentKey: cfg.agentKey, guardianUrl: cfg.guardianUrl, guardianToken: cfg.guardianToken, local: cfg.local });
-  let cache: { at: number; sellers: SellerCandidate[] } | undefined;
-  let inflight: Promise<SellerCandidate[]> | undefined; // ADR-019 a-L3: one discover() at a time
+  let cache: { at: number; sellers: SellerListing[] } | undefined;
+  let inflight: Promise<SellerListing[]> | undefined; // ADR-019 a-L3: one lookup at a time
+  // The fixed tasks hire fixed agent ids: read just those (tokenURI + getAgentWallet) — no Registered-log scan and no
+  // reputation scans, which take many minutes on a 100-block getLogs RPC. hire() re-checks the seller-signed checkout
+  // against getAgentWallet on chain, so the listing is only the starting point.
+  const ids = [...new Set(Object.values(cfg.sellers).map((x) => BigInt(x.agentId)))];
+  const refresh = () => (inflight ??= sdk.discoverIds(ids).then((d) => {
+    if (d.sellers.length) cache = { at: Date.now(), sellers: d.sellers };
+    return d.sellers;
+  }).finally(() => (inflight = undefined)));
+  void refresh().catch(() => undefined); // warm at start
   let budgetCache: { at: number; v: Promise<Budget> } | undefined;
-  async function seller(task: TaskDef): Promise<SellerCandidate> {
+  async function seller(task: TaskDef): Promise<SellerListing> {
     const want = cfg.sellers[task.seller];
     if (!want) throw new Error(`no seller configured for task ${task.id}`);
-    if (!cache || Date.now() - cache.at > 120_000) {
-      inflight ??= sdk.discover().then((d) => d.sellers).finally(() => (inflight = undefined));
-      cache = { at: Date.now(), sellers: await inflight };
-    }
-    const s = cache.sellers.find((x) => x.agentId.toString() === want.agentId);
+    if (!cache) await refresh();
+    else if (Date.now() - cache.at > 120_000) void refresh().catch(() => undefined); // stale-while-revalidate
+    const s = cache?.sellers.find((x) => x.agentId.toString() === want.agentId);
     if (!s) throw new Error(`seller #${want.agentId} not discoverable on chain`);
     return { ...s, baseUrl: want.baseUrl, endpoint: want.baseUrl };
   }

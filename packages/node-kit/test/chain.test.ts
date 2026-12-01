@@ -68,10 +68,11 @@ afterAll(async () => {
 });
 
 describe("chain-id guard", () => {
-  it("allows exactly {31337, 133, 84532, 11155111} and requires the RPC to agree", () => {
-    expect([...SEND_ALLOWED_CHAIN_IDS].sort((a, b) => a - b)).toEqual([133, 31337, 84532, 11155111].sort((a, b) => a - b));
+  it("allows exactly {31337, 133, 177, 84532, 11155111} (Phase 7 unlock) and requires the RPC to agree", () => {
+    expect([...SEND_ALLOWED_CHAIN_IDS].sort((a, b) => a - b)).toEqual([133, 177, 31337, 84532, 11155111].sort((a, b) => a - b));
     expect(() => assertSendAllowed(133, 133)).not.toThrow();
-    expect(() => assertSendAllowed(177, 177)).toThrow(ChainGuardError);
+    expect(() => assertSendAllowed(177, 177)).not.toThrow();
+    expect(() => assertSendAllowed(8453, 8453)).toThrow(ChainGuardError);
     expect(() => assertSendAllowed(1, 1)).toThrow(/allowlist/);
     expect(() => assertSendAllowed(177, 133)).toThrow(/RPC reports chainId 177/);
   });
@@ -79,8 +80,8 @@ describe("chain-id guard", () => {
   it("TxSender refuses to sign when the RPC is not the expected chain", async () => {
     const s = new TxSender({ key: keyOf(1), chainId: 84532, rpcUrls: [RPC] });
     await expect(s.send({ to: addrOf(2), value: 1n, label: "wrong-chain" })).rejects.toThrow(ChainGuardError);
-    const m = new TxSender({ key: keyOf(1), chainId: 177, rpcUrls: [RPC] });
-    await expect(m.send({ to: addrOf(2), value: 1n, label: "mainnet" })).rejects.toThrow(/allowlist/);
+    const m = new TxSender({ key: keyOf(1), chainId: 8453, rpcUrls: [RPC] });
+    await expect(m.send({ to: addrOf(2), value: 1n, label: "another mainnet" })).rejects.toThrow(/allowlist/);
     expect(await pub.getTransactionCount({ address: addrOf(1) })).toBe(0); // nothing was sent
   });
 

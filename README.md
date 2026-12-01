@@ -7,25 +7,51 @@ Chain, every delivery is signed, and anyone can re-verify every payment in a bro
 Built for the **HSK Chain Horizon Hackathon · Seoul — Track 2: Agent Payments & A2A Settlement**.
 
 ## Live links
-| What | Link |
-|---|---|
-| Landing | ⟨landing URL — TODO(Dec 1)⟩ |
-| `/proof` (every payment, re-verified in your browser) | `https://⟨proof host — TODO(Dec 1)⟩/#/proof` |
-| `/try` (hire an agent yourself, no wallet) | `https://⟨proof host — TODO(Dec 1)⟩/#/try` |
-| Contracts on HSK mainnet 177 | ⟨hsk.blockscout.com links — TODO(Dec 1)⟩ |
-| Demo video (3 min) | ⟨video URL — TODO(Dec 2)⟩ |
+> **Scope.** Live on HSK mainnet: contracts, identities, mandates, reservations, receipts and attacks. Payments settle test USDC through HSP's QA network (Base Sepolia, Eth Sepolia). The direct HSK USDC rail is proven on testnet (33 receipts); on mainnet it is pending USDC.e.
 
-Until Dec 1 the evidence is on HSK **testnet** 133: a fresh clone's `npm run web:dev` shows the published testnet
-snapshot (33 anchored receipts, `apps/web/public/data/testnet/`), each one re-verifiable in the browser.
+| What | Link | Status |
+|---|---|---|
+| Landing | https://chainpe.tech | TODO(after Phase B): deploy the landing build |
+| `/proof`, HSK mainnet (every payment, re-verified in your browser) | https://chainpe.tech/app/#/proof | TODO(after Phase B): deploy the mainnet build |
+| `/try` (hire an agent yourself, no wallet) | https://chainpe.tech/app/#/try (API: `https://chainpe.tech/v1/sandbox/`) | sandbox installed, **paused** until Phase B registers the sandbox mandate |
+| `/proof`, HSK testnet (the direct HSK rail) | https://chainpe.tech/testnet/#/proof | TODO(after Phase B): deploy the testnet build |
+| Contracts on HSK mainnet 177 | [below](#live-on-hsk-mainnet-chain-177-deployed-2026-11-30), source-verified on hsk.blockscout.com | live |
+| Seller agents 0, 1, 3 | https://sellers.chainpe.tech | live |
+| Demo video (3 min) | TODO(Phase C): video URL | — |
+
+The testnet evidence ships with the repo: `npm run web:dev` shows the published HSK **testnet** 133 snapshot (33 anchored
+receipts, `apps/web/public/data/testnet/`), each one re-verifiable in the browser. Of those 33, **10 are the direct HSK
+rail (1 disputed)**, 3 are live HSP and 20 are HSP mock (never counted). There is no USDC.e on HSK mainnet for this
+hackathon, so the direct rail stays a testnet proof (ADR-033).
+
+## Live on HSK mainnet (chain 177, deployed 2026-11-30)
+
+| Contract | Address |
+|---|---|
+| IdentityRegistry (ERC-8004) | [`0xC4893c235699E8Eb071972fC21DEba81131c2783`](https://hsk.blockscout.com/address/0xC4893c235699E8Eb071972fC21DEba81131c2783) |
+| ReputationRegistry (ERC-8004) | [`0xC025cf92b31Dd7a313F269a4f711d6baE54663b6`](https://hsk.blockscout.com/address/0xC025cf92b31Dd7a313F269a4f711d6baE54663b6) |
+| MandateRegistry | [`0x84120F91F829A8328ace664D0dB0a4093e21849f`](https://hsk.blockscout.com/address/0x84120F91F829A8328ace664D0dB0a4093e21849f) |
+| ReceiptRegistry | [`0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0`](https://hsk.blockscout.com/address/0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0) |
+
+The frozen contracts (`contracts-frozen-2026-11-30`, runtime bytecode matches `FROZEN.json` on-chain), all source-verified.
+Both ERC-8004 proxies are owned by a cold wallet. Seller agents 0, 1 and 3 are registered and served at
+`https://sellers.chainpe.tech` (2 is an unused orphan). Mainnet evidence so far: attack A1 (an injected payee, refused;
+[docs/evidence/mainnet-evidence.md](./docs/evidence/mainnet-evidence.md)). Mainnet payments: TODO(after Phase B).
+Every address, tx and HSK spent: [docs/evidence/mainnet-deploy.md](./docs/evidence/mainnet-deploy.md).
 
 ## The 60-second judge path
-1. Open **`/try`** → pick a task → solve the captcha → **Hire**. Watch the timeline: reserve on HSK → co-sign → HSP
-   payment → settle → signed delivery → receipt anchored. It ends on the **Accountability Card**, verified in your browser.
-2. Open **`/proof`** → any row → **Verify** (5 steps, public RPCs only) → the Card → **Download statement**.
-3. Open **`#/attacks`**: five attacks and a rogue signer, each refused or caught, with its on-chain evidence.
+1. Open **https://chainpe.tech/app/#/try** → pick a task → solve the captcha → **Hire**. Watch the timeline: reserve on
+   HSK mainnet → co-sign (2-of-2 MPC) → HSP payment (test USDC, HSP QA) → settle → signed delivery → receipt anchored on
+   HSK mainnet. It ends on the **Accountability Card**, verified in your browser.
+2. Open **https://chainpe.tech/app/#/proof** (HSK mainnet) → any row → **Verify** (5 steps, public RPCs only) → the Card
+   → **Download statement**.
+3. Open **`#/attacks`**: the attacks and the rogue signer, each refused or caught, with its on-chain evidence
+   (mainnet today: A1; the rest TODO(after Phase B)).
+4. The direct HSK USDC rail: **https://chainpe.tech/testnet/#/proof** (HSK testnet, 10 direct-rail receipts, each
+   re-verifiable the same way).
 
 Labels you will see: **HSP mock** (our local mock, never counted as HSP) · **direct HSK rail (not HSP)** ·
-**okx (mock — no API key)** until a real OKX payment exists · signer `mpc` = Prevention, `local` / `okx` = detection only.
+**okx (mock)** until a real OKX payment exists · signer `mpc` = Prevention, `local` / `okx` = detection only.
 
 ## The four questions
 An agent just paid 0.50 USDC. ChainPe answers, for every payment:
@@ -54,20 +80,24 @@ a reservation it reads from HSK itself: **no reservation, no signature** (Preven
 is watched by the rogue alarm instead (detection).
 
 ## Honest scope
-- **Payments:** HSP settles test USDC through HSP's QA environment: live on Base Sepolia since Nov 25 (3 payments); Eth Sepolia
-  ⟨TODO(Dec 1): after the first-sepolia unit⟩. Contracts, identities, reservations, receipts and a direct payment rail live on HSK. Anything made
-  through our local HSP mock is labelled "HSP mock" and never counted.
-- **Who runs what:** the Guardian and the co-signer are separate deterministic services with separate key shares, both run
-  by us today. On testnet both shares sat on one machine (not 2-of-2 security, ADR-007 D7); mainnet refuses that and needs
-  a second host (topology (b), ⟨confirmed or "detection only" fallback — TODO(Dec 1)⟩). An unreserved signature needs both
-  services to collude, and is detected in any case. Roadmap: a TEE or an independent co-signer operator.
+**Live on HSK mainnet: contracts, identities, mandates, reservations, receipts and attacks. Payments settle test USDC through HSP's QA network (Base Sepolia, Eth Sepolia). The direct HSK USDC rail is proven on testnet (33 receipts); on mainnet it is pending USDC.e.**
+- **HSP payments on mainnet:** Base Sepolia TODO(after Phase B) · Eth Sepolia TODO(after Phase B) (counts copied from the
+  mainnet `/proof`). On testnet: 3 live HSP payments on Base Sepolia since Nov 25. Anything made through our local HSP
+  mock is labelled "HSP mock" and never counted.
+- **Direct HSK rail:** proven on HSK testnet (10 of the 33 receipts, 1 disputed). On mainnet it is pending USDC.e: none
+  exists for this hackathon (ADR-033), so no mainnet direct-rail payment is claimed.
+- **Signer (topology (b), ADR-028):** the Guardian and the co-signer are separate deterministic services with separate
+  key shares, both run by us today: share A with the Guardian on the VPS, share B in a VM on the owner's Mac, mTLS over
+  Tailscale (the Mac must be on for payments). On testnet both shares sat on one machine (not 2-of-2 security, ADR-007
+  D7); mainnet refuses that. An unreserved signature needs both services to collude, and is detected in any case.
+  Roadmap: a TEE or an independent co-signer operator.
 - **Keys:** the operational role keys (deployer, Guardian writer, principal, agent) are hot keys with small balances
   (≤ 24 HSK in all); on mainnet (from Dec 1) contract ownership sits with a cold wallet — the deploy refuses without it and
   `verify:deployment` checks it (docs/evidence/g10-ownership.md). The testnet contracts are owned by the deployer.
 - **Standards:** mandates are AP2-aligned (an EIP-712 profile), not SD-JWT-conformant. Reputation is payment-backed, not
   Sybil-proof. Disputes affect reputation; there is no escrow.
 - **OKX Agentic Wallet:** a signer backend, detection only (OKX signs whatever the logged-in agent asks). Labelled
-  "okx (mock — no API key)" until a real OKX payment exists.
+  "okx (mock)" until a real OKX payment exists.
 - **Licence:** the MPC co-signer uses DKLs23 from Silence Laboratories under its **Non-Commercial** licence (ADR-001,
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). It is licensed for this hackathon; the production path is a
   commercial licence or a swap to an Apache-licensed threshold-ECDSA library.

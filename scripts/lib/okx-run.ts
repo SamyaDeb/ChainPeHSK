@@ -79,7 +79,7 @@ export function okxGuardianEnv(mainEnvText: string, o: { port: number; dbPath: s
 }
 
 /** Keys whose VALUES may stay in the probe record (the shape we need); every other value becomes its type (M4). */
-const SHAPE_KEYS = new Set(["ok", "status", "state", "scene", "signature", "address", "addresses", "chainIndex", "chainId", "error", "msg", "message", "code", "data", "evm", "type", "version"]);
+const SHAPE_KEYS = new Set(["ok", "status", "state", "scene", "signature", "address", "addresses", "chainIndex", "chainId", "chainName", "error", "msg", "message", "code", "data", "evm", "type", "version"]);
 
 /**
  * Redacts one raw CLI answer for docs/reference/okx/live-cli-output.json — an ALLOWLIST: values stay only under known shape

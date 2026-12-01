@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { LedgerNetwork } from "@chainpe/ledger";
 import { txUrl } from "../lib/net";
-import { Badge, Hash, Section } from "../components/ui";
+import { Badge, Hash, PageHero, Section } from "../components/ui";
 import { CardPage } from "./CardPage";
 
 export const SANDBOX_API = (import.meta.env.VITE_SANDBOX_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -53,21 +53,23 @@ export function Timeline({ net, run }: { net: LedgerNetwork; run: Run }) {
   const payChain = net.paymentChains[0]?.chainId ?? 0;
   const failed = run.events.find((e) => e.name === "failed" || e.name === "refused");
   return (
-    <ol className="mt-4 space-y-2" data-testid="try-timeline" aria-live="polite">
+    <ol className="glass mt-4 px-5 py-3" data-testid="try-timeline" aria-live="polite">
       {TIMELINE.map((t) => {
         const ev = run.events.find(t.done);
         const tx = t.tx ? all.get(t.tx) : undefined;
         const link = tx ? txUrl(net, t.chain === "hsk" ? net.hsk.chainId : payChain, tx) : null;
         return (
-          <li key={t.key} data-testid={`try-step-${t.key}`} data-done={ev ? "yes" : "no"} className={`flex flex-wrap items-baseline gap-3 border-l-4 px-4 py-2 ${ev ? "border-ok bg-sheet" : "border-rule"}`}>
-            <span aria-hidden="true" className={ev ? "text-ok" : "text-soft"}>{ev ? "✓" : "○"}</span>
-            <span className="font-semibold">{t.key === "cosign" ? signTitle : t.title}{t.key === "pay" ? ` — ${run.label}` : ""}</span>
-            {ev ? <span className="text-xs text-soft">{new Date(ev.at).toLocaleTimeString()}</span> : null}
-            {tx ? (link ? <a href={link} target="_blank" rel="noreferrer noopener" className="hash">{tx.slice(0, 10)}…{tx.slice(-6)} ↗</a> : <Hash value={tx} />) : null}
+          <li key={t.key} data-testid={`try-step-${t.key}`} data-done={ev ? "yes" : "no"} className="step">
+            <span aria-hidden="true" className="step-dot">{ev ? "✓" : TIMELINE.indexOf(t) + 1}</span>
+            <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-1">
+              <span className={`font-semibold ${ev ? "" : "text-soft"}`}>{t.key === "cosign" ? signTitle : t.title}{t.key === "pay" ? ` — ${run.label}` : ""}</span>
+              {ev ? <span className="text-xs text-soft">{new Date(ev.at).toLocaleTimeString()}</span> : null}
+              {tx ? (link ? <a href={link} target="_blank" rel="noreferrer noopener" className="hash">{tx.slice(0, 10)}…{tx.slice(-6)} ↗</a> : <Hash value={tx} />) : null}
+            </span>
           </li>
         );
       })}
-      {failed ? <li className="border-l-4 border-bad px-4 py-2 text-bad" data-testid="try-failed">Stopped: {failed.note ?? failed.name}. Nothing beyond the reservation was paid; a released reservation returns to the sandbox budget.</li> : null}
+      {failed ? <li className="mt-2 rounded-xl border border-bad px-4 py-3 text-bad" data-testid="try-failed">Stopped: {failed.note ?? failed.name}. Nothing beyond the reservation was paid; a released reservation returns to the sandbox budget.</li> : null}
     </ol>
   );
 }
@@ -91,12 +93,15 @@ export function TryPage({ net }: { net: LedgerNetwork }) {
   useEffect(() => {
     void fetch(`./data/${net.name}/sandbox-recorded.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : undefined)).then((j) => j && setRecorded(j as Run)).catch(() => undefined);
     if (!SANDBOX_API) return;
-    const load = () => Promise.all([fetch(`${SANDBOX_API}/v1/sandbox/status`).then((r) => r.json()), fetch(`${SANDBOX_API}/v1/sandbox/tasks`).then((r) => r.json())])
-      .then(([s, t]) => {
-        setStatus(s as Status);
-        setTasks((t as { tasks: Task[] }).tasks);
-      })
-      .catch(() => setErr("The sandbox backend is not reachable right now. The recorded run below shows the same flow."));
+    // status and tasks load independently: the task list waits on on-chain seller discovery and can be slow
+    const load = () => {
+      void fetch(`${SANDBOX_API}/v1/sandbox/status`).then((r) => r.json()).then((s) => setStatus(s as Status))
+        .catch(() => setErr("The sandbox backend is not reachable right now. The recorded run below shows the same flow."));
+      void fetch(`${SANDBOX_API}/v1/sandbox/tasks`, { signal: AbortSignal.timeout(90_000) }).then((r) => r.json()).then((t) => {
+        const xs = (t as { tasks?: Task[] }).tasks;
+        if (Array.isArray(xs) && xs.length) setTasks(xs);
+      }).catch(() => undefined);
+    };
     void load();
     const i = setInterval(() => void load(), 20_000);
     return () => clearInterval(i);
@@ -167,58 +172,76 @@ export function TryPage({ net }: { net: LedgerNetwork }) {
   const rateLimited = refusal?.code.startsWith("rate_limited") || refusal?.code === "busy";
   return (
     <div>
-      <h1 className="text-[2.4rem] font-extrabold tracking-tight">Try it yourself</h1>
-      <p className="mt-2 max-w-[70ch] text-[1.1rem] text-soft">Hire a real seller agent with a sandbox budget. No wallet needed. Every step lands on chain and ends in an Accountability Card you can verify here.</p>
-      <p className="mt-3 flex flex-wrap gap-2">
-        <Badge tone="warn">{status?.label ?? "HSP mock"}</Badge>
-        <Badge tone="plain">signer: {status?.signer ?? "mpc"} {(status?.signer ?? "mpc").startsWith("mpc") ? "(Prevention mode)" : "(detection only)"}</Badge>
-        <Badge tone="plain">{net.label}</Badge>
-        {status?.captcha.testKeys ? <Badge tone="warn">Turnstile test keys</Badge> : null}
-      </p>
-      {status?.note ? <p className="mt-2 max-w-[80ch] text-sm text-soft" data-testid="try-note">{status.note}</p> : null}
+      <PageHero eyebrow={`Live sandbox · ${net.label}`} title="Try it yourself" lede="Hire a real seller agent with a sandbox budget. No wallet needed. Every step lands on chain and ends in an Accountability Card you can verify here.">
+        <p className="flex flex-wrap gap-2">
+          <Badge tone="warn">{status?.label ?? "HSP mock"}</Badge>
+          <Badge tone="plain">signer: {status?.signer ?? "mpc"} {(status?.signer ?? "mpc").startsWith("mpc") ? "(Prevention mode)" : "(detection only)"}</Badge>
+          <Badge tone="plain">{net.label}</Badge>
+          {status?.captcha.testKeys ? <Badge tone="warn">Turnstile test keys</Badge> : null}
+        </p>
+        {status ? (
+          <dl className="mt-6 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl border border-white/40 bg-white/15 px-4 py-3"><dt className="text-sm text-white/80">Sandbox budget left</dt><dd className="text-[1.6rem] font-bold">{left} <span className="text-sm font-medium">test-USDC</span></dd></div>
+            <div className="rounded-2xl border border-white/40 bg-white/15 px-4 py-3"><dt className="text-sm text-white/80">Hires left this hour</dt><dd className="text-[1.6rem] font-bold">{status.limits.globalHourLeft}</dd></div>
+            <div className="col-span-2 rounded-2xl border border-white/40 bg-white/15 px-4 py-3 sm:col-span-1"><dt className="text-sm text-white/80">Sandbox</dt><dd className="flex items-center gap-2 text-[1.25rem] font-bold">{paused ? "Paused" : <><span className="live-dot" />Open</>}</dd></div>
+          </dl>
+        ) : SANDBOX_API && !err ? <p className="mt-5 text-sm text-white/85">Connecting to the sandbox…</p> : null}
+      </PageHero>
+      {status?.note ? <p className="mt-4 max-w-[80ch] px-1 text-sm text-soft" data-testid="try-note">{status.note}</p> : null}
+
+      <ol className="mt-6 grid gap-3 sm:grid-cols-3" aria-label="How a sandbox hire works">
+        {[["Pick a task", "Three fixed tasks, each sold by a registered ERC-8004 seller agent."], ["Hire", "Reserve on HSK → MPC co-sign → payment → settle → delivery → anchor."], ["Verify", "The Accountability Card re-checks all 5 steps in your browser."]].map(([t, d], i) => (
+          <li key={t} className="glass flex gap-4 p-5"><span className="orb h-9 w-9 text-sm font-bold">{i + 1}</span><div><p className="font-bold">{t}</p><p className="mt-1 text-sm text-soft">{d}</p></div></li>
+        ))}
+      </ol>
 
       {!SANDBOX_API ? (
-        <p className="mt-6 border-2 border-warn bg-sheet p-4" data-testid="try-no-backend">The live sandbox needs its backend, and this build has none configured. Below is the latest recorded run: the same flow, with the same on-chain evidence.</p>
+        <p className="mt-6 rounded-2xl border border-warn bg-sheet p-5" data-testid="try-no-backend">The live sandbox needs its backend, and this build has none configured. Below is the latest recorded run: the same flow, with the same on-chain evidence.</p>
       ) : null}
-      {err ? <p className="mt-6 border-2 border-warn bg-sheet p-4">{err}</p> : null}
+      {err ? <p className="mt-6 rounded-2xl border border-warn bg-sheet p-5">{err}</p> : null}
 
       {SANDBOX_API && status ? (
         <Section title="1 · Pick a task" id="try-form">
-          {paused ? <p className="border-2 border-warn p-4 font-semibold" data-testid="try-paused">The sandbox is paused by the operator. The recorded run below shows the flow.</p> : null}
-          <p className="text-sm" data-testid="try-budget">Sandbox budget left: <strong>{left}</strong> of {status.budget ? usd(status.budget.budget) : "?"} test-USDC (enforced on chain by the sandbox mandate) · hires left this hour: {status.limits.globalHourLeft}</p>
-          <fieldset className="mt-3 grid gap-3 sm:grid-cols-3" disabled={busy || paused}>
+          <div className="frame"><div className="glass p-5 sm:p-7">
+          {paused ? <p className="mb-4 rounded-xl border border-warn px-4 py-3 font-semibold text-warn" data-testid="try-paused">The sandbox is paused by the operator. The recorded run below shows the flow.</p> : null}
+          <p className="text-sm text-soft" data-testid="try-budget">Sandbox budget left: <strong>{left}</strong> of {status.budget ? usd(status.budget.budget) : "?"} test-USDC (enforced on chain by the sandbox mandate) · hires left this hour: {status.limits.globalHourLeft}</p>
+          <fieldset className="mt-4 grid gap-3 sm:grid-cols-3" disabled={busy || paused}>
             <legend className="sr-only">Task</legend>
+            {!tasks.length ? <p className="col-span-full rounded-2xl border border-dashed border-rule bg-sheet px-4 py-5 text-sm text-soft" data-testid="try-tasks-loading">Reading the seller agents from chain to price the tasks… this can take a minute.</p> : null}
             {tasks.map((t) => (
-              <label key={t.id} className={`cursor-pointer border-2 p-4 ${taskId === t.id ? "border-link bg-sheet" : "border-rule"}`}>
-                <input type="radio" name="task" value={t.id} checked={taskId === t.id} onChange={() => setTaskId(t.id)} className="mr-2" data-testid={`try-task-${t.id}`} />
-                <span className="font-bold">{t.title}</span>
-                <span className="mt-1 block text-sm text-soft">{t.description}</span>
-                <span className="mt-1 block text-sm">{t.priceUsd ? `${t.priceUsd} USD` : ""}</span>
+              <label key={t.id} className={`block cursor-pointer rounded-2xl border p-4 transition ${taskId === t.id ? "border-brand bg-sheet shadow-[0_0_0_3px_rgba(27,87,226,0.15)]" : "border-rule hover:border-brand"}`}>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2"><input type="radio" name="task" value={t.id} checked={taskId === t.id} onChange={() => setTaskId(t.id)} className="accent-[#1b57e2]" data-testid={`try-task-${t.id}`} /><span className="font-bold">{t.title}</span></span>
+                  {t.priceUsd ? <span className="badge badge-plain">{t.priceUsd} USD</span> : null}
+                </span>
+                <span className="mt-2 block text-sm text-soft">{t.description}</span>
               </label>
             ))}
           </fieldset>
-          <label className="mt-4 block font-semibold" htmlFor="try-input">{tasks.find((t) => t.id === taskId)?.inputLabel ?? "Input"}</label>
-          <input id="try-input" data-testid="try-input" className="mt-1 w-full max-w-[60ch] border-2 border-rule bg-sheet px-3 py-2" maxLength={200} value={input} onChange={(e) => setInput(e.target.value)} disabled={busy || paused} />
+          <label className="mt-5 block font-semibold" htmlFor="try-input">{tasks.find((t) => t.id === taskId)?.inputLabel ?? "Input"}</label>
+          <input id="try-input" data-testid="try-input" className="field mt-2 max-w-[60ch]" maxLength={200} value={input} onChange={(e) => setInput(e.target.value)} disabled={busy || paused} />
           <div className="mt-4" ref={widget} data-testid="try-captcha" />
-          <button type="button" data-testid="try-hire" onClick={() => void hire()} disabled={busy || paused || !token} className="mt-4 border-2 border-ink bg-ink px-6 py-3 text-[1.1rem] font-bold text-paper disabled:opacity-50">
+          <button type="button" data-testid="try-hire" onClick={() => void hire()} disabled={busy || paused || !token} className="btn btn-dark btn-lg mt-5">
+            <span className="btn-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M5 3l15 7.5-6.5 2-2.5 7z" /></svg></span>
             {busy ? `Paying… ${elapsed} s` : "Hire"}
           </button>
           {!token && !busy && !paused ? <p className="mt-1 text-sm text-soft">Solve the captcha to enable Hire.</p> : null}
           {refusal ? (
-            <p className={`mt-3 border-2 p-3 ${rateLimited ? "border-warn" : "border-bad text-bad"}`} data-testid={rateLimited ? "try-rate-limited" : "try-refused"}>
+            <p className={`mt-4 rounded-xl border p-3 ${rateLimited ? "border-warn" : "border-bad text-bad"}`} data-testid={rateLimited ? "try-rate-limited" : "try-refused"}>
               {rateLimited ? `Rate-limited: too many sandbox hires right now. Try again in ${refusal.retryAfterS ?? 60} s.` : refusal.code === "budget_exhausted" ? "The sandbox budget is used up (the on-chain mandate refuses more). The recorded run below shows the flow." : refusal.code === "sandbox_paused" ? "The sandbox is paused." : `Refused: ${refusal.detail ?? refusal.code}`}
             </p>
           ) : null}
+          </div></div>
         </Section>
       ) : null}
 
       {run ? (
         <Section title="2 · Live timeline" id="try-live">
-          <p className="text-sm">checkout <Hash value={run.checkoutHash} /> · {run.label} · signer {run.signer}</p>
+          <p className="text-sm text-soft">checkout <Hash value={run.checkoutHash} /> · {run.label} · signer {run.signer}</p>
           <Timeline net={net} run={run} />
           {run.outcome === "delivered" && run.receiptHash ? (
             <div className="mt-6" data-testid="try-done">
-              <p className="text-[1.15rem] font-bold">Done in {run.seconds ?? elapsed} s. <a href={`#/proof/${run.receiptHash}`}>See this payment on /proof</a> · <a href={`#/proof/card/${run.receiptHash}`}>Open the Card</a></p>
+              <p className="glass mb-4 px-5 py-4 text-[1.15rem] font-bold">Done in {run.seconds ?? elapsed} s. <a href={`#/proof/${run.receiptHash}`}>See this payment on /proof</a> · <a href={`#/proof/card/${run.receiptHash}`}>Open the Card</a></p>
               <CardPage net={net} receiptHash={run.receiptHash} />
             </div>
           ) : null}
@@ -227,7 +250,7 @@ export function TryPage({ net }: { net: LedgerNetwork }) {
 
       {recorded && !run ? (
         <Section title={SANDBOX_API ? "Recorded run" : "Recorded run (no live backend)"} id="try-recorded">
-          <p className="text-sm" data-testid="try-recorded">Recorded {recorded.startedAt ? new Date(recorded.startedAt).toUTCString() : ""} · {recorded.label} · signer {recorded.signer}{recorded.seconds ? ` · ${recorded.seconds} s end to end` : ""}</p>
+          <p className="text-sm text-soft" data-testid="try-recorded">Recorded {recorded.startedAt ? new Date(recorded.startedAt).toUTCString() : ""} · {recorded.label} · signer {recorded.signer}{recorded.seconds ? ` · ${recorded.seconds} s end to end` : ""}</p>
           <Timeline net={net} run={recorded} />
           {recorded.receiptHash && H32.test(recorded.receiptHash) ? <p className="mt-3"><a href={`#/proof/card/${recorded.receiptHash}`}>Open its Card</a> · <a href={`#/proof/${recorded.receiptHash}`}>its /proof row</a></p> : null}
         </Section>

@@ -4,7 +4,7 @@
 
 ## D1 co-signer topology
 - guardian/src/config.ts:87 refuses a loopback co-signer on 177 ("use SIGNER_BACKEND=local otherwise"); okx refused on 177 [V].
-- Guardian is the mTLS client: it dials the co-signer (wss). Co-signer opens 8548 only to GUARDIAN_IP (ufw), 8549 public (/health, /v1/refusals, /v1/approvals) (ops/cosigner/setup.sh) [V]. Option (a) needs the Mac's IP as GUARDIAN_IP — it is dynamic ("223.185.33.100 (home, dynamic)", MANUAL-TASKS) [V/I].
+- Guardian is the mTLS client: it dials the co-signer (wss). Co-signer opens 8548 only to GUARDIAN_IP (ufw), 8549 public (/health, /v1/refusals, /v1/approvals) (ops/cosigner/setup.sh) [V]. Option (a) needs the Mac's IP as GUARDIAN_IP — it is dynamic ("<home IP, redacted> (home, dynamic)", MANUAL-TASKS) [V/I].
 - Keygen across two hosts works: co-signer `keygen --port 8550`, Guardian `keygen --cosigner wss://<ip>:8550`; README: "Production keygen runs on the real hosts, never on a laptop" [V] (conflicts with Guardian-on-Mac [I]).
 - Sandbox reaches the Guardian at http://127.0.0.1 + bearer (stack.ts) [V]; sandbox config has no loopback check [V]. Under (a) sandbox + sellers sit on the Mac unless the Guardian API is exposed [I].
 - Guardian AND sellers call HSP → every HSP-calling process needs an allowlisted egress IP [I].
