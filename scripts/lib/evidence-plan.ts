@@ -359,12 +359,15 @@ export const FLOOR_BASE_FEE_WEI = 500n * 10n ** 9n;
  * Failed / skipped units subtract nothing; work the journal does not record (deploy, sellers) neither. A `setup:<key>` row
  * (one-off setup done outside the batch, e.g. the /try sandbox mandate) subtracts `gas.setup[<key>]`; it counts no evidence.
  */
-export function doneBudget(p: { plan: Plan; tier: Tier; journal: JournalRow[]; gas: GasTable; profile: string; baseFeeWei?: bigint }): Map<string, bigint> {
+export function doneBudget(p: { plan: Plan; tier: Tier; journal: JournalRow[]; gas: GasTable; profile: string; baseFeeWei?: bigint; setupDone?: string[] }): Map<string, bigint> {
   const fee = p.baseFeeWei ?? FLOOR_BASE_FEE_WEI;
   const gas = new Map<string, bigint>();
   const add = (row: Record<string, number> | undefined) => {
     for (const [role, g] of Object.entries(row ?? {})) gas.set(role, (gas.get(role) ?? 0n) + BigInt(g));
   };
+  // ADR-033: one-off setup the deployment manifest shows as done (`deploy`, `sellers`; Nov 30) — part of the deployer's
+  // lean floor, never a journal row. Its PLANNED cost counts as done, exactly like a journal unit's.
+  for (const k of new Set(p.setupDone ?? [])) add(p.gas.setup[k]);
   for (const r of latestByUnit(p.journal.filter((x) => x.tier === p.tier && x.profile === p.profile)).values()) {
     if (r.status !== "done") continue;
     if (r.unit.startsWith("mandate:")) { add(p.gas.setup[r.unit]); continue; }
@@ -383,4 +386,99 @@ export function doneBudget(p: { plan: Plan; tier: Tier; journal: JournalRow[]; g
 export function remainingFloor(floor: bigint, done: bigint | undefined): bigint {
   const d = done ?? 0n;
   return d >= floor ? 0n : floor - d;
+}
+
+// ------------------------------------------------------------------ ADR-033: lean-only floors, the deployer, the ledger
+/** ADR-033: the ADR-032 "budget − done" floors apply to HSK mainnet's lean tier ONLY; minimum, testnet, rehearsal: unchanged. */
+export function remainingFloorsApply(network: "mainnet" | "testnet" | "rehearsal", tier: Tier): boolean {
+  return network === "mainnet" && tier === "lean";
+}
+
+/** ADR-033: which one-off setup steps the deployment manifest shows as done (the deployer's planned work, Nov 30). */
+export function manifestSetupDone(m: { contracts?: Record<string, unknown>; sellers?: Record<string, unknown> } | undefined, sellers: string[]): string[] {
+  if (!m) return [];
+  const out: string[] = [];
+  if (["IdentityRegistry", "ReputationRegistry", "MandateRegistry", "ReceiptRegistry"].every((k) => m.contracts?.[k])) out.push("deploy");
+  if (out.includes("deploy") && sellers.length && sellers.every((s) => m.sellers?.[s])) out.push("sellers");
+  return out;
+}
+
+/** One role's ADR-032/033 floor, for an honest preflight line: `need = max(0, budget − done)`. */
+export interface FloorLine { role: string; budget: bigint; done: bigint; need: bigint }
+export function floorLines(floors: Record<string, bigint>, done: Map<string, bigint>): FloorLine[] {
+  return Object.entries(floors).map(([role, b]) => ({ role, budget: b, done: done.get(role) ?? 0n, need: remainingFloor(b, done.get(role)) }));
+}
+
+/** ADR-025: a tier's batch SESSION starts at its first journal row on this profile (undefined = not started). */
+export function batchSessionStart(journal: JournalRow[], tier: Tier, profile: string): number | undefined {
+  const t = journal.filter((r) => r.tier === tier && r.profile === profile).map((r) => Date.parse(r.startedAt ?? r.at)).filter(Number.isFinite);
+  return t.length ? Math.min(...t) : undefined;
+}
+
+/**
+ * The HSK gas the session spend ledger records since `since` on `chainId` (latest row per id; void and `fund …` rows
+ * excluded) — the number the batch's TIER CAP compares against (`evidence:batch` spentWei), and, per sender, the ACTUAL
+ * spend preflight prints next to each planned floor. One function, so the two can never disagree.
+ */
+export function ledgerGasSince(lines: string[], since: number, chainId: number): { total: bigint; bySender: Map<string, bigint> } {
+  const eff = new Map<string, { id: string; kind: string; chainId: number; amount: string; at: string; phase: string; label: string }>();
+  for (const l of lines) {
+    if (!l.trim()) continue;
+    const x = JSON.parse(l) as { id: string; kind: string; chainId: number; amount: string; at: string; phase: string; label: string };
+    eff.set(`${x.kind}:${x.id}`, x);
+  }
+  let total = 0n;
+  const bySender = new Map<string, bigint>();
+  for (const x of eff.values()) {
+    if (x.kind !== "gas" || x.phase === "void" || x.chainId !== chainId || Date.parse(x.at) < since || /^fund /.test(x.label)) continue;
+    total += BigInt(x.amount);
+    const s = (x.id.split(":")[1] ?? "").toLowerCase();
+    bySender.set(s, (bySender.get(s) ?? 0n) + BigInt(x.amount));
+  }
+  return { total, bySender };
+}
+
+/** The tier cap (ADR-025): mainnet = min(50 HSK session cap, the tier's budget with headroom); else none (0). */
+export function tierCapWei(isMainnet: boolean, budgetWithHeadroom: bigint | undefined): bigint {
+  const cap = isMainnet ? 50n * 10n ** 18n : 0n;
+  return isMainnet && budgetWithHeadroom !== undefined && budgetWithHeadroom > 0n && budgetWithHeadroom < cap ? budgetWithHeadroom : cap;
+}
+export function tierCapReached(isMainnet: boolean, spentWei: bigint, capWei: bigint): boolean {
+  return isMainnet && spentWei >= capWei;
+}
+
+// ------------------------------------------------------------------ ADR-033: the direct HSK rail on mainnet (USDC.e)
+/**
+ * The committed testnet evidence of the direct HSK rail (`apps/web/public/data/testnet/`, the /proof testnet tab): 10
+ * direct-rail receipts (1 disputed) in a 33-receipt snapshot (3 HSP live, 20 HSP mock never counted). Checked against the
+ * snapshot by scripts/test/direct-rail.test.ts.
+ */
+export const TESTNET_DIRECT_EVIDENCE = { receipts: 10, disputed: 1, snapshotReceipts: 33, dir: "apps/web/public/data/testnet/" } as const;
+export const DIRECT_PENDING_LINE = `direct HSK rail: proven on testnet (${TESTNET_DIRECT_EVIDENCE.receipts} receipts, ${TESTNET_DIRECT_EVIDENCE.disputed} disputed), mainnet pending USDC.e`;
+
+/**
+ * ADR-033: on mainnet a direct unit runs only if the direct payer holds at least the mandate's per-payment maximum of
+ * Bridged USDC (USDC.e) on 177 — checked BEFORE the mandate registration or any reservation, so nothing is spent. Returns
+ * the skip note (a `retry` skip: the unit runs once USDC.e arrives), or undefined = go. Testnet / rehearsal: never blocks.
+ */
+export function directRailBlocked(o: { isMainnet: boolean; balanceRaw: bigint | undefined; needRaw: bigint }): string | undefined {
+  if (!o.isMainnet) return undefined;
+  if (o.balanceRaw !== undefined && o.balanceRaw >= o.needRaw) return undefined;
+  return `${DIRECT_PENDING_LINE} — the direct payer holds ${o.balanceRaw === undefined ? "?" : (Number(o.balanceRaw) / 1e6).toString()} USDC.e (needs ≥ ${Number(o.needRaw) / 1e6}); skipped before any spend, re-run once USDC.e arrives (evidence: ${TESTNET_DIRECT_EVIDENCE.dir})`;
+}
+
+/**
+ * ADR-033: the direct rail's line in the mainnet batch report. Pending units (planned for the tier, not done) are listed
+ * and never counted. With no mainnet direct receipt it is exactly DIRECT_PENDING_LINE.
+ */
+export function directRailReport(o: { plan: Plan; tier: Tier; journal: JournalRow[]; profile: string }): { line: string; done: number; pending: string[] } | undefined {
+  if (o.profile !== "mainnet") return undefined;
+  const units = expandPlan(o.plan, o.tier).filter((u) => u.item.kind === "direct");
+  if (!units.length) return undefined;
+  const latest = latestByUnit(o.journal.filter((r) => r.tier === o.tier && r.profile === o.profile));
+  const isDone = (u: Unit) => { const r = latest.get(u.unit); return r?.status === "done" && !!r.receiptHash && r.label === "direct HSK rail (not HSP)"; };
+  const pending = units.filter((u) => !isDone(u)).map((u) => u.unit);
+  const done = units.length - pending.length;
+  if (!pending.length) return { line: `direct HSK rail on mainnet: ${done}/${units.length} receipts`, done, pending };
+  return { line: done ? `direct HSK rail on mainnet: ${done}/${units.length} receipts, ${pending.length} pending USDC.e (testnet: ${TESTNET_DIRECT_EVIDENCE.receipts} receipts)` : DIRECT_PENDING_LINE, done, pending };
 }

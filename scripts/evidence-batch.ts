@@ -28,12 +28,12 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { join } from "node:path";
 import { formatEther, getAddress, type Address, type Hex, type PublicClient } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { CHAINPE_TYPES, mandateDomain } from "@chainpe/core";
+import { CHAINPE_TYPES, MOCK_USDC_ABI, mandateDomain } from "@chainpe/core";
 import { saveDisputeReason } from "@chainpe/buyer";
 import { LiveGuard } from "@chainpe/hsp";
 import { ROOT, BASE_SEPOLIA, ETH_SEPOLIA, HSK_TESTNET, ROLES, loadEnv, mainnet, rehearsal, roleAddress, roleKey } from "./lib/profile.js";
 import { mpcAddress, paths, profileName } from "./lib/stack.js";
-import { budget, headroomOf, tierRequirements, countEvidence, expandPlan, latestByUnit, measureGas, requirementGaps, TIERS, validatePlan, costKey, type GasTable, type JournalRow, type JournalTx, type Label, type Plan, type PlanMandate, type Tier, type Unit } from "./lib/evidence-plan.js";
+import { batchSessionStart, budget, directRailBlocked, directRailReport, headroomOf, ledgerGasSince, tierCapReached, tierCapWei, tierRequirements, countEvidence, expandPlan, latestByUnit, measureGas, requirementGaps, TIERS, validatePlan, costKey, type GasTable, type JournalRow, type JournalTx, type Label, type Plan, type PlanMandate, type Tier, type Unit } from "./lib/evidence-plan.js";
 
 const arg = (k: string) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : undefined);
 const PLAN_FILE = arg("--plan") ?? join(ROOT, "ops/phase7/evidence-plan.json");
@@ -216,27 +216,14 @@ async function main(): Promise<void> {
       await new Promise((res) => setTimeout(res, 60_000));
     }
   };
-  let capWei = mainnet() ? 50n * 10n ** 18n : 0n;
-  if (mainnet() && existsSync(GAS_FILE)) {
-    const b = budget({ plan, tier: TIER, units, gas: JSON.parse(readFileSync(GAS_FILE, "utf8")) as GasTable, baseFeeWei: startBase, setupKeys: [] });
-    if (b.totalWithHeadroom > 0n && b.totalWithHeadroom < capWei) capWei = b.totalWithHeadroom;
-  }
+  // ADR-033: the same cap as before (min(50 HSK, the tier's budget with headroom)), now in a tested pure helper; the
+  // preflight floors (ADR-032/033) never feed into it
+  const capWei = tierCapWei(mainnet(), mainnet() && existsSync(GAS_FILE) ? budget({ plan, tier: TIER, units, gas: JSON.parse(readFileSync(GAS_FILE, "utf8")) as GasTable, baseFeeWei: startBase, setupKeys: [] }).totalWithHeadroom : undefined);
   // ADR-025: the tier cap spans the whole batch SESSION (every resumed run of this tier on this profile), not one process —
   // a Stop + resume must not grant the tier's budget again. The session starts at this tier's first journal row.
-  const firstRow = readJournal().filter((r) => r.tier === TIER && r.profile === profileName()).map((r) => Date.parse(r.startedAt ?? r.at)).filter(Number.isFinite);
-  const batchStart = firstRow.length ? Math.min(...firstRow) : Date.now();
-  const spentWei = (): bigint => {
-    const f = paths().spendFile;
-    if (!existsSync(f)) return 0n;
-    const eff = new Map<string, { kind: string; chainId: number; amount: string; at: string; phase: string; label: string }>();
-    for (const l of readFileSync(f, "utf8").split("\n").filter(Boolean)) {
-      const x = JSON.parse(l) as { id: string; kind: string; chainId: number; amount: string; at: string; phase: string; label: string };
-      eff.set(`${x.kind}:${x.id}`, x);
-    }
-    let s = 0n;
-    for (const x of eff.values()) if (x.kind === "gas" && x.phase !== "void" && x.chainId === HSK_TESTNET && Date.parse(x.at) >= batchStart && !/^fund /.test(x.label)) s += BigInt(x.amount);
-    return s;
-  };
+  const batchStart = batchSessionStart(readJournal(), TIER, profileName()) ?? Date.now();
+  // the session ledger's HSK gas since the batch session started — the SAME function preflight prints per role (ADR-033)
+  const spentWei = (): bigint => (existsSync(paths().spendFile) ? ledgerGasSince(readFileSync(paths().spendFile, "utf8").split("\n"), batchStart, HSK_TESTNET).total : 0n);
   if (mainnet()) console.log(`  fee guard: start base fee ${startBase / 10n ** 9n} gwei · tier cap ${formatEther(capWei)} HSK for the batch session since ${new Date(batchStart).toISOString()} (already spent ${formatEther(spentWei())} HSK)`);
 
   // ---------------------------------------------------------------- mandates (lazy, journalled, reused)
@@ -306,6 +293,14 @@ async function main(): Promise<void> {
     // a network the running stack does not serve (e.g. no Eth Sepolia funds yet) is SKIPPED with the reason — never a failure
     const pm = plan.mandates.find((x) => x.id === it.mandate)!;
     if (pm.chain === ETH_SEPOLIA && !c.stack.sepoliaSellers?.length) return { status: "skipped", retry: true, note: "Eth Sepolia is not served by the running stack (no Sepolia USDC / RPC, or CHAINPE_SEPOLIA=off) — fund it (npm run fund:roles -- --send --sepolia) and re-run" };
+    // ADR-033: on mainnet a direct unit needs the payer's USDC.e on 177 — checked BEFORE the mandate registration or any
+    // reservation (nothing spent); short → a `retry` skip (pending, never counted, never a failure that stops the batch)
+    if (it.kind === "direct" && mainnet()) {
+      const payer = signer === "local" ? roleAddress(env, ROLES.find((x) => x.role === "localPayer")!)! : getAddress(c.stack.mpcPayer);
+      const bal = (await hsk.readContract({ address: getAddress(c.manifest.contracts.BridgedUSDC!.address), abi: MOCK_USDC_ABI, functionName: "balanceOf", args: [payer] }).catch(() => undefined)) as bigint | undefined;
+      const blocked = directRailBlocked({ isMainnet: true, balanceRaw: bal, needRaw: micros(pm.maxPerPaymentUsdc) });
+      if (blocked) return { status: "skipped", retry: true, note: blocked };
+    }
     if (liveGuard && it.kind === "hsp" && liveGuard.livePayments() >= liveGuard.paymentCap) throw new Stop(`live HSP payment cap reached (${liveGuard.livePayments()}/${liveGuard.paymentCap}) — stopping BEFORE reserving (nothing spent). Start the next session on purpose (mainnet-day.md "HSP"), then re-run: finished units are skipped`);
     const mandateId = await mandateFor(it.mandate!);
     const m = plan.mandates.find((x) => x.id === it.mandate)!;
@@ -431,7 +426,7 @@ async function main(): Promise<void> {
     }
     if (mainnet()) {
       await feeGuard();
-      if (spentWei() >= capWei) throw new Stop(`tier cap reached: ${formatEther(spentWei())} HSK spent ≥ ${formatEther(capWei)} HSK — stopping`);
+      if (tierCapReached(true, spentWei(), capWei)) throw new Stop(`tier cap reached: ${formatEther(spentWei())} HSK spent ≥ ${formatEther(capWei)} HSK — stopping`);
     }
     // public TESTNET only: the ADR-013 A2 pre-flight top-up before every unit (the attack scripts register their own
     // mandates and drain the principal's small testnet floor). Mainnet never funds (§2: by hand, from the budget).
@@ -492,8 +487,11 @@ function report(ran: number): void {
   console.log(`  reviews per seller: ${JSON.stringify(cnt.reviewsBySeller)} · disputes ${cnt.disputes} · attacks ${cnt.attacks.join(",") || "—"} · refusals ${cnt.refusals} · rogue ${cnt.rogue} · /try ${cnt.tryRuns}`);
   const mockRows = [...latestByUnit(rows).values()].filter((r) => r.status === "done" && r.label === "HSP mock");
   if (mockRows.length) console.log(`  exercised under the HSP MOCK (not counted): networks ${[...new Set(mockRows.map((r) => r.paymentChainId))].join(", ")} · sellers ${[...new Set(mockRows.map((r) => r.seller))].join(", ")} · approval ${mockRows.filter((r) => r.approval).length} · cancel/release ${mockRows.filter((r) => r.cancelled).length}`);
+  // ADR-033: the direct rail on mainnet — pending units are listed, never counted
+  const dr = directRailReport({ plan, tier: TIER, journal: rows, profile: profileName() });
+  if (dr) console.log(`  ${dr.line}${dr.pending.length ? ` — pending (not counted): ${dr.pending.join(", ")}` : ""}`);
   console.log(gaps.length ? `  ROADMAP §4 gaps (${gaps.length}):\n${gaps.map((g) => `    - ${g}`).join("\n")}` : "  ROADMAP §4: every item covered");
-  writeFileSync(join(paths().shared, "evidence-batch-report.json"), JSON.stringify({ at: new Date().toISOString(), profile: profileName(), tier: TIER, scale: SCALE, counters: cnt, gaps, rehearsal: rehearsal() }, null, 2));
+  writeFileSync(join(paths().shared, "evidence-batch-report.json"), JSON.stringify({ at: new Date().toISOString(), profile: profileName(), tier: TIER, scale: SCALE, counters: cnt, gaps, ...(dr ? { directRail: dr } : {}), rehearsal: rehearsal() }, null, 2));
 }
 
 main().catch((e) => {
