@@ -31,12 +31,12 @@ export function StatementPanel({ net, ix, snap, mandateId, verified }: { net: Le
   const h = st?.header as Record<string, unknown> | undefined;
   const asOf = h?.asOf as { hskBlock?: string } | undefined;
   return (
-    <div className="border border-rule bg-sheet px-4 py-3" data-testid="statement" data-mandate={mandateId}>
+    <div className="glass px-5 py-4" data-testid="statement" data-mandate={mandateId}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p>Mandate <Hash value={mandateId} />{snap.latest?.exports?.[mandateId.toLowerCase()] ? <span className="text-sm text-soft"> · published by the ledger: {snap.latest.exports[mandateId.toLowerCase()]!.rows} row(s)</span> : null}</p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy || !ix} className="rounded-sm border-2 border-ink px-3 py-1 font-semibold disabled:opacity-50" data-testid="statement-build" onClick={() => void run(false)}>{busy ? "Reading chain…" : "Download statement"}</button>
-          <button type="button" disabled={busy || !ix} className="rounded-sm border border-rule px-3 py-1 text-sm disabled:opacity-50" title="A new statement at the current HSK head (not comparable with the published file)" onClick={() => void run(true)}>as of latest block</button>
+          <button type="button" disabled={busy || !ix} className="btn btn-dark disabled:opacity-50" data-testid="statement-build" onClick={() => void run(false)}>{busy ? "Reading chain…" : "Download statement"}</button>
+          <button type="button" disabled={busy || !ix} className="btn btn-ghost disabled:opacity-50" title="A new statement at the current HSK head (not comparable with the published file)" onClick={() => void run(true)}>as of latest block</button>
         </div>
       </div>
       {err ? <p className="mt-2 text-bad" data-testid="statement-error">{err}</p> : null}
@@ -55,9 +55,9 @@ export function StatementPanel({ net, ix, snap, mandateId, verified }: { net: Le
               : <p className="mt-1"><Badge tone="warn"><span data-testid="statement-match">differs from the ledger's published statement (e.g. a row could not be verified here)</span></Badge></p>
           ) : null}
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" className="rounded-sm border border-ink px-3 py-1 text-sm font-semibold" data-testid="dl-csv" onClick={() => download(`${st.fileBase}.csv`, st.csv, "text/csv;charset=utf-8")}>CSV</button>
-            <button type="button" className="rounded-sm border border-ink px-3 py-1 text-sm font-semibold" data-testid="dl-json" onClick={() => download(`${st.fileBase}.json`, st.json, "application/json")}>JSON</button>
-            <button type="button" className="rounded-sm border border-rule px-3 py-1 text-sm" onClick={() => window.print()}>Print / Save as PDF</button>
+            <button type="button" className="btn btn-ghost" data-testid="dl-csv" onClick={() => download(`${st.fileBase}.csv`, st.csv, "text/csv;charset=utf-8")}>CSV</button>
+            <button type="button" className="btn btn-ghost" data-testid="dl-json" onClick={() => download(`${st.fileBase}.json`, st.json, "application/json")}>JSON</button>
+            <button type="button" className="btn btn-ghost" onClick={() => window.print()}>Print / Save as PDF</button>
           </div>
           <ul className="mt-2 list-disc pl-5 text-xs text-soft">{(h.labels as string[]).map((l) => <li key={l}>{l}</li>)}</ul>
         </div>

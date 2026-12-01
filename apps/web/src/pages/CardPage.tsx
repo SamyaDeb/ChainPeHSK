@@ -32,9 +32,9 @@ export function CardPage({ net, receiptHash }: { net: LedgerNetwork; receiptHash
   const reason = snap.disputes?.find((d) => typeof d.receiptHash === "string" && d.receiptHash.toLowerCase() === receiptHash.toLowerCase())?.reasonJson;
   return (
     <div>
-      <p><a href={`#/proof/${receiptHash}`}>← back to the payment on /proof</a></p>
-      {err ? <p className="mt-4 border-2 border-bad px-4 py-3 text-bad" data-testid="card-error">Could not build the Card: {err}</p> : null}
-      {!card && !err ? <p className="mt-4 text-soft">Reading the signer chain from {net.label} and verifying the receipt (5 steps)…</p> : null}
+      <p><a href={`#/proof/${receiptHash}`} className="btn btn-ghost">← back to the payment on /proof</a></p>
+      {err ? <p className="mt-4 rounded-2xl border-2 border-bad px-4 py-3 text-bad" data-testid="card-error">Could not build the Card: {err}</p> : null}
+      {!card && !err ? <p className="glass mt-4 px-5 py-4 text-soft">Reading the signer chain from {net.label} and verifying the receipt (5 steps)…</p> : null}
       {card ? (
         <div className="mt-4">
           {same === undefined ? null : same ? <p className="mb-3"><Badge tone="ok"><span data-testid="card-matches-ledger">matches the ledger's Card for this receipt</span></Badge> <span className="text-xs text-soft">(chain facts re-read here; HSP and co-signer fields come from the same published records)</span></p> : <p className="mb-3"><Badge tone="warn"><span data-testid="card-matches-ledger">differs from the ledger's Card (the chain moved on, or our records changed)</span></Badge></p>}

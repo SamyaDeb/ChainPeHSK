@@ -1,5 +1,6 @@
 import type { LedgerNetwork } from "@chainpe/ledger";
 import { safeHttpsUrl } from "../lib/net";
+import { PageHero } from "../components/ui";
 
 const QUESTIONS: [string, string][] = [
   ["Who allowed it?", "A principal-signed mandate on HSK: budget, allowed seller agents, expiry, approval threshold."],
@@ -33,34 +34,34 @@ const REPO = safeHttpsUrl(import.meta.env.VITE_REPO_URL as string | undefined);
 export function Landing({ net }: { net: LedgerNetwork }) {
   return (
     <div>
-      <h1 className="max-w-[18ch] text-[3rem] font-extrabold leading-[1.05] tracking-tight">HSP moves the money. ChainPe proves it.</h1>
-      <p className="mt-4 max-w-[60ch] text-[1.15rem] text-soft">Know-your-agent settlement for HSP: every payment an AI agent makes is reserved against a signed mandate, co-signed only when the reservation exists, and verifiable by anyone.</p>
-      <p className="mt-6 flex flex-wrap items-center gap-4">
-        <a href="#/try" data-testid="cta-try" className="border-2 border-ink bg-ink px-6 py-3 text-[1.15rem] font-bold text-paper! no-underline">Try it yourself →</a>
-        <a href="#/proof" className="text-[1.1rem] font-semibold">See the proof</a>
-      </p>
+      <PageHero eyebrow={`Know-Your-Agent for HSP · ${net.label}`} title="HSP moves the money. ChainPe proves it." lede="Know-your-agent settlement for HSP: every payment an AI agent makes is reserved against a signed mandate, co-signed only when the reservation exists, and verifiable by anyone.">
+        <p className="flex flex-wrap items-center gap-4">
+          <a href="#/try" data-testid="cta-try" className="btn btn-dark btn-lg"><span className="btn-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M5 3l15 7.5-6.5 2-2.5 7z" /></svg></span>Try it yourself →</a>
+          <a href="#/proof" className="btn btn-ghost btn-lg !px-6">See the proof</a>
+        </p>
+      </PageHero>
 
-      <h2 className="mt-12 text-[1.6rem] font-bold">Four questions every payment answers</h2>
-      <dl className="mt-4 grid gap-px bg-rule sm:grid-cols-2">
+      <h2 className="mt-14 text-[1.9rem] font-bold">Four questions every payment <span className="gtext">answers</span></h2>
+      <dl className="mt-5 grid gap-4 sm:grid-cols-2">
         {QUESTIONS.map(([q, a]) => (
-          <div key={q} className="bg-paper p-5">
+          <div key={q} className="glass p-6">
             <dt className="text-[1.2rem] font-bold">{q}</dt>
             <dd className="mt-1 text-soft">{a}</dd>
           </div>
         ))}
       </dl>
 
-      <h2 className="mt-12 text-[1.6rem] font-bold">What is different</h2>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+      <h2 className="mt-14 text-[1.9rem] font-bold">What is <span className="gtext">different</span></h2>
+      <ul className="mt-5 grid gap-4 sm:grid-cols-2">
         {UNIQUE.map(([t, d]) => (
-          <li key={t} className="border-l-4 border-link bg-sheet p-5">
+          <li key={t} className="glass p-6">
             <p className="text-[1.15rem] font-bold">{t}</p>
             <p className="mt-1 text-soft">{d}</p>
           </li>
         ))}
       </ul>
 
-      <aside className="mt-12 border-l-4 border-warn bg-sheet p-5" aria-label="Honest scope">
+      <aside className="glass mt-14 border-l-4 !border-l-warn p-6" aria-label="Honest scope">
         <h2 className="text-[1.3rem] font-bold">Honest scope</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>HSP payments settle on Base Sepolia / Ethereum Sepolia through HSP's QA environment. Contracts, identity, reservations, receipts and a direct rail live on HSK.</li>
@@ -74,10 +75,10 @@ export function Landing({ net }: { net: LedgerNetwork }) {
       </aside>
 
       <section className="mt-12" aria-labelledby="roadmap">
-        <h2 id="roadmap" className="text-[1.6rem] font-bold">Public roadmap</h2>
-        <ol className="mt-4 grid gap-px bg-rule" data-testid="roadmap">
+        <h2 id="roadmap" className="text-[1.9rem] font-bold">Public roadmap</h2>
+        <ol className="list-card mt-5" data-testid="roadmap">
           {ROADMAP.map((r) => (
-            <li key={r.phase} className="flex flex-wrap items-baseline gap-4 bg-paper px-5 py-3">
+            <li key={r.phase} className="flex flex-wrap items-baseline gap-4 py-3">
               <span className="w-[5.5rem] font-bold">Phase {r.phase}</span>
               <span className="flex-1">{r.title}</span>
               <span className={`font-semibold ${r.status === "done" ? "text-ok" : r.status === "now" ? "text-warn" : "text-soft"}`}>{r.status === "done" ? "✓ done" : r.status === "now" ? "● in progress" : "○ next"}</span>
