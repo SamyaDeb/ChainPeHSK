@@ -5,7 +5,7 @@
 > **Status when this prompt was written (Nov 24, after verifying Phase 3):**
 > - **Phase 3 code is green.** `build + typecheck + test + e2e:all + rehearsal:all` → exit 0: 105 contract tests, 286 Vitest (+1 skipped golden-live), all e2e and rehearsal steps.
 > - **Phase 3 has not run on a public chain yet.** `docs/evidence/phase3.md` is empty.
-> - **HSP allowlist is not active.** On 2026-11-24 the Mac `223.185.33.100`, the VPS `189.72.154.215` and `2a02:4780:63:daeb::1` all returned a Cloudflare 403 on `/health`.
+> - **HSP allowlist is not active.** On 2026-11-24 the Mac `<home IP, redacted>`, the VPS `189.72.154.215` and `2a02:4780:63:daeb::1` all returned a Cloudflare 403 on `/health`.
 > - **HSK testnet 133 is funded.** The deployer has 0.1 HSK. The Guardian HSK writer, principal and agent were topped up from the funder `0xC58D…7b45` (`npm run fund:roles`).
 > - **Base Sepolia is half funded.** The funder holds 20 test USDC but **0 ETH**. The payment writer, mock relayer and both payers are still unfunded until the funder gets Base Sepolia ETH.
 > - **Uncommitted changes from the planning session.** New `scripts/fund-roles.ts` (+ `fund:roles` script). Lowered testnet minimums in `scripts/lib/profile.ts` (0.08 / 0.03 / 0.008 / 0.008 HSK, sized from the measured 1 gwei). These need review and tests (Part A).

@@ -1,4 +1,4 @@
-# Pitch deck — 6 slides (draft)
+# Pitch deck — 6 slides (early draft; superseded by deck-6-slides.md)
 1. **The four questions.** "An agent just paid 0.50 USDC. Who allowed it? Did the seller deserve it? What was delivered?
    Who is liable?" Today, nobody can answer. One line: HSP moves the money; ChainPe proves it.
 2. **How it works (one diagram).** Principal signs a mandate → agent quotes a seller (ERC-8004) → **reserve on HSK** →

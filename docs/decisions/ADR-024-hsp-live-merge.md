@@ -3,7 +3,7 @@
 - **Status:** accepted (2026-11-25)
 - **Scope:** HSP integration only. **No contract change, no payment-policy change** (fee cap, mandate rules, co-signer
   rules untouched). One Guardian check was *tightened* (L1), one transient-error path was made explicit (L2).
-- **Context:** HSP confirmed the QA allowlist. `/health` from each host once: Mac `223.185.33.100` IPv4 200;
+- **Context:** HSP confirmed the QA allowlist. `/health` from each host once: Mac `<home IP, redacted>` IPv4 200;
   VPS `189.72.154.215` IPv4 200, VPS IPv6 `2a02:4780:63:daeb::1` **403**. Gate line written with the IPv4 addresses only
   and `HSP_IP_FAMILY=4` pinned in `.env` (ADR-010 B18); `HSP_MODE=mock` removed from `.env` (go-live-merge.md §1).
   `go-live-merge.md` promised "zero code changes"; the first live run disproved that once (L1).

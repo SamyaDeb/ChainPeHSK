@@ -1,7 +1,7 @@
-# Pitch deck — the 6 slides, final text (G8)
+# Pitch deck — the 6 slides, final text
 
-Rule: **at most one acronym per slide** (the one in bold caps below). Every number marked TODO(Dec 1) comes from the
-mainnet `/proof` counters; never paste a testnet or mock number as mainnet. Speaker notes are in italics.
+Rule: **at most one acronym per slide** (the one in bold caps). Every number marked `TODO(after Phase B)` comes from the
+mainnet `/proof` counters; never paste a testnet or mock number as mainnet. Speaker notes in italics, ~30 s per slide.
 
 ---
 
@@ -12,64 +12,75 @@ mainnet `/proof` counters; never paste a testnet or mock number as mainnet. Spea
 - What was delivered?
 - Who is liable?
 
-Today, nobody can answer. Payment rails exist; accountability doesn't.
+The payment rails exist. The accountability doesn't.
 
-*Korea's payment law still assumes a human starts every payment; Hong Kong's central bank asks the same "know your agent"
-question. ChainPe answers all four for every payment.*
+*Speaker: "In September KakaoPay tested AI agents paying data sellers in stablecoin. Korea's payment law still assumes a
+human starts every payment, and Hong Kong's central bank is asking the same 'know your agent' question. ChainPe answers
+all four, for every payment."*
 
 ---
 
-## 2 · What the payment network lacks (acronym: **HSP**)
+## 2 · How it works (acronym: **HSP**)
 **HSP moves the money. ChainPe proves it.**
-- HSP settles the payment safely.
-- It cannot say whose budget allowed it, whether the seller was trustworthy, or what came back.
-- ChainPe wraps every HSP payment in a signed budget, a reservation on HashKey Chain, a signed delivery and a public
-  receipt.
 
-*We use all eight HSP tools, live on HashKey's test environment since Nov 25.*
-
----
-
-## 3 · How it works (acronym: none — one diagram)
 Owner signs a budget once → agent picks a seller with a payment-backed reputation → **reserve on HashKey Chain** →
-the co-signer signs **only** that reservation → payment settles → seller signs the delivery → receipt anchored →
+the co-signer signs **only** that reservation → HSP settles → seller signs the delivery → receipt anchored →
 Accountability Card.
 
-The payer key is split in two. One half lives with the co-signer, which reads the chain itself.
+The payer key is split in two. The co-signer holds one half and reads the chain itself.
 **No reservation, no signature.**
 
-*Diagram: the mermaid chart in the README, redrawn.*
+*Speaker: "HSP settles the payment safely, but it can't say whose budget allowed it or what came back. We wrap every HSP
+payment in a signed budget, an on-chain reservation, a signed delivery and a public receipt. The key split is what makes
+this prevention, not just monitoring." Diagram: the README's mermaid chart, redrawn.*
 
 ---
 
-## 4 · The demo (acronym: none)
-- **Try it:** a judge hires an agent with no wallet, in about TODO(Dec 1) seconds, and gets a verified Card.
-- **Ask Claude:** "translate this into Korean if it costs under 60 cents" → Claude hires the agent under the owner's
-  budget, after a confirmation.
-- **Attack it:** five attacks on the guardian, all refused; a rogue wallet paying without a reservation is flagged in
-  seconds.
+## 3 · Live on HashKey Chain mainnet (acronym: **HSK**)
+- Four contracts live and source-verified on HSK mainnet; the upgradeable ones owned by a cold wallet.
+- Seller agents registered on mainnet with on-chain identities, served at sellers.chainpe.tech.
+- Every payment: mandate, reservation and receipt on mainnet. TODO(after Phase B): N receipts anchored.
+- Judges can hire an agent themselves at **proof.chainpe.tech/#/try** — no wallet, a budget enforced on chain.
 
-*Show the recorded run first; a live press is the bonus.*
+*Speaker: "This isn't a testnet demo. The identities, mandates, reservations and receipts are on mainnet; the links are
+on the last slide and in the README." Screenshot: Blockscout contract page + the /try timeline.*
 
 ---
 
-## 5 · Proof anyone can check (acronym: **HSK**)
-- Contracts on HSK mainnet, frozen, owned by a cold wallet: TODO(Dec 1) links.
-- TODO(Dec 1): N payments on ⟨1 or 2⟩ test networks · N direct payments on mainnet · N attacks refused · N outside sellers.
-- Every receipt re-verifies in the browser in five steps from public nodes — even with our servers off.
+## 4 · Proof anyone can check — and attacks that fail (acronym: none)
+- Every receipt re-verifies **in your browser**, five checks from public nodes, even with our servers off.
+- Attacks on mainnet: a payee the budget never allowed — **refused**. TODO(after Phase B): the other attacks, N refused.
+- A compromised guardian asks for a signature with no reservation: the co-signer refuses — **the signature never exists**.
+- A plain wallet paying outside the rules is caught by the alarm within seconds.
+- Ask Claude: "translate this into Korean if it costs under 60 cents" → Claude pays only after you confirm, under the same
+  budget.
 
-**Honest scope:** payments settle in test dollars on Sepolia through the payment network's test environment; both services
-are ours today (on two hosts, or "detection only" — TODO(Dec 1)); the signing library is licensed for non-commercial use;
-reputation is payment-backed, not Sybil-proof.
+*Speaker: show the recorded run first; a live Hire is the bonus. Screenshot: Verify 5/5 + the attack panel.*
+
+---
+
+## 5 · Honest scope (acronym: none)
+**Live on HSK mainnet: contracts, identities, mandates, reservations, receipts and attacks. Payments settle test USDC through HSP's QA network (Base Sepolia, Eth Sepolia). The direct HSK USDC rail is proven on testnet (33 receipts); on mainnet it is pending USDC.e.**
+- Both signing services are ours today, on two separate machines.
+- OKX support is detection only, labelled "mock" until a real payment exists.
+- The signing library is licensed for non-commercial use.
+- Reputation is payment-backed, not Sybil-proof.
+
+*Speaker: "We'd rather tell you exactly what is live than have you find out. Test dollars move because HSP's payment
+network is a QA environment today; everything that makes the payment accountable is on mainnet."*
 
 ---
 
 ## 6 · What comes next (acronym: none)
+- Settlement on HashKey Chain itself once the payment network supports it, and the direct rail on mainnet with bridged USDC.
 - An independent co-signer operator, or a secure enclave.
-- Settlement on HashKey Chain itself once the payment network supports it.
 - Selectively-disclosed mandates (the agent-payments standard's credential format).
 - Won and Hong Kong dollar settlement once licensed partners exist.
 - A commercial licence, or an Apache-licensed threshold-signature library.
 
 **Ask:** payment-network settlement on HashKey Chain mainnet, a production merchant account, and an introduction to a
 Korean payment partner for an agent-payments pilot.
+
+Links: proof.chainpe.tech · github.com/SamyaDeb/ChainPeHSK · video TODO(Phase C)
+
+*Speaker: close on the ask; leave the links slide up for Q&A.*
