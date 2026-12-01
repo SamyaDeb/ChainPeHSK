@@ -12,7 +12,7 @@ import {
   caip2, CHAINPE_TYPES, deliveryHash as computeDeliveryHash, hashCheckout, hashDispute, IDENTITY_REGISTRY_ABI, mandateDomain, randomBytes32, receiptDomain,
   MANDATE_REGISTRY_ABI, RECEIPT_REGISTRY_ABI, REPUTATION_REGISTRY_ABI, requestHash as computeRequestHash, type Checkout, type ClosedMandate,
 } from "@chainpe/core";
-import { discover, discoverIds, type FeedbackFile, type Registries, type SellerListing } from "./discovery.js";
+import { discover, discoverIds, sellerUrl, type FeedbackFile, type Registries, type SellerListing } from "./discovery.js";
 import { TxSender, type SpendLedger } from "@chainpe/node-kit";
 
 export interface BuyerConfig {
@@ -116,8 +116,13 @@ export class BuyerSdk {
     const method = (p.method ?? "POST").toUpperCase();
     // ADR-019 b-6: the route must stay on the seller's own origin (a registration path like //host/x must not redirect)
     if (!/^\/(?!\/)[A-Za-z0-9/_.~-]{0,120}$/.test(p.path)) throw new HireError("verify", "route path must be a plain path on the seller's host");
-    const url = new URL(p.path, p.seller.baseUrl);
-    if (url.origin !== new URL(p.seller.baseUrl).origin) throw new HireError("verify", "route path leaves the seller's origin");
+    // the base may carry a path prefix (a seller behind a reverse proxy): join without dropping it
+    const base = new URL(p.seller.baseUrl);
+    const prefix = base.pathname.replace(/\/+$/, "");
+    const url = sellerUrl(p.seller.baseUrl, p.path);
+    if (url.origin !== base.origin) throw new HireError("verify", "route path leaves the seller's origin");
+    // no dot-segment may climb out of the prefix: the URL must be exactly <base prefix><route path>
+    if (url.pathname !== `${prefix}${p.path}`) throw new HireError("verify", "route path leaves the seller's base path");
     const body = p.body ?? "";
     const send = p.transport ?? ((headers: Record<string, string> = {}) => fetch(url, { method, headers: { "content-type": "application/json", ...headers }, ...(method !== "GET" ? { body } : {}) }));
     const ev = p.onEvent ?? (() => undefined);
@@ -135,7 +140,8 @@ export class BuyerSdk {
     const wallet = (await this.pub.readContract({ address: this.cfg.registries.identity, abi: IDENTITY_REGISTRY_ABI, functionName: "getAgentWallet", args: [checkout.sellerAgentId] })) as Address;
     if (!isAddressEqual(signer, wallet) || !isAddressEqual(checkout.payTo, wallet)) throw new HireError("verify", "checkout not signed by / payable to the seller's ERC-8004 agentWallet");
     if (checkout.sellerAgentId !== p.seller.agentId) throw new HireError("verify", "checkout is for a different agentId than the one we chose");
-    if (checkout.requestHash !== computeRequestHash(method, `${url.pathname}${url.search}`, body)) throw new HireError("verify", "checkout.requestHash does not bind our request");
+    // the proxy strips the prefix, so the seller binds (and re-checks) the route path relative to its base
+    if (checkout.requestHash !== computeRequestHash(method, `${url.pathname.slice(prefix.length)}${url.search}`, body)) throw new HireError("verify", "checkout.requestHash does not bind our request");
     if (quote.settlement !== p.seller.settlement) throw new HireError("verify", "settlement differs from the registration file");
     if (p.maxPriceUsdMicros !== undefined && checkout.priceUsdMicros > p.maxPriceUsdMicros) throw new HireError("verify", `the seller's checkout asks ${checkout.priceUsdMicros} USD micros, above the approved ${p.maxPriceUsdMicros}`);
 

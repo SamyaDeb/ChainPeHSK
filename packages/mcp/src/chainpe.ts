@@ -21,7 +21,7 @@ export const mcpSchema = z
     CHAINPE_MANDATE_ID: hex32,
     CHAINPE_GUARDIAN_URL: z.string().url(),
     CHAINPE_GUARDIAN_TOKEN: minSecret(32),
-    /** optional JSON {"<agentId>": "<baseUrl>"} — sellers running on this machine (testnet / rehearsal) */
+    /** optional JSON {"<agentId>": "<baseUrl>"} — sellers running on this machine (testnet / rehearsal); a baseUrl may carry a path prefix (https://host/translate-en-kr) */
     CHAINPE_SELLER_URLS: z.string().default("{}"),
     CHAINPE_LOCAL: bool.default(false),
     CHAINPE_WEB_URL: z.string().url().optional(),

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Address } from "viem";
-import { loadRegistration, offlinePlanner, planCheapestEligible, DEFAULT_LLM_MODEL, type SellerCandidate } from "../src/index.js";
+import { BuyerSdk, loadRegistration, offlinePlanner, planCheapestEligible, sellerBaseOf, sellerUrl, DEFAULT_LLM_MODEL, type SellerCandidate } from "../src/index.js";
+
+const ZERO = "0x0000000000000000000000000000000000000000" as Address;
 
 const file = { type: "https://eips.ethereum.org/EIPS/eip-8004#registration-v1", name: "S", "io.chainpe": { settlement: "hsp", merchantName: "ChainPe", priceUsd: "0.50", paymentNetworks: [] } };
 const dataUri = `data:application/json;base64,${Buffer.from(JSON.stringify(file)).toString("base64")}`;
@@ -43,5 +45,48 @@ describe("planner (offline default)", () => {
   });
   it("the optional LLM planner defaults to the current Claude model id (never used by tests or e2e)", () => {
     expect(DEFAULT_LLM_MODEL).toBe("claude-opus-5-5");
+  });
+});
+
+describe("seller base URL (path-prefixed sellers behind a reverse proxy)", () => {
+  const routes = [{ path: "/translate" }, { path: "/a2a" }];
+  it("keeps the path prefix of the web endpoint, minus the route path", () => {
+    expect(sellerBaseOf("https://sellers.chainpe.tech/translate-en-kr/translate", routes)).toBe("https://sellers.chainpe.tech/translate-en-kr");
+    expect(sellerBaseOf("https://h.example/a/b/translate", routes)).toBe("https://h.example/a/b");
+  });
+  it("is the bare origin for non-prefixed sellers, no route list, or no matching route", () => {
+    expect(sellerBaseOf("https://h.example/translate", routes)).toBe("https://h.example");
+    expect(sellerBaseOf("http://127.0.0.1:8812/translate", routes)).toBe("http://127.0.0.1:8812");
+    expect(sellerBaseOf("https://h.example/translate-en-kr/translate", [])).toBe("https://h.example");
+    expect(sellerBaseOf("https://h.example/x/other", routes)).toBe("https://h.example");
+  });
+  it("joins without dropping the prefix (new URL(path, base) would)", () => {
+    expect(sellerUrl("https://sellers.chainpe.tech/translate-en-kr", "/translate").href).toBe("https://sellers.chainpe.tech/translate-en-kr/translate");
+    expect(sellerUrl("https://sellers.chainpe.tech/translate-en-kr/", "/translate").href).toBe("https://sellers.chainpe.tech/translate-en-kr/translate");
+    expect(sellerUrl("http://127.0.0.1:8812", "/translate").href).toBe("http://127.0.0.1:8812/translate");
+  });
+});
+
+describe("hire: request URL and origin/base guards", () => {
+  const sdk = new BuyerSdk({ hskRpcUrl: "http://127.0.0.1:1", hskChainId: 177, registries: { identity: ZERO, reputation: ZERO, receipts: ZERO, mandates: ZERO, trustedGuardians: [] }, agentKey: `0x${"11".repeat(32)}`, guardianUrl: "http://127.0.0.1:1", guardianToken: "t", local: true });
+  const seller = (baseUrl: string) => ({ agentId: 1n, name: "s", endpoint: "", baseUrl, agentWallet: ZERO, agentURI: "", settlement: "hsp" as const, priceUsd: "0.5", routes: [] });
+  const quoteUrl = async (baseUrl: string, path: string) => {
+    const seen: string[] = [];
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (u: URL | string) => (seen.push(String(u)), new Response("{}", { status: 404 }))) as typeof fetch;
+    try {
+      await expect(sdk.hire({ seller: seller(baseUrl), mandateId: `0x${"00".repeat(32)}`, path })).rejects.toThrow(/expected 402, got 404/);
+    } finally {
+      globalThis.fetch = real;
+    }
+    return seen[0];
+  };
+  it("requests <base prefix><route path> for prefixed and non-prefixed sellers", async () => {
+    expect(await quoteUrl("https://sellers.chainpe.tech/translate-en-kr", "/translate")).toBe("https://sellers.chainpe.tech/translate-en-kr/translate");
+    expect(await quoteUrl("https://h.example", "/translate")).toBe("https://h.example/translate");
+  });
+  it("refuses paths that leave the origin or climb out of the base prefix", async () => {
+    await expect(sdk.hire({ seller: seller("https://h.example/p"), mandateId: `0x${"00".repeat(32)}`, path: "//evil.example/x" })).rejects.toThrow(/plain path/);
+    await expect(sdk.hire({ seller: seller("https://h.example/p"), mandateId: `0x${"00".repeat(32)}`, path: "/../other/x" })).rejects.toThrow(/base path/);
   });
 });
