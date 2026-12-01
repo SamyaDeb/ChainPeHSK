@@ -17,6 +17,8 @@ Built for the **HSK Chain Horizon Hackathon · Seoul — Track 2: Agent Payments
 
 Until Dec 1 the evidence is on HSK **testnet** 133: a fresh clone's `npm run web:dev` shows the published testnet
 snapshot (33 anchored receipts, `apps/web/public/data/testnet/`), each one re-verifiable in the browser.
+Of those 33, **10 are the direct HSK rail (1 disputed)**, 3 are live HSP and 20 are HSP mock (never counted). The direct
+HSK USDC rail is proven there; **on mainnet it is pending USDC.e** (none can be bridged before the hackathon, ADR-033).
 
 ## Live on HSK mainnet (chain 177, deployed 2026-11-30)
 
@@ -69,7 +71,8 @@ is watched by the rogue alarm instead (detection).
 
 ## Honest scope
 - **Payments:** HSP settles test USDC through HSP's QA environment: live on Base Sepolia since Nov 25 (3 payments); Eth Sepolia
-  ⟨TODO(Dec 1): after the first-sepolia unit⟩. Contracts, identities, reservations, receipts and a direct payment rail live on HSK. Anything made
+  ⟨TODO(Dec 1): after the first-sepolia unit⟩. Contracts, identities, mandates, reservations, receipts and attacks live on HSK mainnet. The direct HSK USDC rail is proven
+  on testnet (10 receipts, 1 disputed); mainnet pending USDC.e (ADR-033). Anything made
   through our local HSP mock is labelled "HSP mock" and never counted.
 - **Who runs what:** the Guardian and the co-signer are separate deterministic services with separate key shares, both run
   by us today. On testnet both shares sat on one machine (not 2-of-2 security, ADR-007 D7); mainnet refuses that and needs

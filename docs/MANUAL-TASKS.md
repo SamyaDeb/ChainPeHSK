@@ -214,6 +214,9 @@ docs/PROGRESS.md (Phase 7). Decisions: ADR-023. Fixes: ADR-021. Runbook: docs/ru
   - No exchange withdraws USDC on HSK, and there is no DEX liquidity. Checks before and after, step by step:
     docs/reference/phase7/bridged-usdc.md. **Send a small test deposit first.**
   - Without it, the direct rail is skipped and the batch runs `--hsp-mock all` (labelled, never counted).
+  - **Dec 1 (ADR-033): not before the hackathon.** The 8 lean direct units stay in the plan; the batch skips each one before
+    any spend (`retry` skip) and reports "direct HSK rail: proven on testnet (10 receipts, 1 disputed), mainnet pending
+    USDC.e". They run on a later batch run if USDC.e ever arrives.
 - [ ] **(by Nov 30) Mainnet HSK, the measured budget** (`npm run evidence:batch -- --budget --tier minimum --assume-hsp live`;
   500 gwei, ×1.5, deployer ×2). It **replaces** the "Dec 1" figures below:
   - **deployer 17.5 HSK** (deploy 6.1 + sellers 1.4, × 2, + ≤ 5 outside sellers);

@@ -2,6 +2,17 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Phase B step 1 (2026-12-01) — floors + direct rail scripts-only fixes (ADR-033); PHASE-B-PROMPT.md rewritten
+- Preflight (read-only, mainnet lean): the 4 HSK roles GO as `budget − done` (deployer 7.94 − 7.6939 deploy+sellers = 0.2461;
+  writer 12.26; principal 2.18 − 0.1655 a1 = 2.0145; agent 0.77), actual ledger spend printed beside it (principal 0.1439).
+  GO hspE2e, register, rogue, refusal, mainnetRpc. NO-GO direct (pending USDC.e), deploy (frozen floor, no redeploy), sepoliaE2e.
+- ADR-032 amended: lean-mainnet only (minimum/testnet/rehearsal unchanged); deploy readiness keeps the frozen floor; the tier
+  cap and the per-role actual spend share one ledger function. Owner: keep PLANNED cost (not actual).
+- Direct rail: no USDC.e before Dec 3. Direct units are `retry` skips before any spend; report line "direct HSK rail: proven on
+  testnet (10 receipts, 1 disputed), mainnet pending USDC.e" (owner chose 10, not 33: 33 is the whole snapshot). With it the
+  dispute and the lean reviews (all on direct units) are pending too.
+- PHASE-B-PROMPT.md (repo root): Stage 0 (no USDC) + Stage 1 (test USDC); no Stage 2. No on-chain writes this session.
+
 ## Phase B Stage 0 (2026-12-01) — a1 DONE on mainnet; a3 guard → ADR-032
 - Batch runs on the Mac against the VPS stack (`.data/mainnet/stack.json` + ssh -L tunnel, owner OK); co-signer VM on keyed
   dRPC (preflight mainnetRpc GO). a1 4/4 (PAYEE_NOT_ALLOWED; tx 0x901faf…33ef, principal −0.144).
