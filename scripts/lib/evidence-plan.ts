@@ -345,3 +345,42 @@ export function measureGas(rows: JournalRow[], hskChainId: number, unitKey: (r: 
   for (const [k, m] of sum) out[k] = Object.fromEntries([...m].map(([role, g]) => [role, Number(g / BigInt(n.get(k)!))]));
   return out;
 }
+
+// ------------------------------------------------------------------ ADR-032: mainnet floors = what is still to do
+/** The base fee the mainnet floors were sized at (ADR-019 c-M1 / ADR-027: `--budget --base-fee-gwei 500`). */
+export const FLOOR_BASE_FEE_WEI = 500n * 10n ** 9n;
+
+/**
+ * ADR-032: the part of a tier's mainnet floors the journal shows is used up, per role (wei, with the tier's headroom): the
+ * BUDGETED cost (gas table × FLOOR_BASE_FEE_WEI × headroom) of each unit and each `mandate:<id>` setup row the journal
+ * records as `done` for this tier on this profile (latest row per unit). Never the actual spend: subtracting the actual
+ * spend from a floor would make `balance ≥ floor − spent` always true. Subtracting the PLANNED cost of FINISHED work keeps
+ * the guard: a role that spent more than planned, or lost gas on failed units, still falls below its floor.
+ * Failed / skipped units subtract nothing; work the journal does not record (deploy, sellers) neither. A `setup:<key>` row
+ * (one-off setup done outside the batch, e.g. the /try sandbox mandate) subtracts `gas.setup[<key>]`; it counts no evidence.
+ */
+export function doneBudget(p: { plan: Plan; tier: Tier; journal: JournalRow[]; gas: GasTable; profile: string; baseFeeWei?: bigint }): Map<string, bigint> {
+  const fee = p.baseFeeWei ?? FLOOR_BASE_FEE_WEI;
+  const gas = new Map<string, bigint>();
+  const add = (row: Record<string, number> | undefined) => {
+    for (const [role, g] of Object.entries(row ?? {})) gas.set(role, (gas.get(role) ?? 0n) + BigInt(g));
+  };
+  for (const r of latestByUnit(p.journal.filter((x) => x.tier === p.tier && x.profile === p.profile)).values()) {
+    if (r.status !== "done") continue;
+    if (r.unit.startsWith("mandate:")) { add(p.gas.setup[r.unit]); continue; }
+    // one-off setup done outside the batch (e.g. `setup:sandboxMandate`, S0-2), journalled by hand with its real tx
+    if (r.unit.startsWith("setup:")) { add(p.gas.setup[r.unit.slice("setup:".length)]); continue; }
+    const item = p.plan.items.find((x) => x.id === r.item);
+    if (item) add(p.gas.perUnit[costKey({ item, review: !!r.reviewed })]);
+  }
+  const h = headroomOf(p.plan, p.tier);
+  const out = new Map<string, bigint>();
+  for (const [role, g] of gas) out.set(role, (g * fee * BigInt(Math.round(headroomFor(h, role) * 100))) / 100n);
+  return out;
+}
+
+/** ADR-032: a role's mainnet floor once `done` of it is used up — never above the frozen floor, never below 0. */
+export function remainingFloor(floor: bigint, done: bigint | undefined): bigint {
+  const d = done ?? 0n;
+  return d >= floor ? 0n : floor - d;
+}

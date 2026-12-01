@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { budget, costKey, countEvidence, expandPlan, headroomOf, measureGas, requirementGaps, tierRequirements, validatePlan, type GasTable, type JournalRow } from "../lib/evidence-plan.js";
+import { budget, costKey, countEvidence, doneBudget, expandPlan, FLOOR_BASE_FEE_WEI, headroomOf, measureGas, remainingFloor, requirementGaps, tierRequirements, validatePlan, type GasTable, type JournalRow } from "../lib/evidence-plan.js";
 import { MAINNET_FLOORS } from "../lib/profile.js";
 
 const ROOT = join(__dirname, "../..");
@@ -165,5 +165,65 @@ describe("evidence plan (Phase 7 A2, ROADMAP §4 as data)", () => {
       expect(MAINNET_FLOORS.lean.guardianHskWriter).toBeLessThanOrEqual(12.2695); // what the writer holds on 177
       expect(MAINNET_FLOORS.lean.guardianHskWriter - spend).toBeGreaterThanOrEqual(2 * hspUnit);
     });
+  });
+});
+
+describe("ADR-032: mainnet floors = the tier budget minus the PLANNED cost of finished work", () => {
+  const gas = JSON.parse(readFileSync(join(ROOT, "ops/phase7/gas-table.json"), "utf8")) as GasTable;
+  const E = (x: number) => BigInt(Math.round(x * 1e6)) * 10n ** 12n;
+  const lean = (o: Partial<JournalRow>) => row({ tier: "lean", profile: "mainnet", ...o });
+  const a1 = lean({ unit: "a1#1", item: "a1", kind: "script" });
+
+  it("a done a1 lowers the principal floor by its planned cost (gas × 500 gwei × the lean ×1.15)", () => {
+    const d = doneBudget({ plan, tier: "lean", journal: [a1], gas, profile: "mainnet" });
+    const want = (BigInt(gas.perUnit["script:a1"]!.principal!) * FLOOR_BASE_FEE_WEI * 115n) / 100n;
+    expect(d.get("principal")).toBe(want);
+    // the real Dec 1 case: principal 2.036040 after a1, floor 2.18 → GO again; agent / writer untouched
+    expect(remainingFloor(E(MAINNET_FLOORS.lean.principal), d.get("principal"))).toBeLessThanOrEqual(E(2.03604));
+    expect(d.has("guardianHskWriter")).toBe(false);
+    expect(d.has("agent")).toBe(false);
+  });
+
+  it("the guard still fires: the floor drops by the PLAN, not by the actual spend", () => {
+    const d = doneBudget({ plan, tier: "lean", journal: [a1], gas, profile: "mainnet" });
+    const f = remainingFloor(E(MAINNET_FLOORS.lean.principal), d.get("principal"));
+    // a principal that lost 0.5 HSK on a1 (3× its plan) is below the lowered floor
+    expect(E(MAINNET_FLOORS.lean.principal) - E(0.5) < f).toBe(true);
+  });
+
+  it("failed, skipped, other-tier and other-profile rows subtract nothing; a retried unit counts once", () => {
+    const rows = [
+      lean({ unit: "a3#1", item: "a3", kind: "script", status: "failed" }),
+      lean({ unit: "a5#1", item: "a5", kind: "script", status: "skipped" }),
+      row({ unit: "a1#1", item: "a1", kind: "script", tier: "minimum", profile: "mainnet" }),
+      row({ unit: "a1#1", item: "a1", kind: "script", tier: "lean", profile: "testnet" }),
+    ];
+    expect(doneBudget({ plan, tier: "lean", journal: rows, gas, profile: "mainnet" }).size).toBe(0);
+    const twice = doneBudget({ plan, tier: "lean", journal: [a1, a1], gas, profile: "mainnet" });
+    expect(twice.get("principal")).toBe(doneBudget({ plan, tier: "lean", journal: [a1], gas, profile: "mainnet" }).get("principal"));
+    // a unit that later fails again is not done any more (latest row wins)
+    expect(doneBudget({ plan, tier: "lean", journal: [a1, { ...a1, status: "failed" }], gas, profile: "mainnet" }).size).toBe(0);
+  });
+
+  it("a done mandate setup row subtracts its setup cost; the writer uses its ADR-031 ×1.09", () => {
+    const m = plan.mandates[0]!.id;
+    const hsp = plan.items.find((x) => x.kind === "hsp" && !x.approval && !x.cancel)!;
+    const d = doneBudget({ plan, tier: "lean", gas, profile: "mainnet", journal: [lean({ unit: `mandate:${m}`, item: m }), lean({ unit: `${hsp.id}#1`, item: hsp.id })] });
+    expect(d.get("principal")).toBe((BigInt(gas.setup[`mandate:${m}`]!.principal!) * FLOOR_BASE_FEE_WEI * 115n) / 100n);
+    expect(d.get("guardianHskWriter")).toBe((BigInt(gas.perUnit.hsp!.guardianHskWriter!) * FLOOR_BASE_FEE_WEI * 109n) / 100n);
+  });
+
+  it("a hand-journalled `setup:<key>` row (the /try sandbox mandate) subtracts its setup cost and counts no evidence", () => {
+    const r = lean({ unit: "setup:sandboxMandate", item: "sandboxMandate", kind: "script" });
+    const d = doneBudget({ plan, tier: "lean", gas, profile: "mainnet", journal: [r] });
+    expect(d.get("principal")).toBe((BigInt(gas.setup.sandboxMandate!.principal!) * FLOOR_BASE_FEE_WEI * 115n) / 100n);
+    const c = countEvidence([r]);
+    expect([c.hsp, c.direct, c.refusals, c.rogue, c.tryRuns, c.attacks.length]).toEqual([0, 0, 0, 0, 0, 0]);
+  });
+
+  it("remainingFloor never goes above the frozen floor nor below 0", () => {
+    expect(remainingFloor(E(2), undefined)).toBe(E(2));
+    expect(remainingFloor(E(2), 0n)).toBe(E(2));
+    expect(remainingFloor(E(2), E(3))).toBe(0n);
   });
 });

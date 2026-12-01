@@ -2,6 +2,12 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Phase B Stage 0 (2026-12-01) — a1 DONE on mainnet; a3 guard → ADR-032
+- Batch runs on the Mac against the VPS stack (`.data/mainnet/stack.json` + ssh -L tunnel, owner OK); co-signer VM on keyed
+  dRPC (preflight mainnetRpc GO). a1 4/4 (PAYEE_NOT_ALLOWED; tx 0x901faf…33ef, principal −0.144).
+- a3 refused (preflight hspE2e NO-GO: lean floors = whole-batch budget). Owner chose the fix: ADR-032, floors lowered by
+  the PLANNED cost of done journal units (never actual spend, never raised). Ledger: docs/evidence/mainnet-evidence.md.
+
 ## Merge into main (2026-12-01) — `main` = G1–G12 + OKX CLI fix + ADR-031 + the whole phase7-mainnet line
 - Merged `okx-cli-addresses` (onchainos 4.6.13 signer fix) and `phase7-mainnet` (unlock, mainnet deploy, sellers, Guardian,
   co-signer (b), hosts, Turnstile) into `main`. The lean-tier files both lines added (plan, ADR-027, evidence plan, profile,

@@ -73,7 +73,8 @@ is watched by the rogue alarm instead (detection).
   through our local HSP mock is labelled "HSP mock" and never counted.
 - **Who runs what:** the Guardian and the co-signer are separate deterministic services with separate key shares, both run
   by us today. On testnet both shares sat on one machine (not 2-of-2 security, ADR-007 D7); mainnet refuses that and needs
-  a second host (topology (b), ⟨confirmed or "detection only" fallback — TODO(Dec 1)⟩). An unreserved signature needs both
+  a second host (topology (b), confirmed Dec 1: share A with the Guardian on the VPS, share B in a Multipass VM on the
+  owner's Mac over Tailscale, ADR-028 — the Mac must be on for payments). An unreserved signature needs both
   services to collude, and is detected in any case. Roadmap: a TEE or an independent co-signer operator.
 - **Keys:** the operational role keys (deployer, Guardian writer, principal, agent) are hot keys with small balances
   (≤ 24 HSK in all); on mainnet (from Dec 1) contract ownership sits with a cold wallet — the deploy refuses without it and

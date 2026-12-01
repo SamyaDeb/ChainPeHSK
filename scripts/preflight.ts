@@ -19,6 +19,7 @@ import {
   ROOT, ROLES, MPC_PAYER_ROLE, SEPOLIA_ROLES, SEPOLIA_MPC_PAYER, BASE_SEPOLIA, ETH_SEPOLIA, HSK_TESTNET, PUBLIC_USDC, EXPECTED_USDC_DOMAIN, EXPECTED_HSK_USDC_DOMAIN, EXPLORER,
   loadEnv, loadCosignerEnv, rpcs, roleAddress, readManifest, rehearsal, mainnet, type RoleDef,
 } from "./lib/profile.js";
+import { doneBudget, remainingFloor, validatePlan, type GasTable, type JournalRow, type Tier } from "./lib/evidence-plan.js";
 import { defaultStackConfig, ensureKeys, mpcAddress, mpcKeygen, paths, ports, profileName } from "./lib/stack.js";
 import { SpendLedger } from "@chainpe/node-kit";
 import { familyFetch, parseEgressProxy, parseIpFamily, type EgressProxy } from "@chainpe/hsp";
@@ -240,6 +241,26 @@ export async function gateState(env: Record<string, string> = loadEnv()): Promis
   return { allowlistLine: true, ips, ...(egressIp ? { egressIp } : {}), ipMatch: d.ipMatch, cloudflareLatched: latched, open, reason: open ? `open — ${d.reason}` : !d.ipMatch ? d.reason : "Cloudflare latch tripped (.data/hsp-cloudflare-latch.json)" };
 }
 
+/**
+ * ADR-032: on HSK mainnet the HSK floors are the tier's whole batch budget (ADR-027), so the first unit's own gas turned
+ * every later script unit NO-GO. Each HSK floor is lowered by the PLANNED cost of the work the batch journal records as
+ * done (`doneBudget`), never by the actual spend, and never raised. Testnet / rehearsal: unchanged.
+ */
+export function mainnetRemainingFloors(defs: RoleDef[], journalFile = join(paths().shared, "evidence-batch.jsonl")): RoleDef[] {
+  if (!mainnet() || !existsSync(journalFile)) return defs;
+  const plan = validatePlan(JSON.parse(readFileSync(join(ROOT, "ops/phase7/evidence-plan.json"), "utf8")));
+  const gas = JSON.parse(readFileSync(join(ROOT, "ops/phase7/gas-table.json"), "utf8")) as GasTable;
+  const journal = readFileSync(journalFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as JournalRow);
+  const tier = (process.env.EVIDENCE_TIER === "lean" ? "lean" : "minimum") as Tier;
+  const done = doneBudget({ plan, tier, journal, gas, profile: profileName() });
+  return defs.map((d) => {
+    const f = d.native?.[HSK_TESTNET];
+    const used = done.get(d.role);
+    if (f === undefined || !used) return d;
+    return { ...d, native: { ...d.native, [HSK_TESTNET]: remainingFloor(f, used) } };
+  });
+}
+
 export async function runPreflight(): Promise<Preflight> {
   const env = loadEnv();
   const r = rpcs(env);
@@ -263,7 +284,7 @@ export async function runPreflight(): Promise<Preflight> {
   };
 
   const mpc = mpcAddress();
-  const roleDefs = [...ROLES, MPC_PAYER_ROLE];
+  const roleDefs = [...mainnetRemainingFloors(ROLES), MPC_PAYER_ROLE];
   const check = async (defs: RoleDef[], out: Preflight["roles"]) => {
   for (const d of defs) {
     const address = d.role === "mpcPayer" ? mpc : roleAddress(env, d);

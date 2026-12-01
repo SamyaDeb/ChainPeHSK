@@ -34,10 +34,10 @@ Every payment an agent makes through HSP:
 ## Built on HSK mainnet (Dec 1)
 | Contract | Address |
 |---|---|
-| MandateRegistry | ⟨hsk.blockscout.com link — TODO(Dec 1)⟩ |
-| ReceiptRegistry | ⟨link — TODO(Dec 1)⟩ |
-| ERC-8004 IdentityRegistry | ⟨link — TODO(Dec 1)⟩ |
-| ERC-8004 ReputationRegistry | ⟨link — TODO(Dec 1)⟩ |
+| MandateRegistry | [`0x84120F91F829A8328ace664D0dB0a4093e21849f`](https://hsk.blockscout.com/address/0x84120F91F829A8328ace664D0dB0a4093e21849f) |
+| ReceiptRegistry | [`0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0`](https://hsk.blockscout.com/address/0xeF5736be129C46d92E4d217B9e81Dc8F3E3515D0) |
+| ERC-8004 IdentityRegistry | [`0xC4893c235699E8Eb071972fC21DEba81131c2783`](https://hsk.blockscout.com/address/0xC4893c235699E8Eb071972fC21DEba81131c2783) |
+| ERC-8004 ReputationRegistry | [`0xC025cf92b31Dd7a313F269a4f711d6baE54663b6`](https://hsk.blockscout.com/address/0xC025cf92b31Dd7a313F269a4f711d6baE54663b6) |
 Ownership of both ERC-8004 proxies goes to a cold wallet (MAINNET_OWNER; the deploy refuses without it), checked by `npm run verify:deployment`; the
 Mandate and Receipt registries have no owner and no upgrade path.
 Contracts are frozen (`contracts/FROZEN.json`): the deployed runtime equals the frozen bytecode (`npm run freeze:check -- --onchain`).
@@ -53,8 +53,8 @@ Never paste a testnet or mock number here. For reference, the testnet snapshot (
   are on HSK mainnet. HSP QA access is live for our egress IPs (first live payment-safe payment on Nov 25, golden
   `cart_hash` / `payment_hash` matched). Any row made through our local HSP mock (development, tests) is labelled
   "HSP mock" and never counted.
-- The Guardian and the co-signer are both run by us (separate services and key shares, ⟨TODO(Dec 1): on two hosts, or the
-  "detection only" fallback⟩). Roadmap: a TEE or an independent operator.
+- The Guardian and the co-signer are both run by us (separate services and key shares on two hosts: share A with the Guardian on a VPS, share B in a VM on
+  the team's Mac, mTLS over Tailscale — ADR-028). Roadmap: a TEE or an independent operator.
 - The MPC co-signer uses DKLs23 under Silence Laboratories' Non-Commercial licence: licensed for the hackathon; the
   production path is a commercial licence or an Apache-licensed threshold-ECDSA library.
 - The operational role keys are hot keys with small balances (≤ 24 HSK in all); on mainnet, contract ownership sits with a cold wallet.
