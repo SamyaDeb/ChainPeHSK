@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from "react";
 import type { LedgerNetwork } from "@chainpe/ledger";
 import { short, txUrl } from "../lib/net";
+import logoMark from "../logo-mark.png";
 
 export function Badge({ tone, children, title }: { tone: "ok" | "bad" | "warn" | "plain"; children: ReactNode; title?: string }) {
   return <span title={title} className={`badge badge-${tone}`}>{children}</span>;
@@ -56,8 +57,8 @@ export function ThemeToggle() {
 /** The four-circle ChainPe mark (same as the landing). */
 export function Mark({ size = 40 }: { size?: number }) {
   return (
-    <span className="orb" style={{ width: size, height: size }}>
-      <svg width={size * 0.46} height={size * 0.46} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.9" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4" /><circle cx="12" cy="16.4" r="4.4" /><circle cx="7.6" cy="12" r="4.4" /><circle cx="16.4" cy="12" r="4.4" /></svg>
+    <span className="orb logo-orb" style={{ width: size, height: size }}>
+      <img src={logoMark} width={Math.round(size * 0.72)} height={Math.round(size * 0.72)} alt="" aria-hidden="true" draggable={false} />
     </span>
   );
 }
