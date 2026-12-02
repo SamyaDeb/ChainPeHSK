@@ -20,7 +20,8 @@
   (Dec 1) → new rows read "HSP (unverified)"; re-synced from `/var/lib/chainpe/guardian/hsp-snapshots.jsonl` (append-only,
   old file a prefix; backup kept) → all 9 rows HSP live, verified. Published generation `20261202145446-9c184e` (data only).
 - Counters: HSP 9 (Base Sepolia 7, Eth Sepolia 2), attacks A1–A5 + ROGUE_B, violations 4 (2 are the testnet OKX artefacts),
-  approvals counter 0 although hsp-approval carries a principal approval (open question).
+  approvals counter 0 → resolved by PR #11 (co-signer feed https://chainpe.tech/api/cosigner/v1/…): after pulling it, generation
+  `20261202152600-74400d` (published, network.json sha 518dcae9…) shows 8 co-signer approvals (the 9th row is OKX: no co-signer), 0 refusals.
 - Balances: writer@177 8.8127 → 6.4101, principal 1.2468 → 0.9358 HSK.
 
 ## OKX unit S1-4 (2026-12-02) — DONE: real OKX Agentic Wallet payment, anchored on HSK mainnet, Card 5/5

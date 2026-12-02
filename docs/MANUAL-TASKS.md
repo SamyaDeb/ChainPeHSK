@@ -135,7 +135,7 @@ Branch `gaps-g1-g12` (not pushed, not merged). What closed and why the rest is g
 
 - [ ] **(Dec 2) Judge `/try` runs: only 2 live-HSP slots left on the VPS LiveGuard (8/10)** after the batch (an extra
   outside-fallback payment ran, see PROGRESS). Writer 6.41 HSK covers them (~0.49 each) and the direct units later (~4.2).
-- [ ] **(Dec 2) Ledger `approvals` counter reads 0** although hsp-approval (`0x548f4d32…`) carries a principal-signed approval:
+- [x] **(resolved 2026-12-02 by PR #11: the mainnet co-signer feed was a dead loopback URL; generation 20261202152600-74400d shows 8 co-signer approvals, Cards read "co-signed (chain-proven)") (Dec 2) Ledger `approvals` counter reads 0** although hsp-approval (`0x548f4d32…`) carries a principal-signed approval:
   check what the counter counts before quoting "approval on both rails".
 
 ## 💰 Mainnet funding sheet: the `lean` tier, ≤ 24 HSK in all (ADR-027, 2026-11-30)
