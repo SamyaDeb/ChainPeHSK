@@ -1,5 +1,7 @@
 # ChainPe in Claude Desktop (MCP, stdio)
 
+> The full step-by-step guide is now [docs/developers/claude-desktop-mcp.md](../developers/claude-desktop-mcp.md).
+
 The `chainpe` MCP server (`packages/mcp`) gives Claude four tools:
 
 | Tool | What it does | Spends? |
