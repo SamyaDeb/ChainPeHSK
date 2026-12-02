@@ -99,3 +99,10 @@ html.lenis,html.lenis body{height:auto}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,154,82,.55)}100%{box-shadow:0 0 0 7px rgba(47,154,82,0)}}
 
 .logo-orb{background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 6px 14px rgba(0,0,0,.35)}
+
+/* top navbar page links (glass pills on the hero); below 1100px they move to their own scrollable row */
+.nav-links{display:flex;align-items:center;gap:4px;margin:0;padding:5px;list-style:none;border-radius:28px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.75);box-shadow:0 4px 18px rgba(20,60,140,.08);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.nav-links a{display:block;padding:10px 16px;border-radius:22px;color:#16171B;font-size:15px;font-weight:500;white-space:nowrap;text-decoration:none;transition:background .2s}
+.nav-links a:hover,.nav-links a:focus-visible{background:rgba(255,255,255,.85)}
+@media (max-width:1100px){.nav-links{order:3;width:100%;overflow-x:auto;scrollbar-width:none}.nav-links::-webkit-scrollbar{display:none}.top-nav{padding:20px 20px 0 !important}}
+@media (max-width:600px){.top-nav{gap:12px !important;padding:16px 14px 0 !important}.top-nav > a:first-child{font-size:19px !important;gap:9px !important}.top-nav > a:first-child .logo-orb{width:42px !important;height:42px !important}.top-nav > a:first-child img{width:30px;height:30px}.top-nav > a.shine{height:44px !important;padding:0 16px 0 6px !important;gap:9px !important;font-size:14px !important}.top-nav > a.shine > span{width:30px !important;height:30px !important}}
