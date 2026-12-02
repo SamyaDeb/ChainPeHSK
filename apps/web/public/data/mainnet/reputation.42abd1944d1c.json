@@ -1,0 +1,88 @@
+{
+ "schema": 1,
+ "generationId": "20261202145212-366375",
+ "network": "mainnet",
+ "headBlocks": {
+  "177": "30937923",
+  "84532": "66505576",
+  "11155111": "12257339"
+ },
+ "generatedAt": "2026-12-02T14:52:23.582Z",
+ "mode": "live",
+ "labels": [
+  "HSK mainnet"
+ ],
+ "kind": "reputation",
+ "data": {
+  "0": {
+   "raw": 1,
+   "backed": 0,
+   "disputes": 0,
+   "score": null,
+   "volumeUsdMicros": "0",
+   "totalSettledUsdMicros": "800200",
+   "distinctPayingMandates": 3,
+   "receipts": 4,
+   "washFlagged": 0,
+   "unbacked": 1,
+   "disputedReviews": 0,
+   "label": "payment-backed, not Sybil-proof"
+  },
+  "1": {
+   "raw": 0,
+   "backed": 0,
+   "disputes": 0,
+   "score": null,
+   "volumeUsdMicros": "0",
+   "totalSettledUsdMicros": "2000552",
+   "distinctPayingMandates": 4,
+   "receipts": 4,
+   "washFlagged": 0,
+   "unbacked": 0,
+   "disputedReviews": 0,
+   "label": "payment-backed, not Sybil-proof"
+  },
+  "2": {
+   "raw": 0,
+   "backed": 0,
+   "disputes": 0,
+   "score": null,
+   "volumeUsdMicros": "0",
+   "totalSettledUsdMicros": "0",
+   "distinctPayingMandates": 0,
+   "receipts": 0,
+   "washFlagged": 0,
+   "unbacked": 0,
+   "disputedReviews": 0,
+   "label": "payment-backed, not Sybil-proof"
+  },
+  "3": {
+   "raw": 0,
+   "backed": 0,
+   "disputes": 0,
+   "score": null,
+   "volumeUsdMicros": "0",
+   "totalSettledUsdMicros": "300060",
+   "distinctPayingMandates": 1,
+   "receipts": 1,
+   "washFlagged": 0,
+   "unbacked": 0,
+   "disputedReviews": 0,
+   "label": "payment-backed, not Sybil-proof"
+  },
+  "4": {
+   "raw": 0,
+   "backed": 0,
+   "disputes": 0,
+   "score": null,
+   "volumeUsdMicros": "0",
+   "totalSettledUsdMicros": "0",
+   "distinctPayingMandates": 0,
+   "receipts": 0,
+   "washFlagged": 0,
+   "unbacked": 0,
+   "disputedReviews": 0,
+   "label": "payment-backed, not Sybil-proof"
+  }
+ }
+}

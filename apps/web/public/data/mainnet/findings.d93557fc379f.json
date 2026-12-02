@@ -1,0 +1,74 @@
+{
+ "schema": 1,
+ "generationId": "20261202152600-74400d",
+ "network": "mainnet",
+ "headBlocks": {
+  "177": "30938944",
+  "84532": "66515795",
+  "11155111": "12257490"
+ },
+ "generatedAt": "2026-12-02T15:26:12.190Z",
+ "mode": "live",
+ "labels": [
+  "HSK mainnet"
+ ],
+ "kind": "findings",
+ "data": [
+  {
+   "kind": "VIOLATION",
+   "chainId": 84532,
+   "txHash": "0x1a45f3d8e034fa74a21fb10485ba14dd4264333a6b6650ec1e6c22ce9e1d1d26",
+   "payer": "0xE870Ee80a9F04232A2e0c343cd14aF409c6ed02d",
+   "evidence": [
+    {
+     "chainId": 84532,
+     "tx": "0x1a45f3d8e034fa74a21fb10485ba14dd4264333a6b6650ec1e6c22ce9e1d1d26",
+     "what": "payment transfer"
+    }
+   ],
+   "message": "Payment 0x1a45f3d8e034fa74a21fb10485ba14dd4264333a6b6650ec1e6c22ce9e1d1d26 has no reservation on HSK → VIOLATION (10000 from 0xE870Ee80a9F04232A2e0c343cd14aF409c6ed02d to 0x43b7027Ea8B5F2c82487c901bAd615Ad3A291440)"
+  },
+  {
+   "kind": "VIOLATION",
+   "chainId": 11155111,
+   "txHash": "0x0a6d5103cf6e54da97a6a73dce19d33cb89c7bf1bffca890b11e089453f9931c",
+   "payer": "0xBf673d09973b0121b835AC27D7CF0f399ad9486b",
+   "evidence": [
+    {
+     "chainId": 11155111,
+     "tx": "0x0a6d5103cf6e54da97a6a73dce19d33cb89c7bf1bffca890b11e089453f9931c",
+     "what": "payment transfer"
+    }
+   ],
+   "message": "Payment 0x0a6d5103cf6e54da97a6a73dce19d33cb89c7bf1bffca890b11e089453f9931c has no reservation on HSK → VIOLATION (500051 from 0xBf673d09973b0121b835AC27D7CF0f399ad9486b to 0x743e959Ce9489A1765E939dF48Bd6Cdba1A68cf6)"
+  },
+  {
+   "kind": "VIOLATION",
+   "chainId": 11155111,
+   "txHash": "0x4ccc28d210f305d25bc6265b008c19dac45c2d4bcfbfba2fe3f2bd146bbaa0ed",
+   "payer": "0xBf673d09973b0121b835AC27D7CF0f399ad9486b",
+   "evidence": [
+    {
+     "chainId": 11155111,
+     "tx": "0x4ccc28d210f305d25bc6265b008c19dac45c2d4bcfbfba2fe3f2bd146bbaa0ed",
+     "what": "payment transfer"
+    }
+   ],
+   "message": "Payment 0x4ccc28d210f305d25bc6265b008c19dac45c2d4bcfbfba2fe3f2bd146bbaa0ed has no reservation on HSK → VIOLATION (10000 from 0xBf673d09973b0121b835AC27D7CF0f399ad9486b to 0x43b7027Ea8B5F2c82487c901bAd615Ad3A291440)"
+  },
+  {
+   "kind": "VIOLATION",
+   "chainId": 11155111,
+   "txHash": "0xa9faf3c449ea542e1db916d82bd82d014ea832566a9363a0039be30e8bd11616",
+   "payer": "0xBf673d09973b0121b835AC27D7CF0f399ad9486b",
+   "evidence": [
+    {
+     "chainId": 11155111,
+     "tx": "0xa9faf3c449ea542e1db916d82bd82d014ea832566a9363a0039be30e8bd11616",
+     "what": "payment transfer"
+    }
+   ],
+   "message": "Payment 0xa9faf3c449ea542e1db916d82bd82d014ea832566a9363a0039be30e8bd11616 has no reservation on HSK → VIOLATION (10000 from 0xBf673d09973b0121b835AC27D7CF0f399ad9486b to 0x43b7027Ea8B5F2c82487c901bAd615Ad3A291440)"
+  }
+ ]
+}

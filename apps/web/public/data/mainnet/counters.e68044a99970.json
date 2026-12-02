@@ -1,0 +1,31 @@
+{
+ "schema": 1,
+ "generationId": "20261202145212-366375",
+ "network": "mainnet",
+ "headBlocks": {
+  "177": "30937923",
+  "84532": "66505576",
+  "11155111": "12257339"
+ },
+ "generatedAt": "2026-12-02T14:52:23.582Z",
+ "mode": "live",
+ "labels": [
+  "HSK mainnet"
+ ],
+ "kind": "counters",
+ "data": {
+  "hspPaymentsByNetwork": {
+   "Ethereum Sepolia": 2,
+   "Base Sepolia": 2
+  },
+  "hspPayments": 4,
+  "directHsk": 0,
+  "outsideSellers": 0,
+  "selfTestSellers": 0,
+  "attacksRefused": 6,
+  "cosignerRefusals": 0,
+  "violations": 4,
+  "mockRehearsal": 0,
+  "rows": 9
+ }
+}

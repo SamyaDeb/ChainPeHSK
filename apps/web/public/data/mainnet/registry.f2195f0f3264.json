@@ -1,0 +1,17 @@
+{
+ "schema": 1,
+ "generationId": "20261202145446-9c184e",
+ "network": "mainnet",
+ "headBlocks": {
+  "177": "30938006",
+  "84532": "66506444",
+  "11155111": "12257351"
+ },
+ "generatedAt": "2026-12-02T14:54:57.914Z",
+ "mode": "live",
+ "labels": [
+  "HSK mainnet"
+ ],
+ "kind": "registry",
+ "data": []
+}

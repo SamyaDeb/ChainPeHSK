@@ -1,0 +1,17 @@
+{
+ "schema": 1,
+ "generationId": "20261202152600-74400d",
+ "network": "mainnet",
+ "headBlocks": {
+  "177": "30938944",
+  "84532": "66515795",
+  "11155111": "12257490"
+ },
+ "generatedAt": "2026-12-02T15:26:12.190Z",
+ "mode": "live",
+ "labels": [
+  "HSK mainnet"
+ ],
+ "kind": "disputes",
+ "data": []
+}
