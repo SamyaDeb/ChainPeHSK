@@ -84,6 +84,6 @@
   "0x43b7027Ea8B5F2c82487c901bAd615Ad3A291440",
   "0xCA8356cf09B1A3Fb1A331706940d0f59D429430c"
  ],
- "cosignerRefusalsUrl": "http://127.0.0.1:8849/v1/refusals",
+ "cosignerRefusalsUrl": "https://chainpe.tech/api/cosigner/v1/refusals",
  "cosignerScope": "co-signer on a separate host (topology b: share B in a VM on the owner's Mac, mTLS over Tailscale; share A with the Guardian on the VPS) — both run by the ChainPe team (ADR-028)"
 }
