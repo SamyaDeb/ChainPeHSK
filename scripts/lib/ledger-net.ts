@@ -20,6 +20,9 @@ export function assertPublicRpc(u: string): void {
   if (!PUBLIC_RPC.test(u.replace(/\/$/, ""))) throw new Error(`RPC ${u} is not a plain public https URL`);
 }
 
+/** The mainnet co-signer's public refusals feed (ops/vps/nginx/chainpe-root.conf → 100.64.221.19:8549). */
+export const MAINNET_COSIGNER_FEED = "https://chainpe.tech/api/cosigner/v1/refusals";
+
 export function buildLedgerNetwork(): LedgerNetwork {
   const m = readManifest();
   if (!m?.contracts.MandateRegistry || !m.contracts.ReceiptRegistry || !m.contracts.IdentityRegistry || !m.contracts.ReputationRegistry) throw new Error("no deployment manifest — deploy first");
@@ -76,8 +79,11 @@ export function buildLedgerNetwork(): LedgerNetwork {
     mockRelayers: relayers,
     ourSellerAgentIds: Object.values(m.sellers).map((s) => s.agentId),
     ourAddresses: [...new Set([...ROLES.map((r) => roleAddress(env, r)).filter((a): a is Address => !!a), ...(mpc ? [getAddress(mpc)] : [])])],
-    // the co-signer's public feed is loopback-only on this machine; a deployed /proof sets its own (VPS) URL
-    cosignerRefusalsUrl: `http://127.0.0.1:${P.cosignerPublic}/v1/refusals`,
+    // The co-signer's public read-only feed. Mainnet (ADR-028): the co-signer is on another host, so the snapshot writer
+    // reads it through chainpe.tech (nginx → the co-signer's :8549 over Tailscale), which works from the VPS and from the
+    // owner's Mac alike. Testnet / rehearsal: a local process on this machine. COSIGNER_FEED_URL overrides both.
+    // network.json is pinned into the explorer by hash: changing this value needs the explorer rebuilt in the same deploy.
+    cosignerRefusalsUrl: env.COSIGNER_FEED_URL || (main && !local ? MAINNET_COSIGNER_FEED : `http://127.0.0.1:${P.cosignerPublic}/v1/refusals`),
     // ADR-007 D7: on testnet / rehearsal the co-signer is a separate local process, not a separate host. ADR-035: on
     // mainnet it is topology (b) (ADR-028) — a separate host — and the Card says so (both services are still run by us)
     cosignerScope: main

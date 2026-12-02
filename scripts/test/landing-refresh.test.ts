@@ -35,8 +35,23 @@ describe("landing:refresh on the testnet snapshot", () => {
     });
   });
 
-  it("the committed apps/landing/lib/live-data.json is up to date with the testnet snapshot", () => {
-    expect(JSON.parse(readFileSync(LIVE_FILE, "utf8"))).toEqual(JSON.parse(JSON.stringify(d)));
+  it("the committed apps/landing/lib/live-data.json is a real snapshot's output", () => {
+    const live = JSON.parse(readFileSync(LIVE_FILE, "utf8")) as ReturnType<typeof refresh>;
+    if (live.network === "testnet") {
+      // the testnet snapshot is committed: the file must be exactly what landing:refresh makes of it
+      expect(live).toEqual(JSON.parse(JSON.stringify(d)));
+      return;
+    }
+    // mainnet (the published site since 2026-12-02): its snapshot lives on the server, not in git, so check the shape and
+    // the honesty rules instead of recomputing
+    expect(live).toMatchObject({ network: "mainnet", networkLabel: "HSK mainnet", hskChainId: 177 });
+    expect(live.generationId).toMatch(/^\d{14}-[0-9a-f]{6}$/);
+    expect(live.counts.verified).toBeLessThanOrEqual(live.counts.receipts);
+    expect(live.counts.hspLive + live.counts.directHsk).toBeLessThanOrEqual(live.counts.receipts);
+    if (live.liveReceipt) {
+      expect(live.liveReceipt.receiptHash).toMatch(/^0x[0-9a-f]{64}$/);
+      expect(live.liveReceipt.tag).not.toMatch(/mock/i);
+    }
   });
 
   it("refuses a missing network, a tampered file and a snapshot of another network", () => {
