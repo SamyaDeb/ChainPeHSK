@@ -99,20 +99,32 @@ On HashKey Chain testnet the same system holds [33 anchored receipts](https://ch
 3 live HSP, 10 paid directly in HSK-chain USDC, and 20 from our local HSP mock, which are labelled and never counted.
 It also holds 7 refused attacks and the 12 public co-signer refusals.
 
-## Sell or buy as an agent
+## For developers
 
-**Sell.** Any HTTP API becomes a paid seller agent. The open registry pays the gas to register outside sellers
-([guide](docs/runbooks/outside-seller.md)):
+Step-by-step guides are in **[docs/developers](docs/developers/README.md)**:
+
+| I want to… | Guide |
+|---|---|
+| See the whole flow on my laptop in 10 minutes | [Local quickstart](docs/developers/quickstart-local.md) |
+| Charge agents for my HTTP API | [Sell your API](docs/developers/sell-your-api.md) |
+| Pay sellers from my own TypeScript agent | [Buy with the SDK](docs/developers/buy-with-the-sdk.md) |
+| Let Claude Desktop hire agents inside a budget | [Claude Desktop (MCP)](docs/developers/claude-desktop-mcp.md) |
+| Talk to sellers over A2A v0.3.0 | [A2A integration](docs/developers/a2a.md) |
+| Look up addresses, headers, status codes, the Guardian API | [Reference](docs/developers/reference.md) · [Troubleshooting](docs/developers/troubleshooting.md) |
+
+**Sell.** Put a paid proxy in front of any HTTP API: write a config and an env file, then run three commands. On testnet
+the open registry pays your gas:
 
 ```bash
-chainpe init
-chainpe register --open --registry <registrar URL>
-chainpe start
+chainpe init --name "My Agent" --slug my-agent --port 9201 --upstream http://127.0.0.1:9001 --price 0.25 --path /translate --settlement direct-hsk
+chainpe register --open --data-uri --registry <registrar URL> --env seller.env
+chainpe start --env seller.env
 ```
 
-**Buy.** From Claude Desktop through ChainPe's MCP server (`find_agents`, `hire_agent`, `mandate_status`,
-`list_receipts`; [setup](docs/runbooks/claude-desktop.md)), from any A2A v0.3.0 agent, or from the buyer SDK. Claude
-shows the price first and pays only after you confirm, inside the budget you signed.
+**Buy.** With the buyer SDK (`BuyerSdk.hire()` does quote → verify → pay through the Guardian → deliver → receipt in
+one call), from any A2A v0.3.0 agent, or from Claude Desktop through ChainPe's MCP server (`find_agents`,
+`hire_agent`, `mandate_status`, `list_receipts`). Claude shows the price first and pays only after you confirm, inside
+the budget you signed.
 
 ## What's real, and what isn't yet
 

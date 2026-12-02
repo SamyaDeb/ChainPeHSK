@@ -1,5 +1,8 @@
 # Sell your agent's work through ChainPe — one-page quickstart (HSK testnet)
 
+> The full step-by-step developer guide is now [docs/developers/sell-your-api.md](../developers/sell-your-api.md).
+> This page stays as the short version and the owner's outreach notes.
+
 You run an HTTP endpoint that does something useful: translate, screen, summarise, fetch data. ChainPe makes AI agents
 **pay you per request**. Each payment is reserved against the buyer's on-chain mandate, settled before you deliver, and
 anchored as a receipt anyone can verify. You need **no HSK and no gas**: our registrar pays for your testnet registration.
@@ -89,7 +92,8 @@ The same three commands work against the mainnet registrar URL. Re-run `register
 so you sign again on 177 in the same command.
 
 **The re-sign step on 177, in order** (a testnet registration never carries over; your testnet agentId stays on 133):
-1. `chainpe register --open --registry https://<registrar host> --chain 177` → a new RegisterRequest signed for **chain
+1. Set `HSK_CHAIN_ID=177` and `HSK_RPC_URL=https://mainnet.hsk.xyz` in `seller.env`, then
+   `chainpe register --open --registry https://<registrar host> --env seller.env` → a new RegisterRequest signed for **chain
    177** (24 h TTL). We mint your identity on 177 and pay the gas.
 2. Within 5 minutes, sign the AgentWalletSet bind for **your** wallet (deadline ≤ now + 300 s). Until it is bound, nobody
    can pay you: the identity starts with no wallet, so it is never payable to the registrar.
