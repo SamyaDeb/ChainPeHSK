@@ -101,7 +101,8 @@ It also holds 7 refused attacks and the 12 public co-signer refusals.
 
 ## For developers
 
-Step-by-step guides are in **[docs/developers](docs/developers/README.md)**:
+Step-by-step guides are on the web at **[chainpe.tech/docs](https://chainpe.tech/docs)** (source:
+[docs/developers](docs/developers/README.md)):
 
 | I want to… | Guide |
 |---|---|

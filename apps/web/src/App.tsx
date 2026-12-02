@@ -60,7 +60,7 @@ export function App() {
       <footer className="border-t border-rule px-5 py-8 text-sm text-soft sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <span className="flex items-center gap-2"><Mark size={22} /><span><strong className="text-ink">ChainPe</strong> · know-your-agent settlement for HSP{net ? ` · ${net.label}` : ""}</span></span>
-          <span className="flex flex-wrap gap-4"><a href="#/proof">Proof</a><a href="#/attacks">Attacks</a><a href="#/agents">Agents</a><a href="#/mandate">Mandates</a><a href="#/try">Try it</a><a href="https://github.com/SamyaDeb/ChainPeHSK/tree/main/docs/developers">Developer docs</a></span>
+          <span className="flex flex-wrap gap-4"><a href="#/proof">Proof</a><a href="#/attacks">Attacks</a><a href="#/agents">Agents</a><a href="#/mandate">Mandates</a><a href="#/try">Try it</a><a href="/docs">Developer docs</a></span>
         </div>
         <p className="mt-3 max-w-[90ch]">Every figure on these pages is re-read from public RPCs in your browser. HSP payments settle test USDC through HSP's QA network; mock and rehearsal payments are labelled and never counted.</p>
       </footer>
