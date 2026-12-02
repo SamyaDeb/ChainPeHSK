@@ -12,6 +12,7 @@ const urbanist = Urbanist({
 export const metadata: Metadata = {
   title: "ChainPe — Know-Your-Agent Settlement for HSP",
   description: "HSP moves the money. ChainPe proves it. Agents hire agents under a mandate you sign once, with reservations, co-signing and receipts anchored on HSK.",
+  icons: { icon: "/favicon.png", apple: "/favicon.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

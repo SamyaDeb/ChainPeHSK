@@ -1,7 +1,8 @@
 /** The network this static build shows (build-time: VITE_NETWORK = rehearsal | testnet | mainnet) and safe link helpers. */
 import type { LedgerNetwork } from "@chainpe/ledger";
 
-export const NETWORK = (import.meta.env.VITE_NETWORK as string | undefined) ?? "testnet";
+// HSK mainnet (177) is live since 2026-11-30: it is the default; testnet / rehearsal builds name themselves (VITE_NETWORK).
+export const NETWORK = (import.meta.env.VITE_NETWORK as string | undefined) ?? "mainnet";
 /** Production builds hide the mock-rehearsal counter unless VITE_SHOW_MOCK=1 (Phase 4 §2; ADR-012 B9). The local
  *  rehearsal build shows it (everything there is a rehearsal). */
 export const SHOW_MOCK = import.meta.env.DEV || import.meta.env.VITE_SHOW_MOCK === "1" || NETWORK === "rehearsal";

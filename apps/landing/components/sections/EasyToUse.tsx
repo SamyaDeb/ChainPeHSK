@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { link } from "@/lib/links";
+import { link, LIVE } from "@/lib/links";
 
 const TABS = ["Agent Devs", "Principals", "Sellers"] as const;
 type Tab = (typeof TABS)[number];
@@ -76,7 +76,7 @@ export default function EasyToUse() {
             <p style={{ position: "relative", margin: "17px 0 0", fontSize: "16.5px", lineHeight: "24px", color: "rgba(255,255,255,0.94)" }}>Sign one mandate with a budget, caps and allowed sellers. The payer key cannot sign a payment you never reserved</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "7px" }}>
-            <span className="chip" style={{ cursor: "default" }}><span className="sql" style={{ width: "30px", height: "30px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6" fill="currentColor"></circle><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z" fill="currentColor" strokeLinejoin="round"></path></svg></span><b style={{ fontSize: "15px", fontWeight: "700" }} data-count="7" data-suffix="/7" data-d="600">7/7</b><i style={{ fontSize: "10px", color: "#9AA0AC", paddingRight: "30px" }}>Attack Scenarios Refused</i></span>
+            <span className="chip" style={{ cursor: "default" }}><span className="sql" style={{ width: "30px", height: "30px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6" fill="currentColor"></circle><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z" fill="currentColor" strokeLinejoin="round"></path></svg></span><b style={{ fontSize: "15px", fontWeight: "700" }} data-count={LIVE.counts.attacksRefused} data-d="600">{LIVE.counts.attacksRefused}</b><i style={{ fontSize: "10px", color: "#9AA0AC", paddingRight: "30px" }}>Attack Scenarios Refused</i></span>
             <button type="button" className="chip" aria-label="Network: HSK" style={{ width: "47px", padding: "0", justifyContent: "center", marginLeft: "auto" }}><span className="sql" style={{ width: "30px", height: "30px" }}><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22s-7-6.4-7-12A7 7 0 0 1 19 10c0 5.6-7 12-7 12z"></path><circle cx="12" cy="9.5" r="2.6" fill="#fff"></circle></svg></span></button>
             <a href={link.attacks} className="chip" style={{ fontSize: "15px", color: "#16171B", paddingRight: "30px" }}><span className="sq" style={{ width: "30px", height: "30px" }}><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h7M12 8.5l3.5 3.5-3.5 3.5" stroke="#1F5FE6" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round"></path></svg></span><span style={{ fontWeight: "600" }}>See Attacks</span></a>
           </div>

@@ -97,7 +97,32 @@ export async function listingOf(pub: PublicClient, reg: Registries, agentId: big
   const plain = (x: unknown) => typeof x === "string" && /^\/(?!\/)[A-Za-z0-9/_.~-]{0,80}$/.test(x);
   const routes = (cp.routes ?? [{ method: "POST", path: u.pathname, priceUsd: cp.priceUsd }]).filter((r) => plain(r.path) && /^(GET|POST|PUT)$/.test(String(r.method)) && /^\d{1,4}(\.\d{1,6})?$/.test(String(r.priceUsd)));
   if (!routes.length) throw new Error("no valid route in the registration file");
-  return { agentId, name: file.name, endpoint, baseUrl: `${u.protocol}//${u.host}`, agentWallet: wallet, agentURI: uri, settlement: cp.settlement, priceUsd: cp.priceUsd, ...(cp.tag ? { tag: cp.tag } : {}), routes };
+  return { agentId, name: file.name, endpoint, baseUrl: sellerBaseOf(u, cp.routes ? routes : []), agentWallet: wallet, agentURI: uri, settlement: cp.settlement, priceUsd: cp.priceUsd, ...(cp.tag ? { tag: cp.tag } : {}), routes };
+}
+
+/**
+ * The seller's base URL, path prefix included. A seller behind a reverse proxy (e.g. nginx `/translate-en-kr/` →
+ * 127.0.0.1:8812/) publishes `web` = `<publicUrl><route0.path>`, so the base is the `web` endpoint minus the route
+ * path it ends with. Routes are tried in order (the seller writes route 0); with no explicit route list — or no
+ * route that is a suffix of the endpoint — the base is the bare origin and the route is the endpoint's own path.
+ */
+export function sellerBaseOf(endpoint: URL | string, routes: { path: string }[]): string {
+  const u = typeof endpoint === "string" ? new URL(endpoint) : endpoint;
+  const origin = `${u.protocol}//${u.host}`;
+  for (const r of routes) {
+    if (r.path.length > 1 && u.pathname.endsWith(r.path)) {
+      const prefix = u.pathname.slice(0, -r.path.length).replace(/\/+$/, "");
+      if (prefix === "" || /^(\/[A-Za-z0-9_.~-]+)+$/.test(prefix)) return `${origin}${prefix}`;
+    }
+  }
+  return origin;
+}
+
+/** `base` (an origin, optionally with a path prefix) + a plain route path. Unlike `new URL(path, base)`, the
+ *  base's path prefix is kept: (`https://h/translate-en-kr`, `/translate`) → `https://h/translate-en-kr/translate`. */
+export function sellerUrl(base: string, path: string): URL {
+  const b = new URL(base);
+  return new URL(`${b.protocol}//${b.host}${b.pathname.replace(/\/+$/, "")}${path}`);
 }
 
 /** Listings for KNOWN agent ids — no `Registered` log scan, no reputation (callers that do not rank sellers). */

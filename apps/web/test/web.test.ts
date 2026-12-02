@@ -1,6 +1,6 @@
 /** apps/web logic units: router, safe links (XSS: only validated hex / https), network config guard. */
 import { describe, expect, it, vi } from "vitest";
-import { parseHash } from "../src/lib/router";
+import { canonicalHash, parseHash, pasteTarget } from "../src/lib/router";
 import { safeHttpsUrl, txUrl, addressUrl, usd, chainName } from "../src/lib/net";
 import type { LedgerNetwork } from "@chainpe/ledger";
 
@@ -19,6 +19,23 @@ describe("hash router", () => {
     expect(parseHash("#/proof/<script>")).toEqual({ page: "notfound", arg: "bad receipt hash" });
     expect(parseHash("#/nope")).toEqual({ page: "notfound" });
     expect(parseHash("#/mandate")).toEqual({ page: "mandate" });
+  });
+  it("internal pages: developers, aliases to canonical hashes, paste targets", () => {
+    const h = `0x${"AB".repeat(32)}`;
+    expect(parseHash("#/developers")).toEqual({ page: "developers" });
+    expect(parseHash("#/developers/x")).toEqual({ page: "notfound" });
+    expect(canonicalHash(`#/card/${h}`)).toBe(`#/proof/card/${h}`);
+    expect(parseHash(`#/card/${h}`)).toEqual({ page: "card", arg: h.toLowerCase() });
+    expect(parseHash("#/card/<script>")).toEqual({ page: "notfound", arg: "bad receipt hash" });
+    expect(canonicalHash("#/agent/7")).toBe("#/agents/7");
+    expect(parseHash("#/agent/7")).toEqual({ page: "agent", arg: "7" });
+    for (const a of ["#/app", "#/app/mandates", "#/app/mandates/new", "#/app/approvals"]) expect(parseHash(a)).toEqual({ page: "mandate" });
+    for (const c of ["#/", "#/proof", `#/proof/card/${h}`, "#/agents/3", "#/mandate", "#/try"]) expect(canonicalHash(c)).toBeNull();
+    expect(pasteTarget(` ${h} `)).toBe(`#/proof/card/${h.toLowerCase()}`);
+    expect(pasteTarget(h, "mandate")).toBe(`#/mandate/${h.toLowerCase()}`);
+    expect(pasteTarget("#12")).toBe("#/agents/12");
+    expect(pasteTarget("javascript:alert(1)")).toBeNull();
+    expect(pasteTarget("0x1234")).toBeNull();
   });
 });
 
@@ -46,9 +63,11 @@ describe("links from untrusted data", () => {
 
 describe("network config guard", () => {
   it("refuses a network.json for another network than the build shows", async () => {
-    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ ...net, name: "mainnet" })));
-    const { loadNetwork } = await import("../src/lib/net");
-    await expect(loadNetwork()).rejects.toThrow(/this build shows "testnet"/);
+    // an unnamed build shows mainnet (live since 2026-11-30): a testnet file served to it must be refused
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ ...net, name: "testnet" })));
+    const { loadNetwork, NETWORK } = await import("../src/lib/net");
+    expect(NETWORK).toBe("mainnet");
+    await expect(loadNetwork()).rejects.toThrow(/this build shows "mainnet"/);
     vi.unstubAllGlobals();
   });
 });

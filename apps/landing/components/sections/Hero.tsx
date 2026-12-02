@@ -19,24 +19,32 @@ export default function Hero() {
       <div data-parallax="0.16" aria-hidden="true" style={{ position: "absolute", right: "160px", top: "625px", width: "92px", height: "110px", borderRadius: "18px", transform: "rotate(20deg)", background: "linear-gradient(200deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03))", border: "1px solid rgba(255,255,255,0.3)" }}></div>
 
       {/* nav */}
-      <nav data-reveal="down" data-d="0" style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "24px 32px 0 32px" }}>
+      <nav data-reveal="down" data-d="0" className="top-nav" style={{ position: "relative", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "16px", padding: "24px 32px 0 32px" }}>
         <a href="/" style={{ display: "flex", alignItems: "center", gap: "14px", color: "#FFFFFF", fontSize: "24px", fontWeight: "500" }}>
-          <span className="orb" style={{ width: "57px", height: "57px", boxShadow: "inset 0 2px 5px rgba(255,255,255,0.35), 0 0 0 4px rgba(255,255,255,0.22)" }}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4"></circle><circle cx="12" cy="16.4" r="4.4"></circle><circle cx="7.6" cy="12" r="4.4"></circle><circle cx="16.4" cy="12" r="4.4"></circle></svg></span>
+          <span className="orb logo-orb" style={{ width: "57px", height: "57px", boxShadow: "inset 0 2px 5px rgba(255,255,255,0.35), 0 0 0 4px rgba(255,255,255,0.22)" }}><img src="/logo-mark.png" alt="" aria-hidden="true" width={42} height={42} style={{ display: "block" }} /></span>
           ChainPe
         </a>
-        <a className="shine" href={link.try} style={{ display: "flex", alignItems: "center", gap: "14px", height: "56px", padding: "0 26px 0 9px", borderRadius: "28px", background: "linear-gradient(180deg, #1B2232 0%, #05070C 100%)", border: "1px solid rgba(255,255,255,0.22)", color: "#FFFFFF", font: "inherit", fontSize: "15px", fontWeight: "500", cursor: "pointer", boxShadow: "0 0 0 3px rgba(255,255,255,0.18)" }}>
+        <ul className="nav-links" aria-label="Pages">
+          <li><a href={link.try}>Try It</a></li>
+          <li><a href={link.proof}>Proof</a></li>
+          <li><a href={link.attacks}>Attacks</a></li>
+          <li><a href={link.agents}>Agents</a></li>
+          <li><a href={link.mandate}>Mandates</a></li>
+          <li><a href={link.docs}>Docs</a></li>
+        </ul>
+        <a className="shine" href={link.app} style={{ display: "flex", alignItems: "center", gap: "14px", height: "56px", padding: "0 26px 0 9px", borderRadius: "28px", background: "linear-gradient(180deg, #1B2232 0%, #05070C 100%)", border: "1px solid rgba(255,255,255,0.22)", color: "#FFFFFF", font: "inherit", fontSize: "15px", fontWeight: "500", cursor: "pointer", boxShadow: "0 0 0 3px rgba(255,255,255,0.18)" }}>
           <span style={{ width: "37px", height: "37px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: "radial-gradient(circle at 40% 30%, #4B5264, #171B26)", border: "1px solid rgba(255,255,255,0.3)" }}><svg width="14" height="14" viewBox="0 0 14 14" fill="#fff" aria-hidden="true"><rect x="0" y="0" width="6" height="6" rx="1.5"></rect><rect x="8" y="0" width="6" height="6" rx="1.5"></rect><rect x="0" y="8" width="6" height="6" rx="1.5"></rect><rect x="8" y="8" width="6" height="6" rx="1.5"></rect></svg></span>
-          Try It
+          Launch App
         </a>
       </nav>
 
       {/* hero copy */}
       <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", padding: "80px 24px 0" }}>
         <div data-reveal="up" data-d="120" style={{ display: "inline-flex", alignItems: "center", gap: "9px", height: "40px", padding: "0 20px 0 7px", borderRadius: "20px", background: "rgba(255,255,255,0.2)", border: "1px solid rgba(255,255,255,0.6)", fontSize: "16px", color: "rgba(255,255,255,0.88)", boxSizing: "border-box" }}>
-          <span className="orb" style={{ width: "26px", height: "26px" }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4"></circle><circle cx="12" cy="16.4" r="4.4"></circle><circle cx="7.6" cy="12" r="4.4"></circle><circle cx="16.4" cy="12" r="4.4"></circle></svg></span>
+          <span className="orb logo-orb" style={{ width: "26px", height: "26px" }}><img src="/logo-mark.png" alt="" aria-hidden="true" width={22} height={22} style={{ display: "block" }} /></span>
           Know-Your-Agent for HSP
         </div>
-        <h1 data-reveal="blur" data-d="220" style={{ margin: "20px 0 0", fontSize: "clamp(38px, 4.95vw, 71px)", lineHeight: "88px", fontWeight: "650", letterSpacing: "-0.015em", color: "#FFFFFF", textShadow: "0 2px 18px rgba(20,70,170,0.15)" }}>Let Your Agents Pay On Budget<br />and On Record, with <span className="orb" style={{ display: "inline-flex", verticalAlign: "middle", width: "76px", height: "76px", margin: "-12px 10px 0 6px", boxShadow: "inset 0 2px 6px rgba(255,255,255,0.4), 0 0 0 8px rgba(255,255,255,0.25), 0 10px 24px rgba(20,70,200,0.35)" }}><svg style={{ width: "34px", height: "34px" }} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4"></circle><circle cx="12" cy="16.4" r="4.4"></circle><circle cx="7.6" cy="12" r="4.4"></circle><circle cx="16.4" cy="12" r="4.4"></circle></svg></span> ChainPe</h1>
+        <h1 data-reveal="blur" data-d="220" style={{ margin: "20px 0 0", fontSize: "clamp(38px, 4.95vw, 71px)", lineHeight: "88px", fontWeight: "650", letterSpacing: "-0.015em", color: "#FFFFFF", textShadow: "0 2px 18px rgba(20,70,170,0.15)" }}>Let Your Agents Pay On Budget<br />and On Record, with <span className="orb logo-orb" style={{ display: "inline-flex", verticalAlign: "middle", width: "76px", height: "76px", margin: "-12px 10px 0 6px", boxShadow: "inset 0 2px 6px rgba(255,255,255,0.4), 0 0 0 8px rgba(255,255,255,0.25), 0 10px 24px rgba(20,70,200,0.35)" }}><img src="/logo-mark.png" alt="" aria-hidden="true" width={54} height={54} style={{ display: "block" }} /></span> ChainPe</h1>
         <form data-reveal="up" data-d="380" aria-label="Try ChainPe live" style={{ marginTop: "50px", position: "relative", display: "flex", alignItems: "center", width: "min(578px, 100%)", height: "80px", boxSizing: "border-box", padding: "7px 7px 7px 40px", borderRadius: "40px", background: "rgba(255,255,255,0.24)", border: "1.5px solid rgba(255,255,255,0.8)", boxShadow: "inset 0 1px 14px rgba(255,255,255,0.3)" }}>
           <label htmlFor="email-hero" className="sr">No sign-up needed</label>
           <input id="email-hero" className="em" type="text" readOnly placeholder="No wallet, no sign-up · about 20 s" style={{ flex: "1", minWidth: "0", background: "transparent", border: "0", outline: "0", font: "inherit", fontSize: "18px", color: "#FFFFFF" }} />

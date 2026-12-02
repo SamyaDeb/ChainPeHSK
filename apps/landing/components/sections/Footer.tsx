@@ -7,7 +7,7 @@ export default function Footer() {
         <div data-reveal="up" style={{ flex: "0 0 524px" }}>
           <p style={{ margin: "0", maxWidth: "410px", fontSize: "18.5px", lineHeight: "27px", color: "#7B8291" }}>ChainPe is Know-Your-Agent settlement for HSP. HSP moves the money, ChainPe proves it, with mandates and receipts on HSK.</p>
           <a href="/" style={{ marginTop: "58px", display: "inline-flex", alignItems: "center", gap: "14px", color: "#101114", fontSize: "49px", fontWeight: "600", letterSpacing: "-0.01em" }}>
-            <span style={{ width: "90px", height: "90px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: "#E9EFF9" }}><span className="orb" style={{ width: "68px", height: "68px" }}><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4"></circle><circle cx="12" cy="16.4" r="4.4"></circle><circle cx="7.6" cy="12" r="4.4"></circle><circle cx="16.4" cy="12" r="4.4"></circle></svg></span></span>
+            <span style={{ width: "90px", height: "90px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: "#E9EFF9" }}><span className="orb logo-orb" style={{ width: "68px", height: "68px" }}><img src="/logo-mark.png" alt="" aria-hidden="true" width={48} height={48} style={{ display: "block" }} /></span></span>
             ChainPe
           </a>
         </div>
@@ -23,9 +23,10 @@ export default function Footer() {
         <nav data-reveal="up" data-d="200" aria-label="Build" style={{ flex: "0 0 240px" }}>
           <div style={{ fontSize: "16px", fontWeight: "500", color: "#16171B" }}>Build</div>
           <ul style={{ listStyle: "none", margin: "31px 0 0", padding: "0", display: "flex", flexDirection: "column", gap: "31px", fontSize: "16px" }}>
+            <li><a href={link.docs}>Developer Docs</a></li>
             <li><a href={link.mandate}>Sign a Mandate</a></li>
             <li><a href={link.card}>Verify a Receipt</a></li>
-            <li><a href={link.proof}>Live Counters</a></li>
+            <li><a href={link.counters}>Live Counters</a></li>
           </ul>
         </nav>
         <div data-reveal="up" data-d="300" style={{ flex: "1 1 auto" }}>
