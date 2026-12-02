@@ -121,11 +121,17 @@ Branch `gaps-g1-g12` (not pushed, not merged). What closed and why the rest is g
 - [ ] **(Dec 1, any time before publishing) Re-run `npm run clean-browser`** once `testnet.hsk.xyz` stops answering
   Cloudflare 1015 to this IP (Nov 30: rate-limited after two full regress runs). Nov 30: landing + `/try` axe passed; the
   `/proof` rows and the statement download need the public RPC.
-- [ ] **(Dec 1, 18:00) OKX on mainnet (60-min box), only if the testnet OKX payment went green.** Pause `/try`, let the VPS
+- [x] **(done 2026-12-02: testnet 5/5, mainnet 5/5, [Card](https://proof.chainpe.tech/#/proof/card/0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76); floor bypass for this unit only, owner OK; Guardian down 12:28–13:36Z; /try unpaused) (Dec 1, 18:00) OKX on mainnet (60-min box), only if the testnet OKX payment went green.** Pause `/try`, let the VPS
   Guardian drain, `npm run hsp:tunnel`, then `CHAINPE_NETWORK=mainnet EVIDENCE_TIER=lean npm run e2e:okx -- --network mainnet`
   with `OKX_MAIN_GUARDIAN_URL=https://<GUARDIAN_HOST>` (or `https://<PROOF_HOST>/api` if you dropped the guardian host block)
   and `OKX_MAIN_SANDBOX_URL=https://<TRY_HOST>` (the drain gate reads both; unreachable = refused). When the script says so,
   stop the VPS Guardian (`systemctl stop chainpe-guardian`); it waits for `/health` to go away and tells you when to start it again. Needs `MAINNET_DEPLOY: APPROVED`. Unpause `/try` after. No-go → keep "okx (mock — no API key)".
+
+- [ ] **(Dec 2, open) Writer short of the lean floor for the remaining HSP units.** `guardianHskWriter` holds 8.81 HSK on 177
+  (after the OKX unit); the remaining-batch floor was 11.24 before it. ~1.5 HSK of writer spend since the 12.27 snapshot is in
+  neither spend ledger (Mac / VPS). Top up or trim the plan before `evidence:batch` (preflight hspE2e NO-GO until then).
+- [ ] **(Dec 2, open) Mainnet /proof shows the two TESTNET OKX transfers as VIOLATIONs** (`0x0a6d51…`, `0x4ccc28…`: reserved on
+  133, not 177). Decide: leave (honest, explained) or start the alarm's Sepolia window for the OKX payer after its first mainnet mandate.
 
 ## 💰 Mainnet funding sheet: the `lean` tier, ≤ 24 HSK in all (ADR-027, 2026-11-30)
 Use this instead of the 46.6 HSK figures below.

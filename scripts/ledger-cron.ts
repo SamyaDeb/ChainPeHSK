@@ -119,7 +119,8 @@ export async function runCron(): Promise<{ dir: string; counters: unknown }> {
 
   // HSP status snapshot store (the Guardian's), refusals (co-signer feed, optional), attacks (e2e evidence)
   // ADR-012 C1: the path the stack configures (HSP_SNAPSHOT_FILE) + the Guardian's earlier default (next to its DB)
-  const hspRecords = [hspSnapshotFile(), join(paths().g, "db", "hsp-snapshots.jsonl")].filter((f, i, a) => a.indexOf(f) === i).flatMap((f) => readSnapshotStore(f));
+  // + the OKX Guardian's own stores (e2e/okx.ts runs it with its own HSP_SNAPSHOT_FILE; labels stay downgrade-only)
+  const hspRecords = [hspSnapshotFile(), join(paths().g, "db", "hsp-snapshots.jsonl"), join(paths().g, "okx", "hsp-snapshots-cli.jsonl"), join(paths().g, "okx", "hsp-snapshots.jsonl")].filter((f, i, a) => a.indexOf(f) === i).flatMap((f) => readSnapshotStore(f));
   const hsp = summarizeHsp(hspRecords);
   let refusals: CosignerRefusal[] = [];
   if (net.cosignerRefusalsUrl) {

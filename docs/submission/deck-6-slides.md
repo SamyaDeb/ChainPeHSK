@@ -62,7 +62,7 @@ on the last slide and in the README." Screenshot: Blockscout contract page + the
 ## 5 · Honest scope (acronym: none)
 **Live on HSK mainnet: contracts, identities, mandates, reservations, receipts and attacks. Payments settle test USDC through HSP's QA network (Base Sepolia, Eth Sepolia). The direct HSK USDC rail is proven on testnet (33 receipts); on mainnet it is pending USDC.e.**
 - Both signing services are ours today, on two separate machines.
-- OKX support is detection only, labelled "mock" until a real payment exists.
+- OKX Agentic Wallet: real payment on mainnet (detection only): [Card](https://proof.chainpe.tech/#/proof/card/0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76), receipt `0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76`.
 - The signing library is licensed for non-commercial use.
 - Reputation is payment-backed, not Sybil-proof.
 

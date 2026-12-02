@@ -280,7 +280,11 @@ export function mainnetRemainingFloors(defs: RoleDef[], journalFile = join(paths
   };
 }
 
-export async function runPreflight(): Promise<Preflight> {
+/**
+ * `unitFloors` (owner decision 2026-12-02, OKX mainnet unit only): for ONE named unit, the listed roles must hold the
+ * unit's own cost (+ headroom) instead of the remaining-batch floor. Never used by the batch; callers print it loudly.
+ */
+export async function runPreflight(opts: { unitFloors?: Partial<Record<string, bigint>> } = {}): Promise<Preflight> {
   const env = loadEnv();
   const r = rpcs(env);
   const manifest = readManifest();
@@ -304,7 +308,9 @@ export async function runPreflight(): Promise<Preflight> {
 
   const mpc = mpcAddress();
   const rem = mainnetRemainingFloors(ROLES);
-  const roleDefs = [...rem.defs, MPC_PAYER_ROLE];
+  const uf = opts.unitFloors ?? {};
+  const unitDefs = rem.defs.map((d) => (uf[d.role] !== undefined && d.native?.[HSK_TESTNET] !== undefined ? { ...d, native: { ...d.native, [HSK_TESTNET]: uf[d.role]! } } : d));
+  const roleDefs = [...unitDefs, MPC_PAYER_ROLE];
   const check = async (defs: RoleDef[], out: Preflight["roles"]) => {
   for (const d of defs) {
     const address = d.role === "mpcPayer" ? mpc : roleAddress(env, d);

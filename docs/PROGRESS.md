@@ -2,6 +2,35 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## OKX unit S1-4 (2026-12-02) — DONE: real OKX Agentic Wallet payment, anchored on HSK mainnet, Card 5/5
+- Read first: the OKX CLI is only called for `wallet addresses` and `wallet sign-message --type eip712`; HSP's relayer
+  submits the payment and the payment writer the rogue transfer → the OKX wallet `0xbf67…486b` needs no gas (it has 0 ETH).
+- **Testnet** (`OKX_MODE=cli npm run e2e:okx -- --network testnet`, local stack, live HSP via the tunnel): 5/5. Payment
+  `0x0a6d51…931c` (Eth Sepolia), receipt `0xd64313b2…32f1` anchored on 133, rogue VIOLATION `0x4ccc28…a0ed`. No e-mail /
+  approval code was asked. docs/evidence/okx-testnet.md.
+- **Mainnet** (`CHAINPE_NETWORK=mainnet EVIDENCE_TIER=lean OKX_MODE=cli … --network mainnet`, OKX_MAIN_GUARDIAN_URL =
+  `http://127.0.0.1:8870` via ssh -L (the Guardian has no public host), OKX_MAIN_SANDBOX_URL = https://try.chainpe.tech): 5/5.
+  Mandate `0x3c96c3…2c92`, payment `0xce6cff…6b4f` (Eth Sepolia, 0.500151 USDC), anchor `0xe620be…ef8d`, receipt
+  `0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76`, rogue VIOLATION `0xa9faf3…1616`.
+  [Card](https://proof.chainpe.tech/#/proof/card/0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76): label HSP (hsp-live), signer okx (detection only), all 5 steps verified in the browser. docs/evidence/okx-mainnet.md.
+- VPS Guardian stopped 12:28:05Z, started 13:36:29Z (68 min: the buyer's ERC-8004 + ReceiptRegistry discovery scans on the
+  free dRPC plan, 100-block cap, ≈ 10 min per full scan). `/try` unpaused 13:36:37Z (it had been PAUSED since Dec 1 14:27).
+- **Owner decision: floor bypass for this unit only.** The writer held 9.30 HSK vs the lean remaining-batch floor 11.24
+  (budget 12.26 − done 1.02; ~1.5 HSK of writer spend is in neither spend ledger). `runPreflight({ unitFloors })`: e2e/okx.ts on
+  mainnet gates on writer ≥ 0.75 / principal ≥ 0.30 HSK. The batch keeps its floors → the remaining HSP units are still
+  NO-GO hspE2e until the writer is topped up or the plan trimmed.
+- Fixes: ledger:cron also reads the OKX Guardian's HSP snapshot store (`packages/guardian/.data/<net>/okx/hsp-snapshots-cli.jsonl`),
+  else the OKX row was "HSP (unverified)"; `.env` COSIGNER_SEPOLIA_RPC_URL=https://1rpc.io/sepolia (Tenderly gateway timing out);
+  the Mac now has `packages/guardian/.data/mainnet/env/guardian.env` (copy of the VPS env, Mac counter / spend paths + SOCKS proxy).
+- Published: ledger generation `20261202135010-7e3c6a` → `/var/lib/chainpe/web/data/mainnet/` only (the VPS serves a newer
+  frontend from PRs #7/#8 than local main, so the app files were NOT replaced). Docs: "okx (mock)" → "OKX Agentic Wallet: real
+  payment on mainnet (detection only)" + Card + receipt (README :54/:100, deck, BUIDL, quickstart, video script); README:110 kept.
+- **Known artefact:** mainnet /proof lists 4 VIOLATIONs: the testnet OKX payment `0x0a6d51…` and testnet rogue `0x4ccc28…`
+  show as mainnet violations (their reservations are on 133, the mainnet alarm watches the same OKX payer on Sepolia).
+- LiveGuard: Mac 2/10 (testnet + mainnet OKX), VPS 3/10 unchanged.
+- Balances (before → after): OKX 20 → 18.979798 USDC (0 ETH); writer@177 9.3017 → 8.8127 HSK; principal@177 1.3908 → 1.2468;
+  payment writer 2.49 Sepolia ETH (≈ 0); testnet writer 0.1063 → 0.1053, principal 0.0052 → 0.0049.
+
 ## Phase B Stage 1 (2026-12-01 → 02) — Eth Sepolia seller on the VPS; first-sepolia started; Mac LiveGuard file moved aside
 - first-sepolia needs an Eth Sepolia seller in the stack; the VPS ran none. Added `chainpe-seller@translate-en-kr-sepolia`
   (enabled; agentId 1, HSP on 11155111, 127.0.0.1:8816; config /var/lib/chainpe/sellers/translate-en-kr-sepolia/, env copied

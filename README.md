@@ -51,7 +51,8 @@ Every address, tx and HSK spent: [docs/evidence/mainnet-deploy.md](./docs/eviden
    re-verifiable the same way).
 
 Labels you will see: **HSP mock** (our local mock, never counted as HSP) · **direct HSK rail (not HSP)** ·
-**okx (mock)** until a real OKX payment exists · signer `mpc` = Prevention, `local` / `okx` = detection only.
+**okx (detection only)** · signer `mpc` = Prevention, `local` / `okx` = detection only.
+OKX Agentic Wallet: real payment on mainnet (detection only): [Card](https://proof.chainpe.tech/#/proof/card/0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76), receipt `0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76`.
 
 ## The four questions
 An agent just paid 0.50 USDC. ChainPe answers, for every payment:
@@ -96,8 +97,8 @@ is watched by the rogue alarm instead (detection).
   `verify:deployment` checks it (docs/evidence/g10-ownership.md). The testnet contracts are owned by the deployer.
 - **Standards:** mandates are AP2-aligned (an EIP-712 profile), not SD-JWT-conformant. Reputation is payment-backed, not
   Sybil-proof. Disputes affect reputation; there is no escrow.
-- **OKX Agentic Wallet:** a signer backend, detection only (OKX signs whatever the logged-in agent asks). Labelled
-  "okx (mock)" until a real OKX payment exists.
+- **OKX Agentic Wallet:** a signer backend, detection only (OKX signs whatever the logged-in agent asks).
+  **OKX Agentic Wallet: real payment on mainnet (detection only)**: [Card](https://proof.chainpe.tech/#/proof/card/0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76), receipt `0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76`.
 - **Licence:** the MPC co-signer uses DKLs23 from Silence Laboratories under its **Non-Commercial** licence (ADR-001,
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). It is licensed for this hackathon; the production path is a
   commercial licence or a swap to an Apache-licensed threshold-ECDSA library.

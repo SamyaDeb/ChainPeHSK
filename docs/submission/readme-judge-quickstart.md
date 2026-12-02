@@ -12,9 +12,10 @@
    `npm run regress` for everything.
 6. As a seller: `docs/runbooks/outside-seller.md`. As an agent in Claude Desktop: `docs/runbooks/claude-desktop.md`.
 
-Labels you will see: **HSP mock** (our mock, never counted as HSP), **direct HSK rail (not HSP)**, **okx (mock)**,
+Labels you will see: **HSP mock** (our mock, never counted as HSP), **direct HSK rail (not HSP)**, **okx (detection only)**,
 **self-test outside seller**, **outside seller (identity not vetted)**. Signer modes: `mpc` = Prevention,
 `local` / `okx` = detection only.
+OKX Agentic Wallet: real payment on mainnet (detection only): [Card](https://proof.chainpe.tech/#/proof/card/0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76), receipt `0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76`.
 
 <!-- TODO(after Phase B): the three URLs above go live when Phase B deploys the mainnet build, the testnet build under
 /testnet/, and unpauses /try. Until then: proof 403, /testnet 403, try API answers "paused". -->

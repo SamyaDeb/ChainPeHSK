@@ -33,8 +33,8 @@ export interface Ctx {
   preflight: Preflight;
 }
 
-export async function setup(need: (keyof Preflight["ready"])[]): Promise<Ctx> {
-  const pf = await runPreflight();
+export async function setup(need: (keyof Preflight["ready"])[], opts: { unitFloors?: Partial<Record<string, bigint>> } = {}): Promise<Ctx> {
+  const pf = await runPreflight(opts);
   const missing = need.filter((k) => !pf.ready[k]);
   if (missing.length) {
     console.error(`REFUSING: preflight is not green for ${missing.join(", ")} (npm run preflight shows why).`);

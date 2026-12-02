@@ -41,6 +41,9 @@ import { check, evidence, main, registerMandate, setup, short, step, summary, ty
 
 const S = "e2e/okx.ts";
 const MOCK_LABEL = "okx (mock — no API key)";
+/** Owner decision 2026-12-02: the OKX mainnet unit is gated on ITS OWN cost (writer reserve+settle+anchor ≈ 0.49 HSK actual,
+ * principal one mandate ≈ 0.17), not the remaining-batch floor (ADR-032). Mainnet only; the batch keeps its floors. */
+export const OKX_UNIT_FLOORS = { guardianHskWriter: 750_000_000_000_000_000n, principal: 300_000_000_000_000_000n } as const;
 const signOnly = process.argv.includes("--sign-only");
 const env0 = loadEnv();
 const path = okxPath(env0, { rehearsal: rehearsal() });
@@ -203,7 +206,8 @@ async function rehearsalPayment(c: Ctx, w: { key: Hex; address: Address }): Prom
 
 /** (c) THE REAL PAYMENT (OKX_MODE=cli, testnet or mainnet anchor): drain gate → mandate → OKX Guardian → live HSP on Eth Sepolia → rogue. */
 async function realPayment(wallet: Address, p: { chainIds: number[]; cliVersion?: string; bin: string }): Promise<void> {
-  const c = await setup(["hspE2e"]);
+  if (mainnet()) console.log(`  ⚠ floor bypass (owner OK 2026-12-02): this OKX unit needs writer ≥ 0.75 and principal ≥ 0.30 HSK on 177, NOT the remaining-batch floor`);
+  const c = await setup(["hspE2e"], mainnet() ? { unitFloors: OKX_UNIT_FLOORS } : {});
   if (c.stack.hspMode !== "live") {
     console.error("REFUSING: the running stack is HSP mock — the OKX payment must be LIVE HSP (start `npm run hsp:tunnel`, check the ALLOWLIST line, then `npm run testnet:up`). A mock payment is never labelled okx-live.");
     process.exit(3);

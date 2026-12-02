@@ -38,8 +38,8 @@ Every payment an agent makes through HSP:
 - **Judges can try it:** `/try` — no wallet, a sandbox budget enforced on chain by its own mandate, captcha, the live
   timeline, then the Card.
 - **Agents everywhere:** a **Claude Desktop MCP server** (4 tools, confirm + quote id); an **A2A v0.3.0** Agent Card +
-  `message/send`; an **OKX Agentic Wallet** signer backend (detection only, labelled "okx (mock)" until a real OKX payment
-  exists).
+  `message/send`; an **OKX Agentic Wallet** signer backend: OKX Agentic Wallet: real payment on mainnet (detection only), [Card](https://proof.chainpe.tech/#/proof/card/0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76),
+  receipt `0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76`.
 
 ## Live on HSK mainnet (chain 177)
 | Contract | Address |
@@ -77,8 +77,8 @@ testnet or mock number here. Testnet, for reference (HSK 133): 33 anchored recei
 - The operational role keys are hot keys with small balances; contract ownership sits with a cold wallet.
 - AP2-aligned (EIP-712 profile), not SD-JWT-conformant. Reputation is payment-backed, not Sybil-proof. Disputes affect
   reputation; there is no escrow.
-- **OKX:** a signer backend, detection only (OKX signs whatever the logged-in agent asks). Labelled **"okx (mock)"**
-  until a real OKX payment exists; TODO(after Phase B): change only if one does, with its Card link.
+- **OKX:** a signer backend, detection only (OKX signs whatever the logged-in agent asks). **OKX Agentic Wallet: real payment on mainnet (detection only)**:
+  [Card](https://proof.chainpe.tech/#/proof/card/0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76), receipt `0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76`.
 
 ## Built during the hackathon vs reused
 Everything in this repo was written Nov 24 – Dec 2, 2026 as a new standalone project. Earlier ChainPe work (Avalanche and

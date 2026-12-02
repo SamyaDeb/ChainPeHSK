@@ -34,12 +34,12 @@ Setup: [recording-checklist.md](./recording-checklist.md).
 | 6 | "Now let's attack it. A payee the mandate never allowed: refused, on mainnet. TODO(after Phase B): the other attacks. A compromised guardian asking for a signature with no reservation: the co-signer refuses, so the signature never exists. A plain wallet paying outside the rules is caught by the alarm." |
 | 7 | "Agents don't need our website. In Claude Desktop, Claude finds a seller, shows me the price, and pays only after I confirm, under the same signed budget. Here is its receipt." |
 | 8 | "One more rail: paying in USDC directly on HashKey Chain. That one is proven on testnet, here, because there is no bridged USDC on mainnet yet." |
-| 9 | "To be clear: identities, mandates, reservations, receipts and attacks are live on mainnet. Payments settle test USDC through HSP's QA network. We run both signing services today, on two separate machines. OKX support is labelled mock until a real OKX payment exists. The signing library is licensed for non-commercial use." |
+| 9 | "To be clear: identities, mandates, reservations, receipts and attacks are live on mainnet. Payments settle test USDC through HSP's QA network. We run both signing services today, on two separate machines. OKX's Agentic Wallet made a real payment on mainnet too, as detection only. The signing library is licensed for non-commercial use." |
 | 10 | "Try it yourself at the link below." |
 
 ## Notes
 - **Fallbacks:** if `/try` is down while recording, use the page's recorded run, say "recorded", and never present it as
   live. If shot 7 has no mainnet receipt, cut it rather than show a testnet one as mainnet.
-- **OKX:** not in the video unless a real OKX payment exists (then add 5 s to shot 7 with its Card).
+- **OKX:** OKX Agentic Wallet: real payment on mainnet (detection only). Add 5 s to shot 7 with its [Card](https://proof.chainpe.tech/#/proof/card/0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76) (receipt `0xf6e08bd1154d3b7334a132db78659096793436c32f23a7a42ab91a0d6ab39c76`): signer `okx (detection only)`, all 5 steps verified.
 - Record separate backups of shots 2–5 and shot 7 for the stage (Dec 5).
 - Nothing in `/try` uses an LLM.

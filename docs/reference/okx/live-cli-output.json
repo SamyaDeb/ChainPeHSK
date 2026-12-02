@@ -1,7 +1,7 @@
 {
-  "recordedAt": "2026-11-30T19:20:55.942Z",
+  "recordedAt": "2026-12-02T12:27:24.541Z",
   "by": "npm run e2e:okx -- --sign-only (scripts/lib/okx-run.ts redactCliOutput)",
-  "network": "testnet",
+  "network": "mainnet",
   "cliVersion": "onchainos 4.6.13",
   "note": "Raw onchainos output SHAPES, redacted (signatures, addresses, tokens, e-mails, session material removed). Resolves the OKX-ASSUMPTION markers in packages/guardian/src/signers/okx.ts or shows what to change.",
   "outputs": [
