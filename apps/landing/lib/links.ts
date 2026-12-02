@@ -30,6 +30,6 @@ export const link = {
   attacks: `${APP}/#/attacks`,
   agents: `${APP}/#/agents`,
   mandate: `${APP}/#/mandate`,
-  docs: "https://github.com/SamyaDeb/ChainPeHSK/tree/main/docs/developers",
+  docs: "/docs",
   card: LIVE_RECEIPT ? `${APP}/#/proof/card/${LIVE_RECEIPT}` : `${APP}/#/proof`,
 };
