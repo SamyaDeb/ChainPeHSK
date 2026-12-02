@@ -24,6 +24,7 @@ export const FEATURED = LIVE.liveReceipt;
 export const receiptsLine = `${LIVE.counts.receipts} receipts, ${LIVE.counts.allVerified ? "all re-verify 5/5" : `${LIVE.counts.verified} re-verify 5/5`}`;
 
 export const link = {
+  app: `${APP}/`,
   try: `${APP}/#/try`,
   proof: `${APP}/#/proof`,
   attacks: `${APP}/#/attacks`,

@@ -19,14 +19,22 @@ export default function Hero() {
       <div data-parallax="0.16" aria-hidden="true" style={{ position: "absolute", right: "160px", top: "625px", width: "92px", height: "110px", borderRadius: "18px", transform: "rotate(20deg)", background: "linear-gradient(200deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03))", border: "1px solid rgba(255,255,255,0.3)" }}></div>
 
       {/* nav */}
-      <nav data-reveal="down" data-d="0" style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "24px 32px 0 32px" }}>
+      <nav data-reveal="down" data-d="0" className="top-nav" style={{ position: "relative", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "16px", padding: "24px 32px 0 32px" }}>
         <a href="/" style={{ display: "flex", alignItems: "center", gap: "14px", color: "#FFFFFF", fontSize: "24px", fontWeight: "500" }}>
           <span className="orb logo-orb" style={{ width: "57px", height: "57px", boxShadow: "inset 0 2px 5px rgba(255,255,255,0.35), 0 0 0 4px rgba(255,255,255,0.22)" }}><img src="/logo-mark.png" alt="" aria-hidden="true" width={42} height={42} style={{ display: "block" }} /></span>
           ChainPe
         </a>
-        <a className="shine" href={link.try} style={{ display: "flex", alignItems: "center", gap: "14px", height: "56px", padding: "0 26px 0 9px", borderRadius: "28px", background: "linear-gradient(180deg, #1B2232 0%, #05070C 100%)", border: "1px solid rgba(255,255,255,0.22)", color: "#FFFFFF", font: "inherit", fontSize: "15px", fontWeight: "500", cursor: "pointer", boxShadow: "0 0 0 3px rgba(255,255,255,0.18)" }}>
+        <ul className="nav-links" aria-label="Pages">
+          <li><a href={link.try}>Try It</a></li>
+          <li><a href={link.proof}>Proof</a></li>
+          <li><a href={link.attacks}>Attacks</a></li>
+          <li><a href={link.agents}>Agents</a></li>
+          <li><a href={link.mandate}>Mandates</a></li>
+          <li><a href={link.docs}>Docs</a></li>
+        </ul>
+        <a className="shine" href={link.app} style={{ display: "flex", alignItems: "center", gap: "14px", height: "56px", padding: "0 26px 0 9px", borderRadius: "28px", background: "linear-gradient(180deg, #1B2232 0%, #05070C 100%)", border: "1px solid rgba(255,255,255,0.22)", color: "#FFFFFF", font: "inherit", fontSize: "15px", fontWeight: "500", cursor: "pointer", boxShadow: "0 0 0 3px rgba(255,255,255,0.18)" }}>
           <span style={{ width: "37px", height: "37px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: "radial-gradient(circle at 40% 30%, #4B5264, #171B26)", border: "1px solid rgba(255,255,255,0.3)" }}><svg width="14" height="14" viewBox="0 0 14 14" fill="#fff" aria-hidden="true"><rect x="0" y="0" width="6" height="6" rx="1.5"></rect><rect x="8" y="0" width="6" height="6" rx="1.5"></rect><rect x="0" y="8" width="6" height="6" rx="1.5"></rect><rect x="8" y="8" width="6" height="6" rx="1.5"></rect></svg></span>
-          Try It
+          Launch App
         </a>
       </nav>
 
