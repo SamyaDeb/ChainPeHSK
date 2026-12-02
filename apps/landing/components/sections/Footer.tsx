@@ -23,6 +23,7 @@ export default function Footer() {
         <nav data-reveal="up" data-d="200" aria-label="Build" style={{ flex: "0 0 240px" }}>
           <div style={{ fontSize: "16px", fontWeight: "500", color: "#16171B" }}>Build</div>
           <ul style={{ listStyle: "none", margin: "31px 0 0", padding: "0", display: "flex", flexDirection: "column", gap: "31px", fontSize: "16px" }}>
+            <li><a href={link.docs}>Developer Docs</a></li>
             <li><a href={link.mandate}>Sign a Mandate</a></li>
             <li><a href={link.card}>Verify a Receipt</a></li>
             <li><a href={link.proof}>Live Counters</a></li>
