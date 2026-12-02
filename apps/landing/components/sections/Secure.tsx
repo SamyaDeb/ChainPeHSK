@@ -1,3 +1,5 @@
+import { LIVE } from "@/lib/links";
+
 export default function Secure() {
   return (
     <section style={{ position: "relative", padding: "201px 16px 0", textAlign: "center" }}>
@@ -45,15 +47,15 @@ export default function Secure() {
         <div data-reveal="up" data-d="450" className="frame" style={{ position: "relative", marginTop: "5px", padding: "6px", boxShadow: "0 40px 70px -26px rgba(28,64,140,0.28)" }}>
           <div className="fin" style={{ padding: "14px 16px 14px", textAlign: "center" }}>
             <div style={{ fontSize: "9px", color: "#9AA0AC" }}>Attacks Refused</div>
-            <div style={{ marginTop: "8px", display: "flex", justifyContent: "center", alignItems: "baseline", gap: "12px" }}><span style={{ fontSize: "31px", fontWeight: "700" }} data-count="7" data-d="500">7</span><span style={{ fontSize: "17px", fontStyle: "italic", color: "#9AA0AC" }}>scenarios</span></div>
+            <div style={{ marginTop: "8px", display: "flex", justifyContent: "center", alignItems: "baseline", gap: "12px" }}><span style={{ fontSize: "31px", fontWeight: "700" }} data-count={LIVE.counts.attacksRefused} data-d="500">{LIVE.counts.attacksRefused}</span><span style={{ fontSize: "17px", fontStyle: "italic", color: "#9AA0AC" }}>scenarios</span></div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "16px", marginTop: "22px", textAlign: "left" }}>
               <div style={{ padding: "13px 12px", borderRadius: "10px", background: "rgba(214,227,247,0.6)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: "15px" }}><span className="sql" style={{ width: "26px", height: "26px", borderRadius: "7px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></span><span style={{ fontWeight: "600" }}>Co-signer</span></div>
-                <div style={{ marginTop: "14px", display: "flex", alignItems: "center", gap: "6px" }}><span style={{ fontSize: "15px", fontWeight: "700" }} data-count="12" data-d="650">12</span><span style={{ fontSize: "9px", color: "#9AA0AC" }}>refusals</span><span className="tg" style={{ marginLeft: "auto" }}>MPC</span></div>
+                <div style={{ marginTop: "14px", display: "flex", alignItems: "center", gap: "6px" }}><span style={{ fontSize: "15px", fontWeight: "700" }} data-count={LIVE.counts.cosignerRefusals} data-d="650">{LIVE.counts.cosignerRefusals}</span><span style={{ fontSize: "9px", color: "#9AA0AC" }}>refusals</span><span className="tg" style={{ marginLeft: "auto" }}>MPC</span></div>
               </div>
               <div style={{ padding: "13px 12px", borderRadius: "10px", background: "rgba(214,227,247,0.6)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: "15px" }}><span className="sql" style={{ width: "26px", height: "26px", borderRadius: "7px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></span><span style={{ fontWeight: "600" }}>Alarms</span></div>
-                <div style={{ marginTop: "14px", display: "flex", alignItems: "center", gap: "6px" }}><span style={{ fontSize: "15px", fontWeight: "700" }} data-count="4" data-d="650">4</span><span style={{ fontSize: "9px", color: "#9AA0AC" }}>flagged</span><span className="tg" style={{ marginLeft: "auto" }}>Detected</span></div>
+                <div style={{ marginTop: "14px", display: "flex", alignItems: "center", gap: "6px" }}><span style={{ fontSize: "15px", fontWeight: "700" }} data-count={LIVE.counts.violations} data-d="650">{LIVE.counts.violations}</span><span style={{ fontSize: "9px", color: "#9AA0AC" }}>flagged</span><span className="tg" style={{ marginLeft: "auto" }}>Detected</span></div>
               </div>
             </div>
           </div>
