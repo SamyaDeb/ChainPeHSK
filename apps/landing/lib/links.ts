@@ -23,6 +23,11 @@ export const LIVE_RECEIPT: string | null = LIVE.liveReceipt?.receiptHash ?? null
 export const FEATURED = LIVE.liveReceipt;
 export const receiptsLine = `${LIVE.counts.receipts} receipts, ${LIVE.counts.allVerified ? "all re-verify 5/5" : `${LIVE.counts.verified} re-verify 5/5`}`;
 
+// The page's numbers come from ONE network's snapshot (LIVE.network). The featured receipt and the counters link to the
+// explorer for THAT network, so a testnet receipt never opens in the mainnet app (where it does not exist).
+// With APP = https://chainpe.tech/app (mainnet), the testnet explorer is https://chainpe.tech/testnet (ADR-034).
+export const EVIDENCE = LIVE.network === "testnet" && /\/app$/.test(APP) ? APP.replace(/\/app$/, "/testnet") : APP;
+
 export const link = {
   app: `${APP}/`,
   try: `${APP}/#/try`,
@@ -31,5 +36,6 @@ export const link = {
   agents: `${APP}/#/agents`,
   mandate: `${APP}/#/mandate`,
   docs: "/docs",
-  card: LIVE_RECEIPT ? `${APP}/#/proof/card/${LIVE_RECEIPT}` : `${APP}/#/proof`,
+  counters: `${EVIDENCE}/#/proof`,
+  card: LIVE_RECEIPT ? `${EVIDENCE}/#/proof/card/${LIVE_RECEIPT}` : `${EVIDENCE}/#/proof`,
 };

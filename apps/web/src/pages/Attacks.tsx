@@ -2,7 +2,7 @@
  *  scripts (`npm run e2e:attacks`); "Re-run" works only when an attack runner backend is configured. */
 import { useState } from "react";
 import type { AttackEvidence, LedgerNetwork } from "@chainpe/ledger";
-import { Badge, Empty, PageHero, Tx } from "../components/ui";
+import { Badge, Empty, PageHeader, Tx } from "../components/ui";
 
 const RUNNER = import.meta.env.VITE_ATTACK_RUNNER_URL as string | undefined;
 
@@ -18,7 +18,7 @@ export const ATTACKS: { id: AttackEvidence["id"]; title: string; tried: string; 
 
 export function AttackPanel({ net, attacks }: { net: LedgerNetwork; attacks: AttackEvidence[] }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2" data-testid="attack-panel">
+    <div className="grid gap-4 lg:grid-cols-2" data-testid="attack-panel">
       {ATTACKS.map((a) => {
         const ev = [...attacks].reverse().find((x) => x.id === a.id);
         return <AttackCard key={a.id} net={net} a={a} ev={ev} />;
@@ -30,22 +30,22 @@ export function AttackPanel({ net, attacks }: { net: LedgerNetwork; attacks: Att
 function AttackCard({ net, a, ev }: { net: LedgerNetwork; a: (typeof ATTACKS)[number]; ev?: AttackEvidence }) {
   const [state, setState] = useState<string>();
   return (
-    <article className="glass flex flex-col p-5 sm:p-6 last:odd:sm:col-span-2" data-testid={`attack-${a.id}`} data-passed={ev ? String(ev.passed) : "none"}>
+    <article className="flex flex-col rounded-xl border border-rule bg-white p-5 last:odd:lg:col-span-2" data-testid={`attack-${a.id}`} data-passed={ev ? String(ev.passed) : "none"}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-3 text-[1.15rem] font-bold"><span className={`flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-xs font-bold text-white ${a.id.startsWith("ROGUE") ? "bg-gradient-to-b from-[#ff8a7a] to-[#c22f2f]" : "bg-gradient-to-b from-[#3b7bf2] to-[#1449d3]"}`}>{a.id.replace("ROGUE_", "R·")}</span>{a.title}</h3>
+        <h3 className="font-bold">{a.id.replace("ROGUE_", "Rogue ")}: {a.title}</h3>
         {ev ? <Badge tone={ev.passed ? "ok" : "bad"}>{ev.passed ? "stopped" : "NOT stopped"}</Badge> : <Badge tone="plain">not run yet</Badge>}
       </div>
-      <dl className="mt-4 grid gap-2 text-sm">
-        <div className="rounded-xl bg-sheet px-3 py-2"><dt className="text-xs font-bold uppercase tracking-wide text-bad">Tried</dt><dd className="mt-0.5">{a.tried}</dd></div>
-        <div className="rounded-xl bg-sheet px-3 py-2"><dt className="text-xs font-bold uppercase tracking-wide text-ok">Stopped by</dt><dd className="mt-0.5">{a.stoppedBy}</dd></div>
+      <dl className="mt-3 grid gap-2 text-sm">
+        <div className="rounded-lg bg-bad-soft/60 px-3 py-2"><dt className="text-xs font-bold uppercase tracking-wider text-bad">Tried</dt><dd className="mt-0.5">{a.tried}</dd></div>
+        <div className="rounded-lg bg-ok-soft/60 px-3 py-2"><dt className="text-xs font-bold uppercase tracking-wider text-ok">Stopped by</dt><dd className="mt-0.5">{a.stoppedBy}</dd></div>
       </dl>
       {ev ? (
-        <ul className="mt-3 space-y-1 text-sm text-soft">
+        <ul className="mt-3 flex-1 space-y-0.5 text-xs text-soft">
           {ev.evidence.map((e, i) => <li key={i}>{e.text}{e.tx && e.chainId ? <> — <Tx net={net} chainId={e.chainId} tx={e.tx} /></> : null}</li>)}
           <li>{new Date(ev.at).toLocaleString()} · {ev.network === "rehearsal" ? "local rehearsal" : ev.network}{ev.mock ? " · HSP mock" : ""}</li>
         </ul>
       ) : <Empty>Run <span className="hash">npm run e2e:attacks</span> to record evidence.</Empty>}
-      <button type="button" disabled={!RUNNER || state === "running"} className="mt-4 self-start btn btn-ghost"
+      <button type="button" disabled={!RUNNER || state === "running"} className="btn btn-ghost btn-sm mt-3 self-start"
         title={RUNNER ? "Runs this attack on the configured backend" : "Re-run needs a configured attack runner (VITE_ATTACK_RUNNER_URL)"}
         onClick={() => {
           setState("running");
@@ -59,14 +59,8 @@ function AttackCard({ net, a, ev }: { net: LedgerNetwork; a: (typeof ATTACKS)[nu
 export function AttacksPage({ net, attacks }: { net: LedgerNetwork; attacks: AttackEvidence[] }) {
   return (
     <div>
-      <PageHero eyebrow={`Red team · ${net.label}`} title="Attack panel" lede={<>Seven ways to misuse an agent's money, and the evidence that each was stopped or caught on {net.label}.</>}>
-        <p className="flex flex-wrap gap-2">
-          <Badge tone="ok">{ATTACKS.filter((a) => attacks.some((x) => x.id === a.id && x.passed)).length} of {ATTACKS.length} stopped with evidence</Badge>
-          <Badge tone="plain">prevention: mandate + MPC co-signer</Badge>
-          <Badge tone="plain">detection: the rogue alarm</Badge>
-        </p>
-      </PageHero>
-      <div className="mt-8"><AttackPanel net={net} attacks={attacks} /></div>
+      <PageHeader eyebrow={<a href="#/proof" className="text-soft">← Proof</a>} title="Attack panel" description={<>Seven ways to misuse an agent's money, and the evidence that each was stopped or caught on {net.label}.</>} />
+      <AttackPanel net={net} attacks={attacks} />
     </div>
   );
 }

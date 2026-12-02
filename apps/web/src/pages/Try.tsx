@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { LedgerNetwork } from "@chainpe/ledger";
 import { txUrl } from "../lib/net";
-import { Badge, Hash, PageHero, Section } from "../components/ui";
+import { Badge, Banner, CtaArrow, Hash, Icon, PageHeader, Section } from "../components/ui";
 import { CardPage } from "./CardPage";
 
 export const SANDBOX_API = (import.meta.env.VITE_SANDBOX_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -53,23 +53,24 @@ export function Timeline({ net, run }: { net: LedgerNetwork; run: Run }) {
   const payChain = net.paymentChains[0]?.chainId ?? 0;
   const failed = run.events.find((e) => e.name === "failed" || e.name === "refused");
   return (
-    <ol className="glass mt-4 px-5 py-3" data-testid="try-timeline" aria-live="polite">
+    <ol className="relative mt-2" data-testid="try-timeline" aria-live="polite">
       {TIMELINE.map((t) => {
         const ev = run.events.find(t.done);
         const tx = t.tx ? all.get(t.tx) : undefined;
         const link = tx ? txUrl(net, t.chain === "hsk" ? net.hsk.chainId : payChain, tx) : null;
         return (
-          <li key={t.key} data-testid={`try-step-${t.key}`} data-done={ev ? "yes" : "no"} className="step">
-            <span aria-hidden="true" className="step-dot">{ev ? "✓" : TIMELINE.indexOf(t) + 1}</span>
-            <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-1">
-              <span className={`font-semibold ${ev ? "" : "text-soft"}`}>{t.key === "cosign" ? signTitle : t.title}{t.key === "pay" ? ` — ${run.label}` : ""}</span>
-              {ev ? <span className="text-xs text-soft">{new Date(ev.at).toLocaleTimeString()}</span> : null}
+          <li key={t.key} data-testid={`try-step-${t.key}`} data-done={ev ? "yes" : "no"} className="group relative grid grid-cols-[2rem_1fr] gap-3 pb-4 last:pb-0">
+            <span aria-hidden="true" className="absolute bottom-0 left-[0.95rem] top-8 w-px bg-rule group-last:hidden" />
+            <span aria-hidden="true" className={`relative z-10 grid h-8 w-8 place-items-center rounded-full border text-sm font-bold ${ev ? "border-ok bg-ok-soft text-ok" : "border-rule-strong bg-white text-soft"}`}>{ev ? "✓" : TIMELINE.indexOf(t) + 1}</span>
+            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pt-1">
+              <span className={`font-semibold ${ev ? "text-ink" : "text-soft"}`}>{t.key === "cosign" ? signTitle : t.title}{t.key === "pay" ? ` — ${run.label}` : ""}</span>
+              {ev ? <span className="num text-xs text-soft">{new Date(ev.at).toLocaleTimeString()}</span> : null}
               {tx ? (link ? <a href={link} target="_blank" rel="noreferrer noopener" className="hash">{tx.slice(0, 10)}…{tx.slice(-6)} ↗</a> : <Hash value={tx} />) : null}
             </span>
           </li>
         );
       })}
-      {failed ? <li className="mt-2 rounded-xl border border-bad px-4 py-3 text-bad" data-testid="try-failed">Stopped: {failed.note ?? failed.name}. Nothing beyond the reservation was paid; a released reservation returns to the sandbox budget.</li> : null}
+      {failed ? <li className="mt-3 rounded-xl border border-[#e7b4b4] bg-bad-soft px-4 py-3 text-bad" data-testid="try-failed">Stopped: {failed.note ?? failed.name}. Nothing beyond the reservation was paid; a released reservation returns to the sandbox budget.</li> : null}
     </ol>
   );
 }
@@ -84,6 +85,7 @@ export function TryPage({ net }: { net: LedgerNetwork }) {
   const [busy, setBusy] = useState(false);
   const [run, setRun] = useState<Run>();
   const [recorded, setRecorded] = useState<Run>();
+  const [recordedChecked, setRecordedChecked] = useState(false);
   const [refusal, setRefusal] = useState<{ code: string; detail?: string; retryAfterS?: number }>();
   const widget = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | undefined>(undefined);
@@ -91,17 +93,14 @@ export function TryPage({ net }: { net: LedgerNetwork }) {
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
-    void fetch(`./data/${net.name}/sandbox-recorded.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : undefined)).then((j) => j && setRecorded(j as Run)).catch(() => undefined);
+    void fetch(`./data/${net.name}/sandbox-recorded.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : undefined)).then((j) => j && setRecorded(j as Run)).catch(() => undefined).finally(() => setRecordedChecked(true));
     if (!SANDBOX_API) return;
-    // status and tasks load independently: the task list waits on on-chain seller discovery and can be slow
-    const load = () => {
-      void fetch(`${SANDBOX_API}/v1/sandbox/status`).then((r) => r.json()).then((s) => setStatus(s as Status))
-        .catch(() => setErr("The sandbox backend is not reachable right now. The recorded run below shows the same flow."));
-      void fetch(`${SANDBOX_API}/v1/sandbox/tasks`, { signal: AbortSignal.timeout(90_000) }).then((r) => r.json()).then((t) => {
-        const xs = (t as { tasks?: Task[] }).tasks;
-        if (Array.isArray(xs) && xs.length) setTasks(xs);
-      }).catch(() => undefined);
-    };
+    const load = () => Promise.all([fetch(`${SANDBOX_API}/v1/sandbox/status`).then((r) => r.json()), fetch(`${SANDBOX_API}/v1/sandbox/tasks`).then((r) => r.json())])
+      .then(([s, t]) => {
+        setStatus(s as Status);
+        setTasks((t as { tasks: Task[] }).tasks);
+      })
+      .catch(() => setErr("The sandbox backend is not reachable right now. The recorded run below shows the same flow."));
     void load();
     const i = setInterval(() => void load(), 20_000);
     return () => clearInterval(i);
@@ -172,76 +171,77 @@ export function TryPage({ net }: { net: LedgerNetwork }) {
   const rateLimited = refusal?.code.startsWith("rate_limited") || refusal?.code === "busy";
   return (
     <div>
-      <PageHero eyebrow={`Live sandbox · ${net.label}`} title="Try it yourself" lede="Hire a real seller agent with a sandbox budget. No wallet needed. Every step lands on chain and ends in an Accountability Card you can verify here.">
-        <p className="flex flex-wrap gap-2">
-          <Badge tone="warn">{status?.label ?? "HSP mock"}</Badge>
+      <PageHeader eyebrow={SANDBOX_API || recorded ? <span className="badge badge-brand">Live sandbox · no wallet · about 20 s</span> : undefined} title="Watch an agent hire an agent, live." description="Hire a real seller agent with a sandbox budget. Every step lands on chain and ends in a receipt you can verify.">
+        {status || recorded ? <p className="mt-4 flex flex-wrap gap-2">
+          <Badge tone="warn">{status?.label ?? recorded?.label ?? "HSP mock"}</Badge>
           <Badge tone="plain">signer: {status?.signer ?? "mpc"} {(status?.signer ?? "mpc").startsWith("mpc") ? "(Prevention mode)" : "(detection only)"}</Badge>
           <Badge tone="plain">{net.label}</Badge>
           {status?.captcha.testKeys ? <Badge tone="warn">Turnstile test keys</Badge> : null}
-        </p>
-        {status ? (
-          <dl className="mt-6 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/40 bg-white/15 px-4 py-3"><dt className="text-sm text-white/80">Sandbox budget left</dt><dd className="text-[1.6rem] font-bold">{left} <span className="text-sm font-medium">test-USDC</span></dd></div>
-            <div className="rounded-2xl border border-white/40 bg-white/15 px-4 py-3"><dt className="text-sm text-white/80">Hires left this hour</dt><dd className="text-[1.6rem] font-bold">{status.limits.globalHourLeft}</dd></div>
-            <div className="col-span-2 rounded-2xl border border-white/40 bg-white/15 px-4 py-3 sm:col-span-1"><dt className="text-sm text-white/80">Sandbox</dt><dd className="flex items-center gap-2 text-[1.25rem] font-bold">{paused ? "Paused" : <><span className="live-dot" />Open</>}</dd></div>
-          </dl>
-        ) : SANDBOX_API && !err ? <p className="mt-5 text-sm text-white/85">Connecting to the sandbox…</p> : null}
-      </PageHero>
-      {status?.note ? <p className="mt-4 max-w-[80ch] px-1 text-sm text-soft" data-testid="try-note">{status.note}</p> : null}
-
-      <ol className="mt-6 grid gap-3 sm:grid-cols-3" aria-label="How a sandbox hire works">
-        {[["Pick a task", "Three fixed tasks, each sold by a registered ERC-8004 seller agent."], ["Hire", "Reserve on HSK → MPC co-sign → payment → settle → delivery → anchor."], ["Verify", "The Accountability Card re-checks all 5 steps in your browser."]].map(([t, d], i) => (
-          <li key={t} className="glass flex gap-4 p-5"><span className="orb h-9 w-9 text-sm font-bold">{i + 1}</span><div><p className="font-bold">{t}</p><p className="mt-1 text-sm text-soft">{d}</p></div></li>
+        </p> : null}
+        {status?.note ? <p className="mt-2 max-w-[80ch] text-sm text-soft" data-testid="try-note">{status.note}</p> : null}
+      </PageHeader>
+      {SANDBOX_API || recorded ? <ol className="mb-6 flex flex-wrap items-center gap-2 text-sm font-semibold" aria-label="Steps">
+        {[["1", "Pick a task", !run], ["2", "Live timeline", !!run && !run.receiptHash], ["3", "Verified receipt", !!run?.receiptHash]].map(([n, l, on], i) => (
+          <li key={String(n)} className="flex items-center gap-2">
+            {i ? <span aria-hidden="true" className="h-px w-6 bg-rule-strong" /> : null}
+            <span className={`flex items-center gap-2 rounded-full px-3 py-1 ${on ? "bg-brand-soft text-brand" : "text-soft"}`}><span className={`grid h-5 w-5 place-items-center rounded-full text-xs ${on ? "bg-brand text-white" : "bg-neutral-soft"}`}>{n}</span>{l}</span>
+          </li>
         ))}
-      </ol>
+      </ol> : null}
 
       {!SANDBOX_API ? (
-        <p className="mt-6 rounded-2xl border border-warn bg-sheet p-5" data-testid="try-no-backend">The live sandbox needs its backend, and this build has none configured. Below is the latest recorded run: the same flow, with the same on-chain evidence.</p>
+        <div className="mb-6"><Banner tone="info" testid="try-no-backend">{!recordedChecked || recorded ? "The live sandbox needs its backend, and this build has none configured. Below is the latest recorded run: the same flow, with the same on-chain evidence." : <>The live sandbox is not running for {net.label} yet. Until it is, sign a mandate and hire through the SDK or MCP — every payment appears on <a href="#/proof">Proof</a> the moment it lands.</>}</Banner></div>
       ) : null}
-      {err ? <p className="mt-6 rounded-2xl border border-warn bg-sheet p-5">{err}</p> : null}
+      {!SANDBOX_API && recordedChecked && !recorded ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {([["key", "Sign a mandate", "Set the budget your agent may spend.", "#/mandate"], ["code", "Hire from your agent", "MCP, SDK or A2A — copy-paste setup.", "#/developers"], ["shield", "Watch it on Proof", "Every receipt re-verified in your browser.", "#/proof"]] as const).map(([icon, t, d, h], i) => (
+            <a key={h} href={h} className="panel group flex flex-col gap-2 p-5 text-ink no-underline! transition-colors hover:border-brand">
+              <span className="flex items-center gap-2 text-xs font-bold text-soft"><span className="grid h-6 w-6 place-items-center rounded-full bg-brand text-white">{i + 1}</span>Step {i + 1}</span>
+              <span className="flex items-center gap-2 font-bold"><Icon name={icon} />{t}</span>
+              <span className="text-sm text-soft">{d}</span>
+            </a>
+          ))}
+        </div>
+      ) : null}
+      {err ? <div className="mb-6"><Banner tone="warn">{err}</Banner></div> : null}
 
       {SANDBOX_API && status ? (
         <Section title="1 · Pick a task" id="try-form">
-          <div className="frame"><div className="glass p-5 sm:p-7">
-          {paused ? <p className="mb-4 rounded-xl border border-warn px-4 py-3 font-semibold text-warn" data-testid="try-paused">The sandbox is paused by the operator. The recorded run below shows the flow.</p> : null}
-          <p className="text-sm text-soft" data-testid="try-budget">Sandbox budget left: <strong>{left}</strong> of {status.budget ? usd(status.budget.budget) : "?"} test-USDC (enforced on chain by the sandbox mandate) · hires left this hour: {status.limits.globalHourLeft}</p>
+          {paused ? <div className="mb-4"><Banner tone="warn" testid="try-paused"><strong>The sandbox is paused by the operator.</strong> The recorded run below shows the flow.</Banner></div> : null}
+          <p className="rounded-lg bg-paper px-3 py-2 text-sm" data-testid="try-budget">Sandbox budget left: <strong>{left}</strong> of {status.budget ? usd(status.budget.budget) : "?"} test-USDC (enforced on chain by the sandbox mandate) · hires left this hour: {status.limits.globalHourLeft}</p>
           <fieldset className="mt-4 grid gap-3 sm:grid-cols-3" disabled={busy || paused}>
             <legend className="sr-only">Task</legend>
-            {!tasks.length ? <p className="col-span-full rounded-2xl border border-dashed border-rule bg-sheet px-4 py-5 text-sm text-soft" data-testid="try-tasks-loading">Reading the seller agents from chain to price the tasks… this can take a minute.</p> : null}
             {tasks.map((t) => (
-              <label key={t.id} className={`block cursor-pointer rounded-2xl border p-4 transition ${taskId === t.id ? "border-brand bg-sheet shadow-[0_0_0_3px_rgba(27,87,226,0.15)]" : "border-rule hover:border-brand"}`}>
-                <span className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2"><input type="radio" name="task" value={t.id} checked={taskId === t.id} onChange={() => setTaskId(t.id)} className="accent-[#1b57e2]" data-testid={`try-task-${t.id}`} /><span className="font-bold">{t.title}</span></span>
-                  {t.priceUsd ? <span className="badge badge-plain">{t.priceUsd} USD</span> : null}
-                </span>
-                <span className="mt-2 block text-sm text-soft">{t.description}</span>
+              <label key={t.id} className={`cursor-pointer rounded-xl border p-4 transition-colors ${taskId === t.id ? "border-brand bg-brand-soft shadow-[0_0_0_3px_rgba(31,95,230,.12)]" : "border-rule-strong bg-white hover:border-brand"}`}>
+                <input type="radio" name="task" value={t.id} checked={taskId === t.id} onChange={() => setTaskId(t.id)} className="mr-2 accent-[#1f5fe6]" data-testid={`try-task-${t.id}`} />
+                <span className="font-bold">{t.title}</span>
+                <span className="mt-1 block text-sm text-soft">{t.description}</span>
+                <span className="num mt-2 block text-sm font-semibold">{t.priceUsd ? `${t.priceUsd} USD` : ""}</span>
               </label>
             ))}
           </fieldset>
-          <label className="mt-5 block font-semibold" htmlFor="try-input">{tasks.find((t) => t.id === taskId)?.inputLabel ?? "Input"}</label>
-          <input id="try-input" data-testid="try-input" className="field mt-2 max-w-[60ch]" maxLength={200} value={input} onChange={(e) => setInput(e.target.value)} disabled={busy || paused} />
+          <label className="field-label mt-5" htmlFor="try-input">{tasks.find((t) => t.id === taskId)?.inputLabel ?? "Input"}</label>
+          <input id="try-input" data-testid="try-input" className="input mt-1.5 max-w-[60ch]" maxLength={200} value={input} onChange={(e) => setInput(e.target.value)} disabled={busy || paused} />
           <div className="mt-4" ref={widget} data-testid="try-captcha" />
-          <button type="button" data-testid="try-hire" onClick={() => void hire()} disabled={busy || paused || !token} className="btn btn-dark btn-lg mt-5">
-            <span className="btn-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M5 3l15 7.5-6.5 2-2.5 7z" /></svg></span>
-            {busy ? `Paying… ${elapsed} s` : "Hire"}
+          <button type="button" data-testid="try-hire" onClick={() => void hire()} disabled={busy || paused || !token} className="btn btn-cta btn-lg mt-4">
+            <CtaArrow />{busy ? `Paying… ${elapsed} s` : "Hire"}
           </button>
           {!token && !busy && !paused ? <p className="mt-1 text-sm text-soft">Solve the captcha to enable Hire.</p> : null}
           {refusal ? (
-            <p className={`mt-4 rounded-xl border p-3 ${rateLimited ? "border-warn" : "border-bad text-bad"}`} data-testid={rateLimited ? "try-rate-limited" : "try-refused"}>
+            <p className={`mt-3 rounded-xl border px-4 py-3 ${rateLimited ? "border-[#ecd28f] bg-warn-soft text-warn" : "border-[#e7b4b4] bg-bad-soft text-bad"}`} data-testid={rateLimited ? "try-rate-limited" : "try-refused"}>
               {rateLimited ? `Rate-limited: too many sandbox hires right now. Try again in ${refusal.retryAfterS ?? 60} s.` : refusal.code === "budget_exhausted" ? "The sandbox budget is used up (the on-chain mandate refuses more). The recorded run below shows the flow." : refusal.code === "sandbox_paused" ? "The sandbox is paused." : `Refused: ${refusal.detail ?? refusal.code}`}
             </p>
           ) : null}
-          </div></div>
         </Section>
       ) : null}
 
       {run ? (
         <Section title="2 · Live timeline" id="try-live">
-          <p className="text-sm text-soft">checkout <Hash value={run.checkoutHash} /> · {run.label} · signer {run.signer}</p>
+          <p className="mb-4 text-sm text-soft">checkout <Hash value={run.checkoutHash} /> · {run.label} · signer {run.signer}</p>
           <Timeline net={net} run={run} />
           {run.outcome === "delivered" && run.receiptHash ? (
-            <div className="mt-6" data-testid="try-done">
-              <p className="glass mb-4 px-5 py-4 text-[1.15rem] font-bold">Done in {run.seconds ?? elapsed} s. <a href={`#/proof/${run.receiptHash}`}>See this payment on /proof</a> · <a href={`#/proof/card/${run.receiptHash}`}>Open the Card</a></p>
+            <div className="mt-6 border-t border-rule pt-6" data-testid="try-done">
+              <div className="mb-5 flex flex-wrap items-center gap-3"><span className="badge badge-ok">Done in {run.seconds ?? elapsed} s</span><a className="btn btn-primary btn-sm" href={`#/proof/${run.receiptHash}`}>See this payment on /proof</a><a className="btn btn-secondary btn-sm" href={`#/proof/card/${run.receiptHash}`}>Open the Card</a></div>
               <CardPage net={net} receiptHash={run.receiptHash} />
             </div>
           ) : null}
@@ -250,9 +250,9 @@ export function TryPage({ net }: { net: LedgerNetwork }) {
 
       {recorded && !run ? (
         <Section title={SANDBOX_API ? "Recorded run" : "Recorded run (no live backend)"} id="try-recorded">
-          <p className="text-sm text-soft" data-testid="try-recorded">Recorded {recorded.startedAt ? new Date(recorded.startedAt).toUTCString() : ""} · {recorded.label} · signer {recorded.signer}{recorded.seconds ? ` · ${recorded.seconds} s end to end` : ""}</p>
+          <p className="mb-4 text-sm text-soft" data-testid="try-recorded">Recorded {recorded.startedAt ? new Date(recorded.startedAt).toUTCString() : ""} · {recorded.label} · signer {recorded.signer}{recorded.seconds ? ` · ${recorded.seconds} s end to end` : ""}</p>
           <Timeline net={net} run={recorded} />
-          {recorded.receiptHash && H32.test(recorded.receiptHash) ? <p className="mt-3"><a href={`#/proof/card/${recorded.receiptHash}`}>Open its Card</a> · <a href={`#/proof/${recorded.receiptHash}`}>its /proof row</a></p> : null}
+          {recorded.receiptHash && H32.test(recorded.receiptHash) ? <p className="mt-5 flex flex-wrap gap-2"><a className="btn btn-primary btn-sm" href={`#/proof/card/${recorded.receiptHash}`}><Icon name="receipt" size={15} />Open its Card</a><a className="btn btn-secondary btn-sm" href={`#/proof/${recorded.receiptHash}`}>its /proof row</a></p> : null}
         </Section>
       ) : null}
     </div>

@@ -26,7 +26,7 @@ export default function Footer() {
             <li><a href={link.docs}>Developer Docs</a></li>
             <li><a href={link.mandate}>Sign a Mandate</a></li>
             <li><a href={link.card}>Verify a Receipt</a></li>
-            <li><a href={link.proof}>Live Counters</a></li>
+            <li><a href={link.counters}>Live Counters</a></li>
           </ul>
         </nav>
         <div data-reveal="up" data-d="300" style={{ flex: "1 1 auto" }}>

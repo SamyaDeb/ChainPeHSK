@@ -19,7 +19,8 @@ import { buildEnvFromHosts } from "./lib/hosts.js";
 
 const i = process.argv.indexOf("--network");
 // ADR-021 F14: the default follows the profile (CHAINPE_NETWORK=mainnet → mainnet), never silently the testnet build
-const network = i > 0 ? process.argv[i + 1]! : process.env.CHAINPE_REHEARSAL === "1" ? "rehearsal" : process.env.CHAINPE_NETWORK === "mainnet" ? "mainnet" : "testnet";
+// Since the mainnet deploy (2026-11-30) the default is mainnet; testnet must be asked for (--network testnet or CHAINPE_NETWORK=testnet)
+const network = i > 0 ? process.argv[i + 1]! : process.env.CHAINPE_REHEARSAL === "1" ? "rehearsal" : process.env.CHAINPE_NETWORK === "testnet" ? "testnet" : "mainnet";
 const web = join(ROOT, "apps/web");
 // G9 (ADR-029): VITE_SANDBOX_API_URL = https://TRY_HOST from ops/vps/hosts.env unless set; no hosts file → unchanged
 let hostVars: Record<string, string> = {};
@@ -31,7 +32,10 @@ try {
 }
 // L10: only the public networks point at the real /try host — a rehearsal build never does
 const sandboxVar = hostVars.VITE_SANDBOX_API_URL && network !== "rehearsal" ? { VITE_SANDBOX_API_URL: hostVars.VITE_SANDBOX_API_URL } : {};
-const env = { ...process.env, ...sandboxVar, ...(network === "rehearsal" ? { CHAINPE_REHEARSAL: "1" } : {}), VITE_NETWORK: network };
+const landingVar = hostVars.VITE_LANDING_URL && network !== "rehearsal" ? { VITE_LANDING_URL: hostVars.VITE_LANDING_URL } : {};
+// the config step (ledger-cron --config-only) must build the SAME network's network.json the bundle pins
+const profileVar = network === "mainnet" ? { CHAINPE_NETWORK: "mainnet" } : network === "testnet" ? { CHAINPE_NETWORK: "testnet" } : {};
+const env = { ...process.env, ...profileVar, ...sandboxVar, ...landingVar, ...(network === "rehearsal" ? { CHAINPE_REHEARSAL: "1" } : {}), VITE_NETWORK: network };
 execFileSync(join(ROOT, "node_modules/.bin/tsx"), [join(ROOT, "scripts/ledger-cron.ts"), "--config-only"], { cwd: ROOT, env, stdio: "inherit" });
 // ADR-012 B4: pin network.json into the bundle (the page refuses a swapped file)
 const netText = readFileSync(join(web, "public/data", network, "network.json"));

@@ -13,7 +13,7 @@ import { getEventsChunked, IDENTITY_REGISTRY_ABI, REPUTATION_REGISTRY_ABI } from
 import { checkedReason, paymentBackedScore, paymentVerifier, parseRegistrationFile, reputationInputs, RpcPool, type HskIndex, type LedgerNetwork, type PaymentRow, type RegistrationView, type ReputationInputs, type VerifyResult } from "@chainpe/ledger";
 import { indexFromChain, loadSnapshot, rowsFrom, verifyRow, type SnapshotData } from "../lib/data";
 import { safeHttpsUrl, usd } from "../lib/net";
-import { Badge, Empty, Hash, Mark, PageHero, Section, Tx } from "../components/ui";
+import { Badge, Banner, Empty, Hash, Icon, More, PageHeader, Section, Skeleton, Tx } from "../components/ui";
 import { StepTrail } from "./Proof";
 
 interface Agent { id: string; owner: Address; uri: string; reg?: RegistrationView; wallet?: Address }
@@ -34,24 +34,27 @@ async function readAgents(net: LedgerNetwork, only?: string): Promise<Agent[]> {
   return out;
 }
 
-function Identity({ net, a }: { net: LedgerNetwork; a: Agent }) {
+function Identity({ net, a, compact }: { net: LedgerNetwork; a: Agent; compact?: boolean }) {
   const ours = net.ourSellerAgentIds.includes(a.id);
   const https = safeHttpsUrl(a.uri);
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="flex items-center gap-3 text-[1.25rem] font-bold" data-testid="agent-name"><Mark size={34} />#{a.id} {a.reg?.name ?? "(no readable registration file)"}</span>
-        <Badge tone="plain">{ours ? "run by ChainPe" : "outside seller (identity not vetted)"}</Badge>
+        <span className="text-[1.1rem] font-bold" data-testid="agent-name">#{a.id} {a.reg?.name ?? "(no readable registration file)"}</span>
+        {/* an identity WE registered that has no registration file (e.g. mainnet #2, minted by a re-run) is ours and unused — not an outside seller */}
+        {!ours && !a.reg && (net.ourAddresses ?? []).some((x) => x.toLowerCase() === a.owner.toLowerCase()) ? <Badge tone="plain">registered by ChainPe · unused</Badge> : <Badge tone={ours ? "brand" : "warn"}>{ours ? "run by ChainPe" : "outside seller (identity not vetted)"}</Badge>}
         {a.reg?.settlement ? <Badge tone="plain">{a.reg.settlement === "hsp" ? "settles through HSP" : a.reg.settlement === "direct-hsk" ? "direct HSK rail (not HSP)" : a.reg.settlement}</Badge> : null}
       </div>
-      {a.reg?.description ? <p className="mt-1 text-sm text-soft" data-testid="agent-description">{a.reg.description}</p> : null}
-      <p className="mt-1 text-sm">agentWallet <Hash value={a.wallet} /> · owner <Hash value={a.owner} />{a.reg?.priceUsd ? ` · ${a.reg.priceUsd} USD per call (seller's claim)` : ""}</p>
+      {a.reg?.description ? <p className={`mt-1.5 text-sm text-soft ${compact ? "line-clamp-2" : ""}`} data-testid="agent-description">{a.reg.description}</p> : null}
+      {compact ? null : <>
+      <p className="mt-2 text-sm">agentWallet <Hash value={a.wallet} /> · owner <Hash value={a.owner} />{a.reg?.priceUsd ? ` · ${a.reg.priceUsd} USD per call (seller's claim)` : ""}</p>
       {a.reg?.services.length ? (
         <ul className="mt-1 text-sm" data-testid="agent-services">
           {a.reg.services.map((s, i) => <li key={i}>{s.name}{s.version ? ` ${s.version}` : ""}: {s.endpoint ? <a href={s.endpoint} rel="noopener noreferrer nofollow" target="_blank">{s.endpoint}</a> : <span className="text-soft">no https endpoint</span>}</li>)}
         </ul>
       ) : null}
       {!a.reg && https ? <p className="mt-1 text-sm">Registration file: <a href={https} rel="noopener noreferrer nofollow" target="_blank">{https}</a> <span className="text-soft">(not fetched by this page)</span></p> : null}
+      </>}
     </div>
   );
 }
@@ -60,40 +63,36 @@ export function Agents({ net }: { net: LedgerNetwork }) {
   const [agents, setAgents] = useState<Agent[]>();
   const [snap, setSnap] = useState<SnapshotData>({ notes: [] });
   const [err, setErr] = useState<string>();
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     void loadSnapshot().then(setSnap);
+    setErr(undefined);
     readAgents(net).then(setAgents).catch((e: Error) => setErr(e.message.split("\n")[0]));
-  }, [net]);
+  }, [net, attempt]);
   return (
     <div>
-      <PageHero eyebrow={`ERC-8004 registry · ${net.label}`} title="Seller agents" lede={<>ERC-8004 identities on {net.label}. The payment-backed score counts only reviews tied to an anchored, verified payment — payment-backed, not Sybil-proof. Open an agent for its full profile.</>}>
-        <p className="flex flex-wrap gap-2">
-          <Badge tone="plain">{agents ? `${agents.length} registered` : "reading the registry…"}</Badge>
-          <Badge tone="plain">{agents ? `${agents.filter((a) => net.ourSellerAgentIds.includes(a.id)).length} run by ChainPe` : "—"}</Badge>
-          <Badge tone="plain">reputation: payment-backed</Badge>
-        </p>
-      </PageHero>
-      {err ? <p className="mt-6 text-bad">Could not read the identity registry: {err}</p> : null}
-      {!agents && !err ? <p className="mt-6 text-soft">Reading the identity registry…</p> : null}
+      <PageHeader title="Seller agents" description={<>ERC-8004 agents on {net.label}, ranked by reviews backed by real payments.</>} actions={<a className="btn btn-secondary" href="#/developers"><Icon name="code" size={15} />Sell your API</a>} />
+      {err ? <Banner tone="warn"><div className="flex flex-wrap items-center justify-between gap-3"><span><strong>UNVERIFIED.</strong> Could not read the identity registry from a public RPC ({err}).</span><button type="button" className="btn btn-secondary btn-sm" onClick={() => setAttempt((n) => n + 1)}>Retry</button></div></Banner> : null}
+      {!agents && !err ? <div className="space-y-3"><p className="text-sm text-soft">Reading the identity registry…</p><Skeleton rows={4} /></div> : null}
       {agents && !agents.length ? <Empty>No seller agents registered yet.</Empty> : null}
-      <ul className="mt-8 grid gap-4 lg:grid-cols-2" data-testid="agents">
+      <ul className="grid gap-4 xl:grid-cols-2" data-testid="agents">
         {agents?.map((a) => {
           const rep = snap.reputation?.[a.id] as { raw?: number; backed?: number; disputes?: number; score?: number | null } | undefined;
           return (
-            <li key={a.id} className="glass flex flex-col gap-4 p-5 sm:p-6" data-testid="agent">
-              <div className="flex-1"><Identity net={net} a={a} /></div>
-              <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-                <div className="stat px-3 py-2"><dt className="text-soft">Raw reviews</dt><dd className="text-[1.3rem] font-bold">{rep?.raw ?? "—"}</dd></div>
-                <div className="stat px-3 py-2"><dt className="text-soft">Payment-backed</dt><dd className="text-[1.3rem] font-bold">{rep?.backed ?? "—"}</dd></div>
-                <div className="stat px-3 py-2"><dt className="text-soft">Score</dt><dd className="text-[1.3rem] font-bold">{rep?.score ?? "—"}</dd></div>
-                <div className="stat px-3 py-2"><dt className="text-soft">Disputes</dt><dd className="text-[1.3rem] font-bold">{rep?.disputes ?? "—"}</dd></div>
+            <li key={a.id} className="panel flex flex-col p-5" data-testid="agent">
+              <div className="min-w-0 flex-1"><Identity net={net} a={a} compact /></div>
+              <dl className="num mt-4 grid grid-cols-4 gap-2 rounded-xl bg-paper p-3 text-xs">
+                <div><dt className="text-soft">Raw reviews</dt><dd className="text-[1.2rem] font-bold">{rep?.raw ?? "—"}</dd></div>
+                <div><dt className="text-soft">Payment-backed</dt><dd className="text-[1.2rem] font-bold">{rep?.backed ?? "—"}</dd></div>
+                <div><dt className="text-soft">Score</dt><dd className="text-[1.2rem] font-bold">{rep?.score ?? "—"}</dd></div>
+                <div><dt className="text-soft">Disputes</dt><dd className="text-[1.2rem] font-bold">{rep?.disputes ?? "—"}</dd></div>
               </dl>
-              <p><a href={`#/agents/${a.id}`} className="btn btn-dark" data-testid="agent-open">Full profile →</a></p>
+              <p className="mt-4"><a href={`#/agents/${a.id}`} className="btn btn-secondary btn-sm" data-testid="agent-open">Full profile →</a></p>
             </li>
           );
         })}
       </ul>
-      {snap.reputation ? <p className="mt-3 text-sm text-soft">List figures come from the ledger snapshot; each profile recomputes them from chain in your browser.</p> : null}
+      {snap.reputation && agents?.length ? <p className="mt-4 text-xs text-soft">Figures from the latest snapshot · each profile recomputes them from chain.</p> : null}
     </div>
   );
 }
@@ -156,16 +155,14 @@ export function AgentProfile({ net, agentId }: { net: LedgerNetwork; agentId: st
   const rotated = agent?.wallet ? rows.filter((r) => getAddress(r.payTo) !== getAddress(agent.wallet!)) : [];
   const disputes = rows.filter((r) => r.disputed && r.receiptHash);
 
-  if (agent === null) return <div data-testid="notfound" className="glass p-8"><h1 className="text-[2rem] font-bold">Agent #{agentId} is not registered</h1><p><a href="#/agents">All agents</a></p></div>;
+  if (agent === null) return <div data-testid="notfound" className="panel mx-auto mt-10 max-w-xl p-8 text-center"><h1 className="text-[1.6rem] font-bold">Agent #{agentId} is not registered</h1><p className="mt-2"><a href="#/agents">All agents</a></p></div>;
   return (
     <div data-testid="profile" data-agent={agentId}>
-      <PageHero eyebrow={`Agent #${agentId} · ${net.label}`} title={agent?.reg?.name ?? `Seller agent #${agentId}`} lede="Identity, payment-backed reputation recomputed from chain in your browser, disputes and recent receipts.">
-        <a href="#/agents" className="btn btn-ghost">← all agents</a>
-      </PageHero>
-      {err ? <p className="mt-4 text-bad">Could not read {net.label}: {err}</p> : null}
-      {!agent ? <p className="mt-4 text-soft">Reading agent #{agentId} from {net.label}…</p> : (
+      <PageHeader eyebrow={<a href="#/agents" className="flex items-center gap-1.5 text-soft"><Icon name="arrowLeft" size={14} />All agents</a>} title={agent?.reg?.name ? `${agent.reg.name}` : `Agent #${agentId}`} description={`ERC-8004 agent #${agentId} on ${net.label}. Reputation below is recomputed from chain in your browser.`} />
+      {err ? <Banner tone="warn">Could not read {net.label}: {err}</Banner> : null}
+      {!agent ? <div className="space-y-3"><p className="text-sm text-soft">Reading agent #{agentId} from {net.label}…</p><Skeleton rows={4} /></div> : (
         <>
-          <Section title="Identity (ERC-8004)" aside="the registration file is the seller's own text — shown, not vetted">
+          <Section title="Identity" aside="ERC-8004 · the seller's own text, shown but not vetted">
             <Identity net={net} a={agent} />
             {rotated.length ? <p className="mt-2 text-sm text-warn" data-testid="rotated">agentWallet rotated since {rotated.length} receipt(s): those paid {rotated.map((r) => r.payTo.slice(0, 10)).filter((x, i, a) => a.indexOf(x) === i).join(", ")}…</p> : null}
           </Section>
@@ -173,18 +170,18 @@ export function AgentProfile({ net, agentId }: { net: LedgerNetwork; agentId: st
           <Section title="Reputation" aside="payment-backed, not Sybil-proof">
             {!rep ? <p className="text-soft">Recomputing from chain (feedback, anchored receipts, payment-chain checks)…</p> : (
               <>
-                <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="rep">
-                  <div className="stat"><dt className="text-sm text-soft">Raw reviews (ERC-8004)</dt><dd className="text-[2rem] font-extrabold" data-testid="rep-raw">{rep.raw}</dd></div>
-                  <div className="stat"><dt className="text-sm text-soft">Payment-backed</dt><dd className="text-[2rem] font-extrabold" data-testid="rep-backed">{rep.backed}</dd></div>
-                  <div className="stat"><dt className="text-sm text-soft">Backed score</dt><dd className="text-[2rem] font-extrabold" data-testid="rep-score">{rep.score ?? "—"}</dd></div>
-                  <div className="stat"><dt className="text-sm text-soft">Disputes</dt><dd className={`text-[2rem] font-extrabold ${rep.disputes ? "text-warn" : ""}`} data-testid="rep-disputes">{rep.disputes}</dd></div>
-                  <div className="stat"><dt className="text-sm text-soft">Settled volume</dt><dd className="font-bold">{usd(rep.totalSettledUsdMicros)} USDC</dd></div>
-                  <div className="stat"><dt className="text-sm text-soft">Distinct paying mandates</dt><dd className="font-bold" data-testid="rep-mandates">{rep.distinctPayingMandates}</dd></div>
-                  <div className="stat"><dt className="text-sm text-soft">Wash-flagged reviews</dt><dd className="font-bold">{rep.washFlagged}</dd></div>
-                  <div className="stat"><dt className="text-sm text-soft">Not backed</dt><dd className="font-bold">{rep.unbacked}</dd></div>
+                <dl className="num grid grid-cols-2 gap-4 sm:grid-cols-4" data-testid="rep">
+                  <div><dt className="text-sm text-soft">Raw reviews (ERC-8004)</dt><dd className="text-[1.8rem] font-bold" data-testid="rep-raw">{rep.raw}</dd></div>
+                  <div><dt className="text-sm text-soft">Payment-backed</dt><dd className="text-[1.8rem] font-bold" data-testid="rep-backed">{rep.backed}</dd></div>
+                  <div><dt className="text-sm text-soft">Backed score</dt><dd className="text-[1.8rem] font-bold" data-testid="rep-score">{rep.score ?? "—"}</dd></div>
+                  <div><dt className="text-sm text-soft">Disputes</dt><dd className={`text-[1.8rem] font-bold ${rep.disputes ? "text-warn" : ""}`} data-testid="rep-disputes">{rep.disputes}</dd></div>
+                  <div><dt className="text-sm text-soft">Settled volume</dt><dd className="font-bold">{usd(rep.totalSettledUsdMicros)} USDC</dd></div>
+                  <div><dt className="text-sm text-soft">Distinct paying mandates</dt><dd className="font-bold" data-testid="rep-mandates">{rep.distinctPayingMandates}</dd></div>
+                  <div><dt className="text-sm text-soft">Wash-flagged reviews</dt><dd className="font-bold">{rep.washFlagged}</dd></div>
+                  <div><dt className="text-sm text-soft">Not backed</dt><dd className="font-bold">{rep.unbacked}</dd></div>
                 </dl>
-                <p className="mt-3 max-w-[75ch] text-sm text-soft" data-testid="how">How this is computed (DATA-FORMATS §9): a review counts only if its receipt is anchored by our Guardian, the payment is verified on the payment chain, the reviewer is the paying mandate's agent key, one review per payment, and the payer is not the seller's own or seller-funded (wash flag). Score = Σ w·v / Σ w with w = min(amount in USD, 5); a dispute sets its receipt's review weight to 0 and adds v = 0 with the same weight. Payment-backed, not Sybil-proof: anyone who pays can review.</p>
-                <div className="glass mt-4 px-5 py-4" data-testid="reviewer-filter">
+                <More label="How this score is computed" className="mt-4"><p className="max-w-[80ch] text-xs" data-testid="how">How this is computed (DATA-FORMATS §9): a review counts only if its receipt is anchored by our Guardian, the payment is verified on the payment chain, the reviewer is the paying mandate's agent key, one review per payment, and the payer is not the seller's own or seller-funded (wash flag). Score = Σ w·v / Σ w with w = min(amount in USD, 5); a dispute sets its receipt's review weight to 0 and adds v = 0 with the same weight. Payment-backed, not Sybil-proof: anyone who pays can review.</p></More>
+                <div className="mt-5 rounded-xl border border-rule bg-paper px-4 py-3" data-testid="reviewer-filter">
                   <p className="font-semibold">Reviewer set (agent keys that reviewed or disputed) {selected ? `(${selected.size} of ${reviewers.length} selected)` : "(all reviewers)"}</p>
                   {reviewers.length ? (
                     <ul className="mt-1 grid gap-1 sm:grid-cols-2">
@@ -198,7 +195,7 @@ export function AgentProfile({ net, agentId }: { net: LedgerNetwork; agentId: st
                       ))}
                     </ul>
                   ) : <p className="text-sm text-soft">No reviews yet.</p>}
-                  {selected ? <p className="mt-2 text-sm" data-testid="raw-onchain">Raw on-chain ERC-8004 getSummary for this set (unweighted, not payment-backed): {typeof raw === "string" ? raw : raw ? `${raw.count} review(s), value ${raw.value}` : "reading…"} · <button type="button" className="underline" onClick={() => setSelected(undefined)}>reset</button></p> : null}
+                  {selected ? <p className="mt-2 text-sm" data-testid="raw-onchain">Raw on-chain ERC-8004 getSummary for this set (unweighted, not payment-backed): {typeof raw === "string" ? raw : raw ? `${raw.count} review(s), value ${raw.value}` : "reading…"} · <button type="button" className="font-semibold text-brand" onClick={() => setSelected(undefined)}>reset</button></p> : null}
                 </div>
               </>
             )}
@@ -206,7 +203,7 @@ export function AgentProfile({ net, agentId }: { net: LedgerNetwork; agentId: st
 
           {disputes.length ? (
             <Section title="Disputes" aside="by the paying mandate's agent key, on HSK">
-              <ul className="list-card" data-testid="disputes">
+              <ul className="divide-rows" data-testid="disputes">
                 {disputes.map((r) => {
                   const a = ix?.anchors.get(r.receiptHash!.toLowerCase());
                   const pub = snap.disputes?.find((d) => d.receiptHash.toLowerCase() === r.receiptHash!.toLowerCase());
@@ -224,21 +221,21 @@ export function AgentProfile({ net, agentId }: { net: LedgerNetwork; agentId: st
 
           <Section title="Recent receipts" aside="each verifiable in this browser">
             {!rows.length ? <Empty>No settled payments to this agent from our mandates.</Empty> : (
-              <ul className="list-card" data-testid="agent-receipts">
+              <ul className="divide-rows" data-testid="agent-receipts">
                 {rows.slice(0, 20).map((r) => {
                   const v = r.receiptHash ? verified.get(r.receiptHash.toLowerCase()) : undefined;
                   return (
                     <li key={r.reservationKey} className="py-3" data-testid="agent-receipt">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold">{usd(r.amount)} USDC</span>
+                        <span className="num font-bold">{usd(r.amount)} USDC</span>
                         <Badge tone={r.countsAs === "hsp-live" ? "ok" : r.countsAs === "direct" ? "plain" : "warn"}>{r.label}</Badge>
                         {r.disputed ? <Badge tone="warn">⚑ disputed</Badge> : null}
                         {v ? (v.ok ? <Badge tone="ok">verified here</Badge> : <Badge tone="bad">failed step {v.failedStep}</Badge>) : null}
                         <span className="text-sm">receipt <Hash value={r.receiptHash} /> · payment <Tx net={net} chainId={r.paymentChainId} tx={r.paymentTxHash} /></span>
                       </div>
                       <div className="mt-2 flex flex-wrap gap-2">
-                        <button type="button" disabled={!r.receiptHash} className="btn btn-dark disabled:opacity-50" data-testid="agent-verify" onClick={() => void verifyRow(net, r).then((x) => { setVerified((m) => new Map(m).set(r.receiptHash!.toLowerCase(), x)); setOpen(r.receiptHash!.toLowerCase()); })}>Verify</button>
-                        {r.receiptHash ? <a href={`#/proof/card/${r.receiptHash}`} className="btn btn-ghost">Card</a> : null}
+                        <button type="button" disabled={!r.receiptHash} className="btn btn-primary btn-sm" data-testid="agent-verify" onClick={() => void verifyRow(net, r).then((x) => { setVerified((m) => new Map(m).set(r.receiptHash!.toLowerCase(), x)); setOpen(r.receiptHash!.toLowerCase()); })}>Verify</button>
+                        {r.receiptHash ? <a href={`#/proof/card/${r.receiptHash}`} className="btn btn-secondary btn-sm">Card</a> : null}
                       </div>
                       {v && open === r.receiptHash?.toLowerCase() ? <StepTrail v={v} /> : null}
                     </li>

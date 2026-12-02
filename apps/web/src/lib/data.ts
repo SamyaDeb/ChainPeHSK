@@ -9,6 +9,7 @@ import {
 } from "@chainpe/ledger";
 import { RECEIPT_REGISTRY_ABI } from "@chainpe/core";
 import { NETWORK } from "./net";
+import { reportRpc } from "./status";
 
 export interface SnapshotData {
   latest?: LatestPointer;
@@ -68,11 +69,13 @@ export async function indexFromChain(net: LedgerNetwork, prev?: HskIndex): Promi
     try {
       const c = createPublicClient({ transport: http(url, { timeout: 8000, retryCount: 0 }) }) as PublicClient;
       const ix = await indexHsk(c, { mandates: net.hsk.mandates, receipts: net.hsk.receipts, index: prev ?? emptyHskIndex(BigInt(net.hsk.fromBlock)) });
+      reportRpc({ state: "ok", host: new URL(url).host });
       return { ix, rpc: new URL(url).host };
     } catch (e) {
       last = e;
     }
   }
+  reportRpc({ state: "down" });
   throw new Error(`HSK ${net.hsk.chainId}: no public RPC reachable (${(last as Error)?.message?.split("\n")[0] ?? "?"})`);
 }
 

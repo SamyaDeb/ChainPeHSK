@@ -11,7 +11,7 @@ import { indexFromChain, loadSnapshot, type SnapshotData } from "../lib/data";
 import { StatementPanel } from "../components/Statement";
 import { connect, ensureChain } from "../lib/wallet";
 import { usd } from "../lib/net";
-import { Badge, Hash, PageHero, Section, Tx } from "../components/ui";
+import { Badge, Banner, Empty, Hash, Icon, PageHeader, Section, Skeleton, Tx } from "../components/ui";
 
 type Conn = Awaited<ReturnType<typeof connect>>;
 /** USDC (6 decimals) from user text — refuses anything that is not a plain positive decimal (ADR-012 B7). */
@@ -42,12 +42,12 @@ function MandateStatement({ net, initial }: { net: LedgerNetwork; initial?: stri
   }, [net, shown]);
   const known = shown && ix ? ix.mandates.has(shown.toLowerCase()) : undefined;
   return (
-    <Section title="Statement (audit export)" aside="your mandate's budget, spending and every receipt — from chain, no wallet needed">
+    <Section id="statement" title="Statement" aside="Budget, spending and every receipt for one mandate · no wallet needed">
       <div className="flex flex-wrap gap-2">
-        <input className="w-full max-w-[44rem] field font-mono text-sm" placeholder="mandate id 0x…" value={id} onChange={(e) => setId(e.target.value.trim())} data-testid="s-id" />
-        <button type="button" className="btn btn-dark" data-testid="s-load" onClick={() => (/^0x[0-9a-fA-F]{64}$/.test(id) ? (setErr(undefined), setShown(id.toLowerCase() as Hex)) : setErr("A mandate id is 0x followed by 64 hex characters."))}>Show statement</button>
+        <input className="input hash max-w-[44rem] flex-1" placeholder="mandate id 0x…" value={id} onChange={(e) => setId(e.target.value.trim())} data-testid="s-id" />
+        <button type="button" className="btn btn-secondary" data-testid="s-load" onClick={() => (/^0x[0-9a-fA-F]{64}$/.test(id) ? (setErr(undefined), setShown(id.toLowerCase() as Hex)) : setErr("A mandate id is 0x followed by 64 hex characters."))}>Show statement</button>
       </div>
-      {err ? <p className="mt-2 text-bad">{err}</p> : null}
+      {err ? <p className="mt-2 text-sm text-bad">{err}</p> : null}
       {shown && ix && known === false ? <p className="mt-2 text-bad" data-testid="s-unknown">No mandate {shown.slice(0, 10)}… on {net.label}.</p> : null}
       {shown && !ix && !err ? <p className="mt-2 text-soft">Reading {net.label}…</p> : null}
       {shown && ix && known ? <div className="mt-3"><StatementPanel net={net} ix={ix} snap={snap} mandateId={shown} /></div> : null}
@@ -62,19 +62,19 @@ export function Mandate({ net, mandateId }: { net: LedgerNetwork; mandateId?: st
   const wrap = (f: () => Promise<void>) => () => void f().catch((e: Error) => setErr((e as { shortMessage?: string }).shortMessage ?? e.message.split("\n")[0]));
   return (
     <div>
-      <PageHero eyebrow={`Spending rules · ${net.label}`} title="Mandates" lede={<>A mandate is the budget a principal signs once for an agent. It lives on {net.label}; every payment is reserved against it before any signature exists.</>}>
-        <div className="flex flex-wrap items-center gap-3">
-          {c ? <span data-testid="account" className="hero-chip px-4">Connected <Hash value={c.account} /> on {net.label}</span> : <button type="button" className="btn btn-dark btn-lg" data-testid="connect" onClick={wrap(async () => { setErr(undefined); setC(await connect(net)); })}><span className="btn-ico" aria-hidden="true">🦊</span>Connect MetaMask</button>}
-          <span className="text-sm text-white/85">Budget · allowed sellers · per-payment cap · approval threshold · expiry</span>
-        </div>
-      </PageHero>
-      <div className="mt-8 grid gap-3 sm:grid-cols-3">
-        {[["1", "Sign once", "The principal signs an EIP-712 OpenMandate: who may pay whom, how much, until when."], ["2", "Reserve first", "Every payment reserves against the mandate on HSK before the co-signer will sign anything."], ["3", "Revoke anytime", "The principal can revoke on chain; reservations stop at once."]].map(([n, t, d]) => (
-          <div key={n} className="glass flex gap-4 p-5"><span className="orb h-9 w-9 text-sm font-bold">{n}</span><div><p className="font-bold">{t}</p><p className="mt-1 text-sm text-soft">{d}</p></div></div>
-        ))}
-      </div>
-      {err ? <p className="mt-4 rounded-2xl border-2 border-bad px-4 py-3 text-bad" role="alert" data-testid="wallet-error">{err}</p> : null}
-      <MandateStatement net={net} {...(mandateId ? { initial: mandateId } : {})} />
+      <PageHeader title="Mandates" description={<>The budget you sign once for an agent. Every payment is reserved against it on {net.label} before anything is signed.</>}
+        actions={c ? <span className="flex items-center gap-2 rounded-full border border-rule-strong bg-white px-3 py-1.5 text-sm" data-testid="account"><span className="live-dot on" aria-hidden="true" />Connected <Hash value={c.account} /> on {net.label}</span> : <button type="button" className="btn btn-primary" data-testid="connect" onClick={wrap(async () => { setErr(undefined); setC(await connect(net)); })}><Icon name="wallet" size={15} />Connect MetaMask</button>} />
+      {err ? <div className="mb-6" role="alert" data-testid="wallet-error"><Banner tone="bad">{err}</Banner></div> : null}
+      {c ? <MyMandates net={net} c={c} /> : (
+        <section className="panel mb-6 flex flex-wrap items-center gap-5 p-6">
+          <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-soft text-brand"><Icon name="wallet" size={22} /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-bold">Connect a wallet to see your mandates</h2>
+            <p className="mt-1 text-sm text-soft">No ChainPe account — your key never leaves your wallet. Statements below work without one.</p>
+          </div>
+        </section>
+      )}
+      <MandateStatement key={mandateId ?? "none"} net={net} {...(mandateId ? { initial: mandateId } : {})} />
       {c ? (
         <>
           <SignForm net={net} c={c} dom={dom} onError={setErr} />
@@ -88,6 +88,62 @@ export function Mandate({ net, mandateId }: { net: LedgerNetwork; mandateId?: st
         </Section>
       ) : null}
     </div>
+  );
+}
+
+/** The connected wallet's mandates (PLAN §6.6): MandateRegistered events filtered by principal from the HSK index; spent and
+ *  reserved come from one registry read per row. Read-only; the statement and revoke sections below act on a chosen id. */
+function MyMandates({ net, c }: { net: LedgerNetwork; c: Conn }) {
+  const [rows, setRows] = useState<{ id: Hex; budget: bigint; spent?: bigint; reserved?: bigint; revoked: boolean; validUntil?: bigint }[]>();
+  const [err, setErr] = useState<string>();
+  useEffect(() => {
+    let live = true;
+    indexFromChain(net).then(async ({ ix }) => {
+      const mine = [...ix.mandates.values()].filter((m) => getAddress(m.principal) === getAddress(c.account)).reverse();
+      if (!live) return;
+      setRows(mine.map((m) => ({ id: m.mandateId, budget: m.budget, revoked: m.revoked, ...(m.terms ? { validUntil: m.terms.validUntil } : {}) })));
+      const full = await Promise.all(mine.slice(0, 20).map(async (m) => {
+        try {
+          const r = (await c.pub.readContract({ address: net.hsk.mandates, abi: MANDATE_REGISTRY_ABI, functionName: "getMandate", args: [m.mandateId] })) as unknown as { spent: bigint; reserved: bigint; revoked: boolean };
+          return { id: m.mandateId, budget: m.budget, spent: r.spent, reserved: r.reserved, revoked: r.revoked, ...(m.terms ? { validUntil: m.terms.validUntil } : {}) };
+        } catch {
+          return { id: m.mandateId, budget: m.budget, revoked: m.revoked };
+        }
+      }));
+      if (live) setRows([...full, ...mine.slice(20).map((m) => ({ id: m.mandateId, budget: m.budget, revoked: m.revoked }))]);
+    }).catch((e: Error) => live && setErr(e.message.split("\n")[0]));
+    return () => {
+      live = false;
+    };
+  }, [net, c]);
+  return (
+    <Section id="mine" title="Your mandates" aside={<>Signed by <Hash value={c.account} /> on {net.label}, read from chain</>} actions={<button type="button" className="btn btn-primary btn-sm" onClick={() => document.getElementById("new")?.scrollIntoView({ behavior: "smooth" })}>New mandate</button>} flush>
+      {err ? <div className="p-5"><Banner tone="warn"><strong>UNVERIFIED.</strong> Could not read {net.label}: {err}</Banner></div> : !rows ? <div className="p-5"><Skeleton rows={2} /></div> : !rows.length ? (
+        <div className="p-5"><Empty action={<button type="button" className="btn btn-primary btn-sm" onClick={() => document.getElementById("new")?.scrollIntoView({ behavior: "smooth" })}>Create your first mandate</button>}>No mandates for {c.account.slice(0, 6)}…{c.account.slice(-4)} on {net.label} yet.</Empty></div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead><tr className="border-b border-rule text-left text-xs uppercase tracking-wider text-soft"><th className="px-5 py-2.5 font-semibold">Mandate</th><th className="px-3 py-2.5 text-right font-semibold">Budget</th><th className="px-3 py-2.5 text-right font-semibold">Spent</th><th className="px-3 py-2.5 text-right font-semibold">Reserved</th><th className="px-3 py-2.5 text-right font-semibold">Left</th><th className="px-3 py-2.5 font-semibold">Status</th><th className="px-5 py-2.5" /></tr></thead>
+            <tbody className="divide-rows">
+              {rows.map((r) => {
+                const expired = r.validUntil !== undefined && r.validUntil < BigInt(Math.floor(Date.now() / 1000));
+                return (
+                  <tr key={r.id} className="hover:bg-brand-soft/50">
+                    <td className="px-5 py-3"><Hash value={r.id} /></td>
+                    <td className="px-3 py-3 text-right">{usd(r.budget)}</td>
+                    <td className="px-3 py-3 text-right">{r.spent === undefined ? "—" : usd(r.spent)}</td>
+                    <td className="px-3 py-3 text-right">{r.reserved === undefined ? "—" : usd(r.reserved)}</td>
+                    <td className="px-3 py-3 text-right font-semibold">{r.spent === undefined || r.reserved === undefined ? "—" : usd(r.budget - r.spent - r.reserved)}</td>
+                    <td className="px-3 py-3">{r.revoked ? <Badge tone="bad">revoked</Badge> : expired ? <Badge tone="plain">expired</Badge> : <Badge tone="ok">active</Badge>}</td>
+                    <td className="px-5 py-3 text-right"><a className="btn btn-secondary btn-sm" href={`#/mandate/${r.id}`}>Statement</a></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Section>
   );
 }
 
@@ -134,33 +190,33 @@ function SignForm({ net, c, dom, onError }: { net: LedgerNetwork; c: Conn; dom: 
       setBusy(false);
     }
   };
-  const input = "mt-1 w-full field";
+  const input = "input mt-1.5 font-normal";
   return (
-    <Section title="Sign a mandate">
+    <Section id="new" title="Create a mandate" aside="Review exactly what your wallet will sign before it asks.">
       <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
-        <label>Agent key (the agent that requests payments)<input className={input} value={f.agentKey} onChange={set("agentKey")} placeholder="0x…" data-testid="f-agent" /></label>
-        <label>Payer wallet<input className={input} value={f.payer} onChange={set("payer")} data-testid="f-payer" /></label>
-        <label>Payment network<select className={input} value={f.chain} onChange={set("chain")}>{chains.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-        <label>Allowed seller agent ids<input className={input} value={f.payees} onChange={set("payees")} /></label>
-        <label>Budget (USDC)<input className={input} value={f.budget} onChange={set("budget")} inputMode="decimal" /></label>
-        <label>Most per payment (USDC)<input className={input} value={f.perPayment} onChange={set("perPayment")} inputMode="decimal" /></label>
-        <label>Ask me to approve above (USDC)<input className={input} value={f.threshold} onChange={set("threshold")} inputMode="decimal" /></label>
-        <label>Valid for (hours)<input className={input} value={f.hours} onChange={set("hours")} inputMode="numeric" /></label>
+        <label className="field-label">Agent key (the agent that requests payments)<input className={input} value={f.agentKey} onChange={set("agentKey")} placeholder="0x…" data-testid="f-agent" /></label>
+        <label className="field-label">Payer wallet<input className={input} value={f.payer} onChange={set("payer")} data-testid="f-payer" /></label>
+        <label className="field-label">Payment network<select className={input} value={f.chain} onChange={set("chain")}>{chains.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+        <label className="field-label">Allowed seller agent ids<input className={input} value={f.payees} onChange={set("payees")} /></label>
+        <label className="field-label">Budget (USDC)<input className={input} value={f.budget} onChange={set("budget")} inputMode="decimal" /></label>
+        <label className="field-label">Most per payment (USDC)<input className={input} value={f.perPayment} onChange={set("perPayment")} inputMode="decimal" /></label>
+        <label className="field-label">Ask me to approve above (USDC)<input className={input} value={f.threshold} onChange={set("threshold")} inputMode="decimal" /></label>
+        <label className="field-label">Valid for (hours)<input className={input} value={f.hours} onChange={set("hours")} inputMode="numeric" /></label>
       </div>
-      <button type="button" className="mt-4 btn btn-dark" onClick={review} data-testid="review">Review what you will sign</button>
+      <button type="button" className="btn btn-secondary mt-5" onClick={review} data-testid="review">Review what you will sign</button>
       {draft ? (
-        <div className="mt-4 max-w-3xl glass p-5" data-testid="preview">
+        <div className="mt-5 max-w-3xl rounded-xl border border-rule bg-paper p-5" data-testid="preview">
           <p className="font-semibold">MetaMask will ask you to sign this OpenMandate (EIP-712, “ChainPe MandateRegistry” v1, chain {net.hsk.chainId}, contract <Hash value={net.hsk.mandates} />):</p>
-          <dl className="mt-2 grid grid-cols-[12rem_1fr] gap-x-3 gap-y-1 text-sm">
+          <dl className="mt-3 grid grid-cols-[minmax(8rem,12rem)_1fr] gap-x-3 gap-y-1.5 text-sm [&_dd]:break-all [&_dt]:text-soft">
             <dt>Budget</dt><dd>{exact(draft.budget)} USDC</dd><dt>Per payment, at most</dt><dd>{exact(draft.maxPerPayment)} USDC</dd><dt>Approval above</dt><dd>{exact(draft.approvalThreshold)} USDC</dd>
             <dt>Allowed sellers</dt><dd>{draft.allowedPayeeAgentIds.map((x) => `#${x}`).join(", ")}</dd><dt>Payer</dt><dd className="hash">{draft.payer}</dd><dt>Agent key</dt><dd className="hash">{draft.agentKey}</dd>
             <dt>Guardian</dt><dd className="hash">{draft.guardian}</dd><dt>Payment chain / token</dt><dd><span className="hash">{String(draft.paymentChainId)} / {draft.token}</span></dd><dt>Valid from</dt><dd>{new Date(Number(draft.validAfter) * 1000).toLocaleString()}</dd><dt>Expires</dt><dd>{new Date(Number(draft.validUntil) * 1000).toLocaleString()}</dd>
             <dt>Payment count limit</dt><dd>{draft.maxPayments === 0 ? "none" : draft.maxPayments}</dd><dt>Minimum reputation</dt><dd>{draft.minReputation}</dd><dt>Salt</dt><dd className="hash">{draft.salt}</dd>
           </dl>
-          <button type="button" disabled={busy} className="mt-3 btn btn-dark disabled:opacity-50" onClick={() => void sign()} data-testid="sign">{busy ? "Waiting for MetaMask…" : "Sign and register"}</button>
+          <button type="button" disabled={busy} className="btn btn-primary mt-4" onClick={() => void sign()} data-testid="sign">{busy ? "Waiting for MetaMask…" : "Sign and register"}</button>
         </div>
       ) : null}
-      {done ? <p className="mt-3" data-testid="registered"><Badge tone="ok">registered</Badge> Mandate <Hash value={done.mandateId} full /> · tx <Tx net={net} chainId={net.hsk.chainId} tx={done.tx} /></p> : null}
+      {done ? <p className="mt-4 flex flex-wrap items-center gap-2 text-sm" data-testid="registered"><Badge tone="ok">registered</Badge> Mandate <Hash value={done.mandateId} full /> · tx <Tx net={net} chainId={net.hsk.chainId} tx={done.tx} /></p> : null}
     </Section>
   );
 }
@@ -185,15 +241,15 @@ function ViewRevoke({ net, c, onError }: { net: LedgerNetwork; c: Conn; onError:
     }
   };
   return (
-    <Section title="Budget and revocation">
+    <Section id="revoke" title="Budget and revocation" aside="Only the principal who signed a mandate can revoke it.">
       <div className="flex max-w-3xl flex-wrap gap-2">
-        <input className="min-w-0 flex-1 field hash" value={id} onChange={(e) => setId(e.target.value.trim())} placeholder="Mandate id 0x…" data-testid="m-id" />
-        <button type="button" className="btn btn-dark" onClick={() => void load().catch((e: Error) => onError(e.message.split("\n")[0]!))} data-testid="m-load">Show</button>
+        <input className="input hash min-w-0 flex-1" value={id} onChange={(e) => setId(e.target.value.trim())} placeholder="Mandate id 0x…" data-testid="m-id" />
+        <button type="button" className="btn btn-secondary" onClick={() => void load().catch((e: Error) => onError(e.message.split("\n")[0]!))} data-testid="m-load">Show</button>
       </div>
       {m ? (
         <div className="mt-3" data-testid="m-view">
-          <p className="text-[1.15rem]">Budget {usd(m.budget)} · spent {usd(m.spent)} · reserved {usd(m.reserved)} · left {usd(m.budget - m.spent - m.reserved)} USDC {m.revoked ? <Badge tone="bad">revoked</Badge> : <Badge tone="ok">active</Badge>}</p>
-          {!m.revoked && getAddress(m.principal) === getAddress(c.account) ? <button type="button" className="mt-2 btn btn-danger" onClick={() => void revoke()} data-testid="revoke">Revoke this mandate</button> : null}
+          <p className="num flex flex-wrap items-center gap-2 text-[1.05rem]">Budget {usd(m.budget)} · spent {usd(m.spent)} · reserved {usd(m.reserved)} · left {usd(m.budget - m.spent - m.reserved)} USDC {m.revoked ? <Badge tone="bad">revoked</Badge> : <Badge tone="ok">active</Badge>}</p>
+          {!m.revoked && getAddress(m.principal) === getAddress(c.account) ? <button type="button" className="btn btn-danger mt-3" onClick={() => void revoke()} data-testid="revoke">Revoke this mandate</button> : null}
           {!m.revoked && getAddress(m.principal) !== getAddress(c.account) ? <p className="text-sm text-soft">Only the principal <Hash value={m.principal} /> can revoke it.</p> : null}
           {tx ? <p className="mt-2" data-testid="revoked">Revoked in <Tx net={net} chainId={net.hsk.chainId} tx={tx} /></p> : null}
         </div>
@@ -233,16 +289,15 @@ function ApprovalForm({ net, c, dom, onError }: { net: LedgerNetwork; c: Conn; d
     }
   };
   return (
-    <Section title="Approve a payment above your threshold">
-      <p className="max-w-[62ch] text-soft">Paste the approval card the Guardian shows for a payment waiting for you (GET /v1/payments/&lt;checkoutHash&gt;/approval).</p>
-      <textarea className="mt-2 h-28 w-full max-w-3xl field hash" value={text} onChange={(e) => setText(e.target.value)} data-testid="a-json" />
-      <button type="button" className="mt-2 btn btn-dark" onClick={() => void parse()} data-testid="a-review">Review</button>
+    <Section id="approve" title="Approve a payment above your threshold" aside="Paste the approval request your Guardian sent you. You see exactly what is signed.">
+      <textarea className="input hash mt-2 h-28 max-w-3xl" value={text} onChange={(e) => setText(e.target.value)} data-testid="a-json" />
+      <button type="button" className="btn btn-secondary mt-3" onClick={() => void parse()} data-testid="a-review">Review</button>
       {card ? (
-        <div className="mt-3 max-w-3xl glass p-5" data-testid="a-card">
+        <div className="mt-4 max-w-3xl rounded-xl border border-rule bg-paper p-5" data-testid="a-card">
           <p className="font-semibold">You are approving exactly this payment (from HSP's prepare_payment):</p>
-          <dl className="mt-2 grid grid-cols-[9rem_1fr] gap-y-1 text-[1.1rem]"><dt>Pay to</dt><dd className="hash">{card.payTo}</dd><dt>From payer</dt><dd className="hash">{card.payer}</dd><dt>Amount</dt><dd>{exact(card.amount)} USDC <span className="text-sm text-soft">({card.amount.toString()} raw)</span></dd></dl>
-          <dl className="mt-2 grid grid-cols-[9rem_1fr] gap-y-1 text-sm text-soft"><dt>Mandate</dt><dd className="hash">{card.mandateId}</dd><dt>Checkout</dt><dd className="hash">{card.checkoutHash}</dd><dt>Authorization nonce</dt><dd className="hash">{card.authNonce}</dd></dl>
-          <button type="button" className="mt-3 btn btn-dark" onClick={() => void sign()} data-testid="a-sign">Sign approval</button>
+          <dl className="mt-3 grid grid-cols-[9rem_1fr] gap-y-1 [&_dd]:break-all"><dt>Pay to</dt><dd className="hash">{card.payTo}</dd><dt>From payer</dt><dd className="hash">{card.payer}</dd><dt>Amount</dt><dd>{exact(card.amount)} USDC <span className="text-sm text-soft">({card.amount.toString()} raw)</span></dd></dl>
+          <dl className="mt-2 grid grid-cols-[9rem_1fr] gap-y-1 text-sm text-soft [&_dd]:break-all"><dt>Mandate</dt><dd className="hash">{card.mandateId}</dd><dt>Checkout</dt><dd className="hash">{card.checkoutHash}</dd><dt>Authorization nonce</dt><dd className="hash">{card.authNonce}</dd></dl>
+          <button type="button" className="btn btn-primary mt-4" onClick={() => void sign()} data-testid="a-sign">Sign approval</button>
           {sig ? <p className="mt-2 text-sm" data-testid="a-sig">Approval signature <Hash value={sig} full /> — hand it to the Guardian: POST /v1/approvals {"{"}checkoutHash, approvalSig{"}"}.</p> : null}
         </div>
       ) : null}
