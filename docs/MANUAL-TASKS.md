@@ -127,11 +127,16 @@ Branch `gaps-g1-g12` (not pushed, not merged). What closed and why the rest is g
   and `OKX_MAIN_SANDBOX_URL=https://<TRY_HOST>` (the drain gate reads both; unreachable = refused). When the script says so,
   stop the VPS Guardian (`systemctl stop chainpe-guardian`); it waits for `/health` to go away and tells you when to start it again. Needs `MAINNET_DEPLOY: APPROVED`. Unpause `/try` after. No-go → keep "okx (mock — no API key)".
 
-- [ ] **(Dec 2, open) Writer short of the lean floor for the remaining HSP units.** `guardianHskWriter` holds 8.81 HSK on 177
+- [x] **(resolved 2026-12-02: ADR-036 trim, no top-up; HSP units done, writer 6.41 HSK left) (Dec 2) Writer short of the lean floor for the remaining HSP units.** `guardianHskWriter` holds 8.81 HSK on 177
   (after the OKX unit); the remaining-batch floor was 11.24 before it. ~1.5 HSK of writer spend since the 12.27 snapshot is in
   neither spend ledger (Mac / VPS). Top up or trim the plan before `evidence:batch` (preflight hspE2e NO-GO until then).
 - [ ] **(Dec 2, open) Mainnet /proof shows the two TESTNET OKX transfers as VIOLATIONs** (`0x0a6d51…`, `0x4ccc28…`: reserved on
   133, not 177). Decide: leave (honest, explained) or start the alarm's Sepolia window for the OKX payer after its first mainnet mandate.
+
+- [ ] **(Dec 2) Judge `/try` runs: only 2 live-HSP slots left on the VPS LiveGuard (8/10)** after the batch (an extra
+  outside-fallback payment ran, see PROGRESS). Writer 6.41 HSK covers them (~0.49 each) and the direct units later (~4.2).
+- [ ] **(Dec 2) Ledger `approvals` counter reads 0** although hsp-approval (`0x548f4d32…`) carries a principal-signed approval:
+  check what the counter counts before quoting "approval on both rails".
 
 ## 💰 Mainnet funding sheet: the `lean` tier, ≤ 24 HSK in all (ADR-027, 2026-11-30)
 Use this instead of the 46.6 HSK figures below.

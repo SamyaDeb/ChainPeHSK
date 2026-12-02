@@ -167,6 +167,8 @@ export interface JournalRow {
   note?: string;
   /** a skip that a later run retries (the running stack lacked the network / the sandbox) */
   retry?: boolean;
+  /** ADR-036: the owner dropped this unit to fit the current balances (a non-retry skip whose PLANNED cost leaves the floor) */
+  dropped?: string;
 }
 
 /** Latest row per unit wins (a failed unit that later succeeds counts once). */
@@ -369,7 +371,9 @@ export function doneBudget(p: { plan: Plan; tier: Tier; journal: JournalRow[]; g
   // lean floor, never a journal row. Its PLANNED cost counts as done, exactly like a journal unit's.
   for (const k of new Set(p.setupDone ?? [])) add(p.gas.setup[k]);
   for (const r of latestByUnit(p.journal.filter((x) => x.tier === p.tier && x.profile === p.profile)).values()) {
-    if (r.status !== "done") continue;
+    // ADR-036: an owner-dropped unit (skip, never retried) frees its planned cost exactly like a finished one
+    const dropped = r.status === "skipped" && !!r.dropped && !r.retry;
+    if (r.status !== "done" && !dropped) continue;
     if (r.unit.startsWith("mandate:")) { add(p.gas.setup[r.unit]); continue; }
     // one-off setup done outside the batch (e.g. `setup:sandboxMandate`, S0-2), journalled by hand with its real tx
     if (r.unit.startsWith("setup:")) { add(p.gas.setup[r.unit.slice("setup:".length)]); continue; }

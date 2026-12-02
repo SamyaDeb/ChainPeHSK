@@ -153,3 +153,17 @@ describe("ADR-033 fix 2: the direct HSK rail — proven on testnet, mainnet pend
     expect(pay.indexOf("directRailBlocked")).toBeLessThan(pay.indexOf("await mandateFor("));
   });
 });
+
+describe("ADR-036: owner-dropped units free their planned cost", () => {
+  const drop = (unit: string, item: string, kind: JournalRow["kind"], o: Partial<JournalRow> = {}) => lean({ unit, item, kind, status: "skipped", dropped: "owner 2026-12-02", ...o });
+  it("a dropped (non-retry) skip lowers the floor like a done unit; a plain or retry skip does not", () => {
+    const base = need(leanFloors([a1]), "guardianHskWriter");
+    expect(need(leanFloors([a1, drop("hsp-base-kr#1", "hsp-base-kr", "hsp")]), "guardianHskWriter")).toBeLessThan(base);
+    expect(need(leanFloors([a1, lean({ unit: "hsp-base-kr#1", item: "hsp-base-kr", kind: "hsp", status: "skipped" })]), "guardianHskWriter")).toBe(base);
+    expect(need(leanFloors([a1, drop("hsp-base-kr#1", "hsp-base-kr", "hsp", { retry: true })]), "guardianHskWriter")).toBe(base);
+  });
+  it("a dropped mandate frees the principal's mandate cost", () => {
+    const base = need(leanFloors([a1]), "principal");
+    expect(need(leanFloors([a1, drop("mandate:m-outside", "m-outside", "outside")]), "principal")).toBeLessThan(base);
+  });
+});

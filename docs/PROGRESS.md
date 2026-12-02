@@ -2,6 +2,27 @@
 
 > Memory across context compaction. Re-read this, docs/MANUAL-TASKS.md and docs/decisions/ before continuing.
 
+## Lean batch trimmed to current balances (2026-12-02) — HSP units DONE: 9 live HSP on mainnet /proof, all 5/5
+- Owner: "manage it under what it have currently" (no top-up) → ADR-036: journal rows `dropped` (skip, no retry) free their
+  planned cost from the ADR-032 floor. Dropped: hsp-base-kr, hsp-sepolia-translate, outside + m-outside, hsp-cancel, refusals.
+  Writer floor 11.24 → 8.36, principal 1.27 → 0.92 → preflight hspE2e GO. Direct units NOT dropped (pending USDC.e).
+- Ran (`evidence:batch --tier lean --only <unit>`): hsp-base-sanctions [`0x1dac530e…`](https://proof.chainpe.tech/#/proof/card/0x1dac530e5bb8244e0cfab72352e890467c88d19ca26a13ac7f6aec678923ee54),
+  hsp-base-translate [`0x792d6a4f…`](https://proof.chainpe.tech/#/proof/card/0x792d6a4fa9b31892495f460ebcb8f8266c1941d9c2be8d7fc3c8d2dad77feae9), hsp-approval (mandate m-approval
+  `0x0c8e96…165b`, principal-signed approval) [`0x548f4d32…`](https://proof.chainpe.tech/#/proof/card/0x548f4d329ab865d5ce2aacb6ceb79ccc70265c06f566751a19f2820514802f3e), a2 (its hire
+  is a live HSP row), a4 (0 HSK; tampered copies fail step 1).
+- **Mistake:** a4 first stopped on the tier cap (with `--only a4` the cap is a4's own budget, 1.53 < the 1.84 session spend), so
+  it ran in a full batch pass. That pass also ran `outside#1:fallback` (the outside item's HSP fallback, a different unit id than
+  the dropped `outside#1`): one extra live HSP payment [`0x383d0689…`](https://proof.chainpe.tech/#/proof/card/0x383d06893df75887ffa1ecf22ade39223a0121ebf7d72cc3c91ff5d11034e652)
+  (~0.49 HSK). VPS LiveGuard is now **8/10** → 2 slots left for the judge `/try` runs (planned 3).
+- Batch speed: the Mac's 177 RPC order was swapped for the run (official first: 5000-block getLogs; dRPC free caps at 100 →
+  ~10 min per discovery scan), then restored (`.data/env.bak-pre-rpc-swap-20261202`).
+- Ledger: the Mac's copy of the VPS HSP snapshot store (`packages/guardian/.data/mainnet/hsp-snapshots.jsonl`) was stale
+  (Dec 1) → new rows read "HSP (unverified)"; re-synced from `/var/lib/chainpe/guardian/hsp-snapshots.jsonl` (append-only,
+  old file a prefix; backup kept) → all 9 rows HSP live, verified. Published generation `20261202145446-9c184e` (data only).
+- Counters: HSP 9 (Base Sepolia 7, Eth Sepolia 2), attacks A1–A5 + ROGUE_B, violations 4 (2 are the testnet OKX artefacts),
+  approvals counter 0 although hsp-approval carries a principal approval (open question).
+- Balances: writer@177 8.8127 → 6.4101, principal 1.2468 → 0.9358 HSK.
+
 ## OKX unit S1-4 (2026-12-02) — DONE: real OKX Agentic Wallet payment, anchored on HSK mainnet, Card 5/5
 - Read first: the OKX CLI is only called for `wallet addresses` and `wallet sign-message --type eip712`; HSP's relayer
   submits the payment and the payment writer the rogue transfer → the OKX wallet `0xbf67…486b` needs no gas (it has 0 ETH).

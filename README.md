@@ -35,8 +35,9 @@ hackathon, so the direct rail stays a testnet proof (ADR-033).
 
 The frozen contracts (`contracts-frozen-2026-11-30`, runtime bytecode matches `FROZEN.json` on-chain), all source-verified.
 Both ERC-8004 proxies are owned by a cold wallet. Seller agents 0, 1 and 3 are registered and served at
-`https://sellers.chainpe.tech` (2 is an unused orphan). Mainnet evidence so far: attack A1 (an injected payee, refused;
-[docs/evidence/mainnet-evidence.md](./docs/evidence/mainnet-evidence.md)). Mainnet payments: TODO(after Phase B).
+`https://sellers.chainpe.tech` (2 is an unused orphan). Mainnet evidence (Dec 2, from the mainnet `/proof`): 9 live HSP payments, each with its receipt
+anchored on HSK mainnet and verified 5/5 (7 Base Sepolia, 2 Eth Sepolia, one of them signed by the OKX Agentic Wallet);
+attacks A1–A5 and the rogue signer, each refused or caught ([docs/evidence/mainnet-evidence.md](./docs/evidence/mainnet-evidence.md)).
 Every address, tx and HSK spent: [docs/evidence/mainnet-deploy.md](./docs/evidence/mainnet-deploy.md).
 
 ## The 60-second judge path
@@ -46,7 +47,7 @@ Every address, tx and HSK spent: [docs/evidence/mainnet-deploy.md](./docs/eviden
 2. Open **https://chainpe.tech/app/#/proof** (HSK mainnet) → any row → **Verify** (5 steps, public RPCs only) → the Card
    → **Download statement**.
 3. Open **`#/attacks`**: the attacks and the rogue signer, each refused or caught, with its on-chain evidence
-   (mainnet today: A1; the rest TODO(after Phase B)).
+   (mainnet: A1–A5 and the rogue signer).
 4. The direct HSK USDC rail: **https://chainpe.tech/testnet/#/proof** (HSK testnet, 10 direct-rail receipts, each
    re-verifiable the same way).
 
@@ -82,8 +83,7 @@ is watched by the rogue alarm instead (detection).
 
 ## Honest scope
 **Live on HSK mainnet: contracts, identities, mandates, reservations, receipts and attacks. Payments settle test USDC through HSP's QA network (Base Sepolia, Eth Sepolia). The direct HSK USDC rail is proven on testnet (33 receipts); on mainnet it is pending USDC.e.**
-- **HSP payments on mainnet:** Base Sepolia TODO(after Phase B) · Eth Sepolia TODO(after Phase B) (counts copied from the
-  mainnet `/proof`). On testnet: 3 live HSP payments on Base Sepolia since Nov 25. Anything made through our local HSP
+- **HSP payments on mainnet:** Base Sepolia 7 · Eth Sepolia 2 (Dec 2, copied from the mainnet `/proof`). On testnet: 3 live HSP payments on Base Sepolia since Nov 25. Anything made through our local HSP
   mock is labelled "HSP mock" and never counted.
 - **Direct HSK rail:** proven on HSK testnet (10 of the 33 receipts, 1 disputed). On mainnet it is pending USDC.e: none
   exists for this hackathon (ADR-033), so no mainnet direct-rail payment is claimed.

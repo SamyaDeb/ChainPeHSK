@@ -53,11 +53,11 @@ All four source-verified on hsk.blockscout.com; runtime bytecode equals the froz
 ERC-8004 proxies are owned by a cold wallet; the Mandate and Receipt registries have no owner and no upgrade path. Seller
 agents 0, 1 and 3 are registered and served at https://sellers.chainpe.tech.
 
-## Live numbers (from the mainnet `/proof`, TODO(after Phase B): date)
-- HSP payments, Base Sepolia: TODO(after Phase B)
-- HSP payments, Eth Sepolia: TODO(after Phase B)
-- Receipts anchored on HSK mainnet: TODO(after Phase B)
-- Attacks refused on mainnet: TODO(after Phase B) (A1 done; the others TODO)
+## Live numbers (from the mainnet `/proof`, 2026-12-02)
+- HSP payments, Base Sepolia: 7
+- HSP payments, Eth Sepolia: 2 (one signed by the OKX Agentic Wallet, detection only)
+- Receipts anchored on HSK mainnet: 9, each verified 5/5
+- Attacks refused on mainnet: A1–A5, plus the rogue signer caught by the alarm
 - Co-signer refusals: TODO(after Phase B)
 - `/try` judge run, captcha → Card: TODO(after Phase B) s
 
